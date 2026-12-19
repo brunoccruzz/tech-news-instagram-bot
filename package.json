@@ -13,7 +13,8 @@
     "dev:collect": "tsx --env-file=.env src/jobs/collect-only.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check:feeds": "tsx src/jobs/collect-only.ts"
+    "check:feeds": "tsx src/jobs/collect-only.ts",
+    "check:urls": "tsx src/jobs/check-urls.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
