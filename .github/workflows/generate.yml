@@ -27,7 +27,7 @@ jobs:
       - run: npm run generate
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          LLM_MODEL: ${{ vars.LLM_MODEL || 'openrouter/free' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'z-ai/glm-5.3:free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

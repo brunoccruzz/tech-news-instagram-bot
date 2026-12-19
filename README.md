@@ -26,4 +26,4 @@ Sem Supabase configurado, os dados ficam em `data/db.json`. Sem Telegram, a pré
 
 ## Custos de LLM
 
-São 2 chamadas por rodada (nota em lote + escrita do post), 6 por dia. O padrão é `LLM_MODEL=openrouter/free`, que escolhe um modelo gratuito. Notícias que já receberam nota não voltam pro LLM, e só as 30 mais novas sem nota entram em cada rodada.
+São 2 chamadas por rodada (nota em lote + escrita do post), 6 por dia. O padrão de `LLM_MODEL` é uma lista de modelos gratuitos (`:free`): se o primeiro falhar, o OpenRouter tenta o próximo. Notícias que já receberam nota não voltam pro LLM, e só as 30 mais novas sem nota entram em cada rodada.
