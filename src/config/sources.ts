@@ -15,14 +15,25 @@ export const SOURCES: Source[] = [
   // Brasil
   { name: "Tecnoblog", url: "https://tecnoblog.net/feed/", country: "BR", category: "geral" },
   { name: "Canaltech", url: "https://canaltech.com.br/rss/", country: "BR", category: "geral" },
-  { name: "TecMundo", url: "https://rss.tecmundo.com.br/feed", country: "BR", category: "geral" },
   { name: "Olhar Digital", url: "https://olhardigital.com.br/feed/", country: "BR", category: "geral" },
-  { name: "CISO Advisor", url: "https://www.cisoadvisor.com.br/feed/", country: "BR", category: "cyber" },
+  { name: "Olhar Digital IA", url: "https://olhardigital.com.br/editorias/inteligencia-artificial/feed/", country: "BR", category: "ia" },
+  { name: "InfoMoney IA", url: "https://www.infomoney.com.br/tudo-sobre/inteligencia-artificial/feed/", country: "BR", category: "ia" },
+  { name: "g1 Tecnologia", url: "https://g1.globo.com/rss/g1/tecnologia/", country: "BR", category: "geral" },
+  // Portal de notícias gerais: a curadoria descarta o que não é tech
+  { name: "Not Journal", url: "https://notjournal.com.br/feed/", country: "BR", category: "geral" },
+  // Bloqueia acesso vindo do GitHub Actions (HTTP 403)
+  { name: "CISO Advisor", url: "https://www.cisoadvisor.com.br/feed/", country: "BR", category: "cyber", enabled: false },
+  // Feed sem itens em dez/2026
+  { name: "TecMundo", url: "https://rss.tecmundo.com.br/feed", country: "BR", category: "geral", enabled: false },
 
   // Mundo: tech e IA
   { name: "The Verge", url: "https://www.theverge.com/rss/index.xml", country: "INT", category: "geral" },
   { name: "TechCrunch", url: "https://techcrunch.com/feed/", country: "INT", category: "geral" },
   { name: "Ars Technica", url: "https://feeds.arstechnica.com/arstechnica/index", country: "INT", category: "geral" },
+  { name: "TechCrunch IA", url: "https://techcrunch.com/category/artificial-intelligence/feed/", country: "INT", category: "ia" },
+  { name: "The Verge IA", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", country: "INT", category: "ia" },
+  { name: "MIT Technology Review IA", url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", country: "INT", category: "ia" },
+  { name: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", country: "INT", category: "ia" },
   { name: "OpenAI", url: "https://openai.com/news/rss.xml", country: "INT", category: "ia" },
   { name: "Google AI", url: "https://blog.google/technology/ai/rss/", country: "INT", category: "ia" },
   { name: "NVIDIA", url: "https://blogs.nvidia.com/feed/", country: "INT", category: "hardware" },

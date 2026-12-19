@@ -206,8 +206,10 @@ Se o JSON vier inválido, tentar de novo até 2 vezes. Se falhar, marcar `failed
 
 Validar cada URL na Fase 1 (algumas podem ter mudado).
 
-- **Brasil:** Tecnoblog, Canaltech, TecMundo, Olhar Digital, CISO Advisor
-- **Mundo, tech e IA:** The Verge, TechCrunch, Ars Technica, blogs oficiais (OpenAI, Anthropic, Google, NVIDIA)
+Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-feeds`. Foco atual: **IA**.
+
+- **Brasil:** Tecnoblog, Canaltech, Olhar Digital (geral e IA), InfoMoney IA, g1 Tecnologia, Not Journal (geral, a curadoria filtra). TecMundo e CISO Advisor desativados (feed vazio / bloqueio 403)
+- **Mundo, tech e IA:** The Verge (geral e IA), TechCrunch (geral e IA), MIT Technology Review IA, Ars Technica, blogs oficiais (OpenAI, Google AI, Google DeepMind, NVIDIA). Anthropic não tem RSS oficial
 - **Mundo, cyber:** BleepingComputer, The Hacker News, alertas da CISA
 
 ## 10. Publicação no Instagram

@@ -25,9 +25,19 @@ const scoresSchema = z.object({
   ),
 });
 
+/** Máximo de notícias da mesma fonte por rodada, pra um feed grande não ocupar todas as vagas. */
+export const MAX_PER_SOURCE = 4;
+
 /** Escolhe quais notícias sem nota vão pro LLM: as mais novas, garantindo espaço pras brasileiras. */
-export function pickCandidates(articles: Article[], max = MAX_CANDIDATES): Article[] {
-  const sorted = [...articles].sort((a, b) => b.published_at.localeCompare(a.published_at));
+export function pickCandidates(articles: Article[], max = MAX_CANDIDATES, perSource = MAX_PER_SOURCE): Article[] {
+  const count = new Map<string, number>();
+  const sorted = [...articles]
+    .sort((a, b) => b.published_at.localeCompare(a.published_at))
+    .filter((a) => {
+      const n = count.get(a.source_name) ?? 0;
+      count.set(a.source_name, n + 1);
+      return n < perSource;
+    });
   const br = sorted.filter((a) => a.source_country === "BR").slice(0, Math.ceil(max / 2));
   const rest = sorted.filter((a) => !br.includes(a)).slice(0, max - br.length);
   return [...br, ...rest];

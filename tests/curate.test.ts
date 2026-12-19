@@ -35,3 +35,14 @@ describe("startOfDayBrt", () => {
     expect(startOfDayBrt(new Date("2026-12-19T15:00:00Z"))).toBe("2026-12-19T03:00:00.000Z");
   });
 });
+
+describe("pickCandidates", () => {
+  it("limita notícias por fonte", async () => {
+    const { pickCandidates } = await import("../src/curate");
+    const many = Array.from({ length: 10 }, (_, i) => ({ ...art(`n${i}`, 0, "BR"), source_name: "Grande", score: null }));
+    const other = { ...art("outra", 0, "BR"), source_name: "Pequena", score: null };
+    const picked = pickCandidates([...many, other], 30, 4);
+    expect(picked.filter((a) => a.source_name === "Grande")).toHaveLength(4);
+    expect(picked.map((a) => a.id)).toContain("outra");
+  });
+});
