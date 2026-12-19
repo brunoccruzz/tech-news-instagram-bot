@@ -1,0 +1,65 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Article, Post, Repo } from "./types";
+
+function check<T>(res: { data: T; error: { message: string } | null }, what: string): T {
+  if (res.error) throw new Error(`Supabase (${what}): ${res.error.message}`);
+  return res.data;
+}
+
+export class SupabaseRepo implements Repo {
+  private readonly db: SupabaseClient;
+
+  constructor(url: string, serviceKey: string) {
+    this.db = createClient(url, serviceKey, { auth: { persistSession: false } });
+  }
+
+  async recentArticles(sinceIso: string) {
+    return check(
+      await this.db.from("articles").select("url,title").gte("collected_at", sinceIso),
+      "recentArticles",
+    ) ?? [];
+  }
+
+  async insertArticles(articles: Article[]) {
+    if (articles.length === 0) return 0;
+    const data = check(
+      await this.db
+        .from("articles")
+        .upsert(articles, { onConflict: "url", ignoreDuplicates: true })
+        .select("id"),
+      "insertArticles",
+    );
+    return data?.length ?? 0;
+  }
+
+  async newArticles(sinceIso: string) {
+    return check(
+      await this.db.from("articles").select("*").eq("status", "new").gte("published_at", sinceIso),
+      "newArticles",
+    ) as Article[];
+  }
+
+  async updateArticle(id: string, patch: Partial<Article>) {
+    check(await this.db.from("articles").update(patch).eq("id", id), "updateArticle");
+  }
+
+  async insertPost(post: Post) {
+    const data = check(await this.db.from("posts").insert(post).select("id").single(), "insertPost");
+    return (data as { id: string }).id;
+  }
+
+  async updatePost(id: string, patch: Partial<Post>) {
+    check(await this.db.from("posts").update(patch).eq("id", id), "updatePost");
+  }
+
+  async postsSince(sinceIso: string) {
+    const data = check(
+      await this.db
+        .from("posts")
+        .select("status, articles(source_country)")
+        .gte("created_at", sinceIso),
+      "postsSince",
+    ) as unknown as { status: Post["status"]; articles: { source_country: Article["source_country"] } | null }[];
+    return data.map((p) => ({ status: p.status, source_country: p.articles?.source_country ?? "INT" }));
+  }
+}

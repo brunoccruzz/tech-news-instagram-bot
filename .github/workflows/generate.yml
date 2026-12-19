@@ -1,0 +1,36 @@
+name: generate
+
+on:
+  workflow_dispatch:
+  # Ligar quando os secrets estiverem configurados (horários em BRT: 08h, 13h, 19h)
+  # schedule:
+  #   - cron: "0 11 * * *"
+  #   - cron: "0 16 * * *"
+  #   - cron: "0 22 * * *"
+
+concurrency:
+  group: generate
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npm run generate
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'openrouter/free' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          AUTO_PUBLISH: "false"
+          DRY_RUN: "true"

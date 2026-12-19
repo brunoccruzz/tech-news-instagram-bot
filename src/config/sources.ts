@@ -1,0 +1,41 @@
+export type Category = "ia" | "cyber" | "hardware" | "geral";
+export type Country = "BR" | "INT";
+
+export interface Source {
+  name: string;
+  url: string;
+  country: Country;
+  /** Editoria padrão; a curadoria pode reclassificar. */
+  category: Category;
+  enabled?: boolean;
+}
+
+// Validar com `npm run dev:collect` de vez em quando: feeds mudam de endereço.
+export const SOURCES: Source[] = [
+  // Brasil
+  { name: "Tecnoblog", url: "https://tecnoblog.net/feed/", country: "BR", category: "geral" },
+  { name: "Canaltech", url: "https://canaltech.com.br/rss/", country: "BR", category: "geral" },
+  { name: "TecMundo", url: "https://rss.tecmundo.com.br/feed", country: "BR", category: "geral" },
+  { name: "Olhar Digital", url: "https://olhardigital.com.br/feed/", country: "BR", category: "geral" },
+  { name: "CISO Advisor", url: "https://www.cisoadvisor.com.br/feed/", country: "BR", category: "cyber" },
+
+  // Mundo: tech e IA
+  { name: "The Verge", url: "https://www.theverge.com/rss/index.xml", country: "INT", category: "geral" },
+  { name: "TechCrunch", url: "https://techcrunch.com/feed/", country: "INT", category: "geral" },
+  { name: "Ars Technica", url: "https://feeds.arstechnica.com/arstechnica/index", country: "INT", category: "geral" },
+  { name: "OpenAI", url: "https://openai.com/news/rss.xml", country: "INT", category: "ia" },
+  { name: "Google AI", url: "https://blog.google/technology/ai/rss/", country: "INT", category: "ia" },
+  { name: "NVIDIA", url: "https://blogs.nvidia.com/feed/", country: "INT", category: "hardware" },
+
+  // Mundo: cyber
+  { name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", country: "INT", category: "cyber" },
+  { name: "The Hacker News", url: "https://feeds.feedburner.com/TheHackersNews", country: "INT", category: "cyber" },
+  { name: "CISA", url: "https://www.cisa.gov/cybersecurity-advisories/all.xml", country: "INT", category: "cyber" },
+];
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  ia: "IA e modelos",
+  cyber: "Cybersecurity",
+  hardware: "Hardware e big techs",
+  geral: "Tech geral",
+};

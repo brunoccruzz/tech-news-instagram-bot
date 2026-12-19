@@ -1,0 +1,76 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { randomUUID } from "node:crypto";
+import type { Article, Post, Repo } from "./types";
+
+interface Data {
+  articles: Article[];
+  posts: Post[];
+}
+
+/** Banco em arquivo JSON, para rodar a Fase 1 sem Supabase. */
+export class LocalRepo implements Repo {
+  constructor(private readonly file = "data/db.json") {}
+
+  private load(): Data {
+    if (!existsSync(this.file)) return { articles: [], posts: [] };
+    return JSON.parse(readFileSync(this.file, "utf8")) as Data;
+  }
+
+  private save(data: Data): void {
+    mkdirSync(dirname(this.file), { recursive: true });
+    writeFileSync(this.file, JSON.stringify(data, null, 2));
+  }
+
+  async recentArticles(sinceIso: string) {
+    return this.load()
+      .articles.filter((a) => (a.collected_at ?? "") >= sinceIso)
+      .map(({ url, title }) => ({ url, title }));
+  }
+
+  async insertArticles(articles: Article[]) {
+    const data = this.load();
+    const known = new Set(data.articles.map((a) => a.url));
+    const now = new Date().toISOString();
+    const fresh = articles.filter((a) => !known.has(a.url));
+    data.articles.push(...fresh.map((a) => ({ ...a, id: randomUUID(), collected_at: now })));
+    this.save(data);
+    return fresh.length;
+  }
+
+  async newArticles(sinceIso: string) {
+    return this.load().articles.filter((a) => a.status === "new" && a.published_at >= sinceIso);
+  }
+
+  async updateArticle(id: string, patch: Partial<Article>) {
+    const data = this.load();
+    const a = data.articles.find((x) => x.id === id);
+    if (a) Object.assign(a, patch);
+    this.save(data);
+  }
+
+  async insertPost(post: Post) {
+    const data = this.load();
+    const id = randomUUID();
+    data.posts.push({ ...post, id, created_at: new Date().toISOString() });
+    this.save(data);
+    return id;
+  }
+
+  async updatePost(id: string, patch: Partial<Post>) {
+    const data = this.load();
+    const p = data.posts.find((x) => x.id === id);
+    if (p) Object.assign(p, patch);
+    this.save(data);
+  }
+
+  async postsSince(sinceIso: string) {
+    const data = this.load();
+    return data.posts
+      .filter((p) => (p.created_at ?? "") >= sinceIso)
+      .map((p) => ({
+        status: p.status,
+        source_country: data.articles.find((a) => a.id === p.article_id)?.source_country ?? "INT",
+      }));
+  }
+}

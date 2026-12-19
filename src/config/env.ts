@@ -1,0 +1,46 @@
+import { z } from "zod";
+
+// Variáveis vazias ("") viram undefined, pra facilitar o .env.example
+const optional = z.preprocess((v) => (v === "" ? undefined : v), z.string().optional());
+const bool = (def: boolean) =>
+  z.preprocess((v) => (v === "" || v === undefined ? def : String(v).toLowerCase() === "true"), z.boolean());
+
+const schema = z.object({
+  OPENROUTER_API_KEY: optional,
+  LLM_MODEL: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("openrouter/free")),
+  SUPABASE_URL: optional,
+  SUPABASE_SERVICE_ROLE_KEY: optional,
+  SUPABASE_BUCKET: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("posts")),
+  IG_USER_ID: optional,
+  IG_ACCESS_TOKEN: optional,
+  TELEGRAM_BOT_TOKEN: optional,
+  TELEGRAM_CHAT_ID: optional,
+  UNSPLASH_ACCESS_KEY: optional,
+  PEXELS_API_KEY: optional,
+  GH_DISPATCH_TOKEN: optional,
+  AUTO_PUBLISH: bool(false),
+  DRY_RUN: bool(true),
+});
+
+export type Env = z.infer<typeof schema>;
+
+let cached: Env | undefined;
+
+export function env(): Env {
+  if (cached) return cached;
+  const parsed = schema.safeParse(process.env);
+  if (!parsed.success) {
+    throw new Error(`Variáveis de ambiente inválidas: ${z.prettifyError(parsed.error)}`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+/** Garante que uma variável opcional está preenchida antes de um passo que depende dela. */
+export function requireEnv<K extends keyof Env>(key: K): NonNullable<Env[K]> {
+  const value = env()[key];
+  if (value === undefined || value === "") {
+    throw new Error(`Variável ${String(key)} não configurada (veja o .env.example)`);
+  }
+  return value as NonNullable<Env[K]>;
+}

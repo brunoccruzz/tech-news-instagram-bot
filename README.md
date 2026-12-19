@@ -1,0 +1,29 @@
+# Bot de notícias tech pro Instagram
+
+Bot que lê feeds de tecnologia, escolhe a melhor notícia com um LLM (OpenRouter) e gera um carrossel pronto pro Instagram, citando sempre a fonte. Roda no GitHub Actions 3x por dia, com custo zero de infraestrutura.
+
+O spec completo, decisões e roadmap estão no [CLAUDE.md](CLAUDE.md).
+
+## Status
+
+- [x] Fase 0: projeto Node + TypeScript strict
+- [x] Fase 1: coleta RSS com deduplicação, curadoria com nota, geração do post (JSON validado com zod), prévia em texto no Telegram
+- [ ] Fase 2: design dos templates e render com Playwright
+- [ ] Fase 3: publicação com aprovação pelo Telegram
+- [ ] Fase 4: piloto automático
+
+## Rodando local
+
+```bash
+npm install
+cp .env.example .env   # preencha pelo menos OPENROUTER_API_KEY
+npm run dev:collect    # testa os feeds, sem gastar LLM
+npm run dev:generate   # rodada completa (DRY_RUN=true)
+npm test
+```
+
+Sem Supabase configurado, os dados ficam em `data/db.json`. Sem Telegram, a prévia sai no console.
+
+## Custos de LLM
+
+São 2 chamadas por rodada (nota em lote + escrita do post), 6 por dia. O padrão é `LLM_MODEL=openrouter/free`, que escolhe um modelo gratuito. Notícias que já receberam nota não voltam pro LLM, e só as 30 mais novas sem nota entram em cada rodada.

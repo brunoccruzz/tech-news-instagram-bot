@@ -1,0 +1,28 @@
+import { SOURCES } from "../config/sources";
+import type { Repo } from "../db/types";
+import { logger } from "../lib/log";
+import { dedupe } from "./dedup";
+import { fetchAllFeeds } from "./rss";
+
+const log = logger("collect");
+export const MAX_AGE_HOURS = 48;
+
+export function hoursAgo(h: number, now = new Date()): string {
+  return new Date(now.getTime() - h * 3600_000).toISOString();
+}
+
+/** Passo 1: lê os feeds, descarta velhas e duplicadas e salva as novas. */
+export async function collect(repo: Repo): Promise<{ inserted: number; failed: string[] }> {
+  const { articles, failed } = await fetchAllFeeds(SOURCES.filter((s) => s.enabled !== false));
+  const cutoff = hoursAgo(MAX_AGE_HOURS);
+  const fresh = articles
+    .filter((a) => a.published_at >= cutoff)
+    .sort((a, b) => b.published_at.localeCompare(a.published_at));
+
+  // Compara com o que já foi coletado nos últimos 3 dias
+  const known = await repo.recentArticles(hoursAgo(72));
+  const unique = dedupe(fresh, known);
+  const inserted = await repo.insertArticles(unique);
+  log.info(`${articles.length} lidas, ${fresh.length} recentes, ${unique.length} únicas, ${inserted} novas salvas`);
+  return { inserted, failed };
+}

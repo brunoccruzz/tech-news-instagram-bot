@@ -1,0 +1,29 @@
+{
+  "name": "cruztinfo-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bot que transforma notícias de tecnologia em carrosséis do Instagram",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "generate": "tsx src/jobs/generate.ts",
+    "dev:generate": "tsx --env-file=.env src/jobs/generate.ts",
+    "dev:collect": "tsx --env-file=.env src/jobs/collect-only.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:feeds": "tsx src/jobs/collect-only.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "rss-parser": "^3.13.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
