@@ -12,7 +12,7 @@ export interface ChatMessage {
 
 interface ChatResponse {
   model?: string;
-  choices?: { message?: { content?: string } }[];
+  choices?: { finish_reason?: string; message?: { content?: string | null } }[];
   usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
   error?: { message?: string };
 }
@@ -33,7 +33,9 @@ export async function chat(messages: ChatMessage[], opts: { temperature?: number
         model,
         messages,
         temperature: opts.temperature ?? 0.4,
-        max_tokens: opts.maxTokens ?? 1500,
+        // Modelos com raciocínio gastam tokens antes de responder: pouco esforço e folga no limite
+        max_tokens: opts.maxTokens ?? 6000,
+        reasoning: { effort: "low", exclude: true },
       }),
     },
     { label: `OpenRouter ${model}`, timeoutMs: 90_000, retries: 2 },
@@ -41,8 +43,11 @@ export async function chat(messages: ChatMessage[], opts: { temperature?: number
   const body = (await res.json()) as ChatResponse;
   if (!res.ok || body.error) throw new Error(`OpenRouter HTTP ${res.status}: ${body.error?.message ?? "erro desconhecido"}`);
 
-  const content = body.choices?.[0]?.message?.content;
-  if (!content) throw new Error("OpenRouter devolveu resposta vazia");
+  const choice = body.choices?.[0];
+  const content = choice?.message?.content;
+  if (!content) {
+    throw new Error(`OpenRouter devolveu resposta vazia (modelo ${body.model ?? model}, finish_reason ${choice?.finish_reason ?? "?"})`);
+  }
   const u = body.usage;
   log.info(
     `modelo ${body.model ?? model}: ${u?.prompt_tokens ?? "?"} tokens in, ${u?.completion_tokens ?? "?"} out` +

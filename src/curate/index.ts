@@ -44,7 +44,7 @@ async function scoreWithLlm(articles: Article[]): Promise<Map<number, { score: n
   const prompt = loadPrompt("curate", { lista: formatList(articles) });
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const raw = await chat([{ role: "user", content: prompt }], { temperature: 0.2, maxTokens: 2000 });
+      const raw = await chat([{ role: "user", content: prompt }], { temperature: 0.2, maxTokens: 6000 });
       const parsed = scoresSchema.parse(extractJson(raw));
       return new Map(parsed.scores.map((s) => [s.i, { score: s.score, category: s.category }]));
     } catch (err) {
