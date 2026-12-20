@@ -40,9 +40,28 @@ async function fromPexels(query: string, key: string): Promise<BackgroundPhoto |
   return photo ? { url: photo.src.large2x, credit: `Foto: ${photo.photographer} / Pexels` } : undefined;
 }
 
+interface OpenverseSearch {
+  results?: { url: string; creator?: string; source?: string; license: string; width?: number; height?: number }[];
+}
+
+/** Openverse: banco de imagens livres (Creative Commons), sem chave. Reserva quando não há Unsplash/Pexels. */
+async function fromOpenverse(query: string): Promise<BackgroundPhoto | undefined> {
+  const url =
+    `https://api.openverse.org/v1/images/?page_size=10&license_type=commercial,modification&size=large` +
+    `&category=photograph&q=${encodeURIComponent(query)}`;
+  const res = await fetchWithRetry(url, { headers: { "User-Agent": "tech-news-bot/0.1" } }, { label: "Openverse", retries: 1 });
+  if (!res.ok) throw new Error(`Openverse HTTP ${res.status}`);
+  const results = ((await res.json()) as OpenverseSearch).results ?? [];
+  // Prefere fotos grandes, que aguentam o corte 4:5 sem pixelar
+  const photo = results.find((r) => (r.width ?? 0) >= 1000 && (r.height ?? 0) >= 800) ?? results[0];
+  if (!photo) return undefined;
+  const by = photo.creator ? `${photo.creator} / ` : "";
+  return { url: photo.url, credit: `Foto: ${by}${photo.source ?? "Openverse"} (${photo.license.toUpperCase()})` };
+}
+
 /**
  * Foto de fundo, nesta ordem: imagem gerada por IA (se IMAGE_MODEL estiver definido),
- * Unsplash, Pexels. Sem nada disso, volta undefined e o template usa o fundo gráfico.
+ * Unsplash, Pexels, Openverse (sem chave). Sem nada disso, volta undefined e o template usa o fundo gráfico.
  */
 export async function findBackground(
   query: string,
@@ -61,9 +80,10 @@ export async function findBackground(
   const providers: [string, string | undefined, typeof fromUnsplash][] = [
     ["Unsplash", UNSPLASH_ACCESS_KEY, fromUnsplash],
     ["Pexels", PEXELS_API_KEY, fromPexels],
+    ["Openverse", undefined, (q) => fromOpenverse(q)],
   ];
   for (const [name, key, fn] of providers) {
-    if (!key) continue;
+    if (name !== "Openverse" && !key) continue;
     try {
       const photo = await fn(query, key);
       if (photo) return photo;
