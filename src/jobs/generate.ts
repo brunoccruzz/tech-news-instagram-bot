@@ -33,7 +33,15 @@ async function main(): Promise<void> {
       image_urls: [],
       status: "draft",
     });
-    await sendMessage(formatPreview(content, caption, article.score));
+    const preview = formatPreview(content, caption, article.score);
+    try {
+      await sendMessage(preview);
+    } catch (err) {
+      // Não perde o post: mostra no log e segue com o erro
+      log.warn("prévia não foi pro Telegram, segue no log:");
+      console.log(`\n${preview.replace(/<[^>]+>/g, "")}\n`);
+      throw err;
+    }
     log.info(`post ${postId} gerado e enviado pra avaliação`);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
