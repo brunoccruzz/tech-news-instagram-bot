@@ -24,6 +24,8 @@ const schema = z.object({
   PROFILE_HANDLE: z.preprocess(clean, z.string().default("{{HANDLE}}")),
   // Caminho de um Chrome já instalado (dev local); vazio = Chromium do Playwright
   CHROME_PATH: optional,
+  // Modelo de imagem do OpenRouter para gerar o fundo (vazio = não gera, usa banco de fotos)
+  IMAGE_MODEL: optional,
   IG_API_VERSION: z.preprocess(clean, z.string().default("v25.0")),
   GH_REPO: z.preprocess(clean, z.string().default("brunoccruzz/tech-news-instagram-bot")),
   TELEGRAM_WEBHOOK_SECRET: optional,

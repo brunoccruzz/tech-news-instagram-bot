@@ -21,10 +21,13 @@ Em GitHub > Settings > Developer settings > Fine-grained tokens: token só deste
 Actions > setup-supabase > Run workflow. Ele cria as tabelas e o bucket, publica a Edge Function e
 liga o webhook do Telegram. A partir daí, as 3 rodadas diárias passam a rodar sozinhas.
 
-## 4. Fotos de fundo (opcional, sem elas o fundo é gráfico)
+## 4. Foto de fundo (estilo still life: objetos numa mesa, luz quente, desfoque)
 
-Chave grátis do Unsplash (unsplash.com/developers) e/ou Pexels (pexels.com/api).
-Secrets: `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`.
+- **Gerada por IA (visual mais consistente):** coloque créditos no OpenRouter e crie a Variable
+  `IMAGE_MODEL=black-forest-labs/flux-3-image-klein` (cerca de 1 a 2 centavos de dólar por imagem).
+- **Banco de fotos grátis (reserva):** chave do Unsplash (unsplash.com/developers) e/ou Pexels
+  (pexels.com/api). Secrets: `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`.
+- Sem nenhum dos dois, o fundo é gráfico.
 
 ## 5. Instagram (Fase 3, publicação)
 

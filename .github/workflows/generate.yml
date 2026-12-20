@@ -27,6 +27,7 @@ jobs:
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
       PROFILE_NAME: ${{ vars.PROFILE_NAME }}
       PROFILE_HANDLE: ${{ vars.PROFILE_HANDLE }}
       AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || 'false' }}

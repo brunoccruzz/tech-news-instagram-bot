@@ -40,8 +40,9 @@ async function main(): Promise<void> {
     });
 
     // Passo 4: render
-    const photo = await findBackground(content.image_query);
-    const files = await renderCarousel(content, join("out", postId), photo);
+    const outDir = join("out", postId);
+    const photo = await findBackground(content.image_query, { scene: content.image_prompt, outDir: join(outDir, "fonte") });
+    const files = await renderCarousel(content, outDir, photo);
 
     // Passo 5: upload (sem Supabase, as imagens ficam só no artefato do workflow)
     const imageUrls = await uploadImages(postId, files);

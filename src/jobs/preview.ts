@@ -7,5 +7,5 @@ import { postContentSchema } from "../write/schema";
 // npm run preview -- [arquivo.json]   (padrão: tests/fixtures/post-ia.json) → out/preview/
 const file = process.argv[2] ?? "tests/fixtures/post-ia.json";
 const post = postContentSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-const photo = await findBackground(post.image_query);
+const photo = await findBackground(post.image_query, { scene: post.image_prompt, outDir: "out/preview/fonte" });
 await renderCarousel(post, "out/preview", photo);

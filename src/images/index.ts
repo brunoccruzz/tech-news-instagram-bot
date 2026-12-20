@@ -1,6 +1,9 @@
 import { env } from "../config/env";
 import { fetchWithRetry } from "../lib/http";
+import { pathToFileURL } from "node:url";
 import { logger } from "../lib/log";
+import { generateBackground } from "./generate";
+import { stockQuery } from "./style";
 
 const log = logger("images");
 
@@ -37,9 +40,24 @@ async function fromPexels(query: string, key: string): Promise<BackgroundPhoto |
   return photo ? { url: photo.src.large2x, credit: `Foto: ${photo.photographer} / Pexels` } : undefined;
 }
 
-/** Busca foto de fundo: Unsplash, depois Pexels. Sem chave ou sem resultado, volta undefined (fundo gráfico). */
-export async function findBackground(query: string): Promise<BackgroundPhoto | undefined> {
-  const { UNSPLASH_ACCESS_KEY, PEXELS_API_KEY } = env();
+/**
+ * Foto de fundo, nesta ordem: imagem gerada por IA (se IMAGE_MODEL estiver definido),
+ * Unsplash, Pexels. Sem nada disso, volta undefined e o template usa o fundo gráfico.
+ */
+export async function findBackground(
+  query: string,
+  opts: { scene?: string; outDir?: string } = {},
+): Promise<BackgroundPhoto | undefined> {
+  const { UNSPLASH_ACCESS_KEY, PEXELS_API_KEY, IMAGE_MODEL } = env();
+  if (IMAGE_MODEL && opts.outDir) {
+    try {
+      const file = await generateBackground(opts.scene ?? query, IMAGE_MODEL, opts.outDir);
+      return { url: pathToFileURL(file).href, credit: "Imagem ilustrativa gerada por IA" };
+    } catch (err) {
+      log.warn(`geração por IA falhou (${err instanceof Error ? err.message : err}), tentando banco de fotos`);
+    }
+  }
+  query = stockQuery(query);
   const providers: [string, string | undefined, typeof fromUnsplash][] = [
     ["Unsplash", UNSPLASH_ACCESS_KEY, fromUnsplash],
     ["Pexels", PEXELS_API_KEY, fromPexels],

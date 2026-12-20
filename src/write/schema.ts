@@ -28,6 +28,8 @@ export const postContentSchema = z
     caption: z.string().min(20).max(1200),
     hashtags: z.array(z.string().regex(/^#[\p{L}\p{N}_]+$/u, "hashtag inválida")).min(5).max(8),
     image_query: z.string().min(2),
+    // Cena conceitual para gerar a foto de fundo por IA (opcional para não quebrar posts antigos)
+    image_prompt: z.string().min(10).max(400).optional(),
     source: z.object({ name: z.string().min(1), url: z.url() }),
   })
   .superRefine((post, ctx) => {
