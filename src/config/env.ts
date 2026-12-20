@@ -1,16 +1,17 @@
 import { z } from "zod";
 
-// Variáveis vazias ("") viram undefined, pra facilitar o .env.example
-const optional = z.preprocess((v) => (v === "" ? undefined : v), z.string().optional());
+// Tira espaços/quebras de linha coladas sem querer; vazias ("") viram undefined
+const clean = (v: unknown) => (typeof v === "string" ? v.trim() || undefined : v);
+const optional = z.preprocess(clean, z.string().optional());
 const bool = (def: boolean) =>
   z.preprocess((v) => (v === "" || v === undefined ? def : String(v).toLowerCase() === "true"), z.boolean());
 
 const schema = z.object({
   OPENROUTER_API_KEY: optional,
-  LLM_MODEL: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("z-ai/glm-5.3:free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free")),
+  LLM_MODEL: z.preprocess(clean, z.string().default("z-ai/glm-5.3:free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free")),
   SUPABASE_URL: optional,
   SUPABASE_SERVICE_ROLE_KEY: optional,
-  SUPABASE_BUCKET: z.preprocess((v) => (v === "" ? undefined : v), z.string().default("posts")),
+  SUPABASE_BUCKET: z.preprocess(clean, z.string().default("posts")),
   IG_USER_ID: optional,
   IG_ACCESS_TOKEN: optional,
   TELEGRAM_BOT_TOKEN: optional,
