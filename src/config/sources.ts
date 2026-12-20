@@ -34,6 +34,11 @@ export const SOURCES: Source[] = [
   { name: "The Verge IA", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", country: "INT", category: "ia" },
   { name: "MIT Technology Review IA", url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", country: "INT", category: "ia" },
   { name: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", country: "INT", category: "ia" },
+  // Anthropic não tem RSS oficial: feed gerado pela comunidade a partir de anthropic.com/news
+  { name: "Anthropic", url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", country: "INT", category: "ia" },
+  { name: "Google Gemini", url: "https://blog.google/products/gemini/rss/", country: "INT", category: "ia" },
+  { name: "Mistral AI", url: "https://mistral.ai/rss.xml", country: "INT", category: "ia" },
+  { name: "Microsoft AI", url: "https://www.microsoft.com/en-us/ai/blog/feed/", country: "INT", category: "ia" },
   { name: "OpenAI", url: "https://openai.com/news/rss.xml", country: "INT", category: "ia" },
   { name: "Google AI", url: "https://blog.google/technology/ai/rss/", country: "INT", category: "ia" },
   { name: "NVIDIA", url: "https://blogs.nvidia.com/feed/", country: "INT", category: "hardware" },

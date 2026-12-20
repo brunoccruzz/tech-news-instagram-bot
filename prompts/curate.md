@@ -6,6 +6,7 @@ Dê uma nota de 0 a 10 para cada notícia abaixo, pensando em:
 - impacto no Brasil (notícias brasileiras e notícias de fora que afetam brasileiros valem mais).
 
 Regras:
+- PRIORIDADE MÁXIMA: lançamentos e anúncios oficiais dos grandes labs de IA (OpenAI, Anthropic, Google DeepMind/Gemini, Meta, xAI, Mistral, DeepSeek, NVIDIA, Microsoft Copilot): novos modelos, novas versões, recursos novos no ChatGPT/Claude/Gemini, preços e disponibilidade no Brasil. Esses ganham nota 9 ou 10.
 - O foco do perfil é INTELIGÊNCIA ARTIFICIAL. Notícias de IA (modelos, lançamentos, empresas de IA, impacto da IA no trabalho, regulação de IA) ganham de 1 a 2 pontos a mais.
 - Notícia que não é de tecnologia (política, esporte, celebridades, economia sem relação com tech) recebe nota 0.
 - Nota 0 a 3 para: ofertas, cupons, reviews, tutoriais, listas, conteúdo patrocinado, fofoca, rumor sem fonte.

@@ -6,6 +6,7 @@ import { chat, extractJson } from "../llm/openrouter";
 import { logger } from "../lib/log";
 import { loadPrompt } from "../lib/prompts";
 import { truncate } from "../lib/text";
+import { isAiLabLaunch, mentionsAiLab } from "./labs";
 
 const log = logger("curate");
 
@@ -31,8 +32,10 @@ export const MAX_PER_SOURCE = 4;
 /** Escolhe quais notícias sem nota vão pro LLM: as mais novas, garantindo espaço pras brasileiras. */
 export function pickCandidates(articles: Article[], max = MAX_CANDIDATES, perSource = MAX_PER_SOURCE): Article[] {
   const count = new Map<string, number>();
+  // Notícias que citam labs de IA (OpenAI, Anthropic...) entram primeiro; depois, as mais novas
+  const lab = (a: Article) => (mentionsAiLab(`${a.title} ${a.summary}`) ? 1 : 0);
   const sorted = [...articles]
-    .sort((a, b) => b.published_at.localeCompare(a.published_at))
+    .sort((a, b) => lab(b) - lab(a) || b.published_at.localeCompare(a.published_at))
     .filter((a) => {
       const n = count.get(a.source_name) ?? 0;
       count.set(a.source_name, n + 1);
@@ -102,12 +105,14 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
     for (const [i, s] of scores) {
       const article = unscored[i];
       if (!article?.id) continue;
-      article.score = s.score;
+      // Bônus de 1 ponto pra lançamento de lab de IA, além do que o prompt já pede
+      const score = isAiLabLaunch(`${article.title} ${article.summary}`) ? Math.min(10, s.score + 1) : s.score;
+      article.score = score;
       article.category = s.category;
       await repo.updateArticle(article.id, {
-        score: s.score,
+        score,
         category: s.category,
-        status: s.score < DISCARD_BELOW ? "discarded" : "new",
+        status: score < DISCARD_BELOW ? "discarded" : "new",
       });
     }
   }
