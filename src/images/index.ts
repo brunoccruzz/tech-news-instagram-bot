@@ -85,7 +85,7 @@ export async function findBackground(
   for (const [name, key, fn] of providers) {
     if (name !== "Openverse" && !key) continue;
     try {
-      const photo = await fn(query, key);
+      const photo = await fn(query, key ?? "");
       if (photo) return photo;
       log.info(`${name}: nada para "${query}"`);
     } catch (err) {
