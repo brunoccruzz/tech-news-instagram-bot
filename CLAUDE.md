@@ -2,6 +2,10 @@
 
 > Nome do perfil: **a definir**. Usar o placeholder `{{NOME_PERFIL}}` e `{{HANDLE}}` em todo lugar até lá.
 
+## Setup das contas
+
+Ver [SETUP.md](SETUP.md).
+
 ## Comandos
 
 ```bash
@@ -214,7 +218,8 @@ Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-fe
 
 ## 10. Publicação no Instagram
 
-- Conta **profissional** (Criador ou Empresa) ligada a uma página do Facebook.
+- Conta **profissional** (Criador ou Empresa). Usamos a API do Instagram com login do Instagram (`graph.instagram.com`, versão em `IG_API_VERSION`), que não exige página do Facebook.
+- Só aceita **JPEG**: o render gera `.jpg`.
 - App criado no Meta for Developers com permissão de publicação de conteúdo.
 - Fluxo do carrossel: criar um container por imagem → criar container do carrossel → aguardar status `FINISHED` → publicar.
 - As imagens precisam estar em **URL pública** (Supabase Storage).
@@ -261,8 +266,8 @@ Nunca commitar `.env`. Manter um `.env.example` atualizado.
 ### Fase 0: setup
 - [x] Criar repositório e projeto Node + TypeScript
 - [ ] Criar projeto no Supabase (banco + bucket público)
-- [ ] Criar conta no OpenRouter e gerar chave
-- [ ] Criar bot no Telegram e pegar o chat id
+- [x] Criar conta no OpenRouter e gerar chave
+- [x] Criar bot no Telegram e pegar o chat id
 - [ ] Converter Instagram para conta profissional e ligar à página do Facebook
 - [ ] Criar app no Meta for Developers e gerar token
 
@@ -273,17 +278,17 @@ Nunca commitar `.env`. Manter um `.env.example` atualizado.
 - [x] Mandar o resultado em texto no Telegram para avaliar a qualidade
 
 ### Fase 2: design
-- [ ] Identidade visual (fontes, cores, logo provisória)
-- [ ] Templates: capa, contexto, como se proteger, final
-- [ ] Busca de foto de fundo (Unsplash/Pexels) com fallback para fundo gráfico
-- [ ] Render dos PNGs com Playwright
+- [x] Identidade visual (fontes, cores, logo provisória)
+- [x] Templates: capa, contexto, como se proteger, final
+- [x] Busca de foto de fundo (Unsplash/Pexels) com fallback para fundo gráfico
+- [x] Render dos PNGs com Playwright
 
 ### Fase 3: publicação com aprovação
-- [ ] Upload no Supabase Storage
-- [ ] Prévia no Telegram com botões
-- [ ] Edge Function do webhook + repository_dispatch
-- [ ] Publicação via API do Instagram
-- [ ] Refresh automático do token
+- [x] Upload no Supabase Storage
+- [x] Prévia no Telegram com botões
+- [x] Edge Function do webhook + repository_dispatch
+- [x] Publicação via API do Instagram
+- [x] Refresh automático do token
 
 ### Fase 4: piloto automático
 - [ ] Rodar 2 semanas com aprovação e anotar erros
