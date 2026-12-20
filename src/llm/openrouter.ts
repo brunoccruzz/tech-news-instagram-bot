@@ -22,10 +22,17 @@ export function parseModels(value: string): string[] {
   return value.split(",").map((m) => m.trim()).filter(Boolean);
 }
 
-/** Chamada genérica ao OpenRouter. O modelo vem sempre de LLM_MODEL. */
-export async function chat(messages: ChatMessage[], opts: { temperature?: number; maxTokens?: number } = {}): Promise<string> {
-  const models = parseModels(env().LLM_MODEL);
-  const model = models[0] ?? "openrouter/free";
+// Sem raciocínio a resposta sai mais rápida e não estoura o limite de tokens.
+// Alguns modelos exigem raciocínio: aí usamos esforço baixo.
+const REASONING_OFF = { enabled: false };
+const REASONING_LOW = { effort: "low", exclude: true };
+
+async function callModel(
+  model: string,
+  messages: ChatMessage[],
+  opts: { temperature?: number; maxTokens?: number },
+  reasoning: object,
+): Promise<string> {
   const res = await fetchWithRetry(
     URL,
     {
@@ -37,32 +44,53 @@ export async function chat(messages: ChatMessage[], opts: { temperature?: number
       },
       body: JSON.stringify({
         model,
-        // Se o primeiro falhar ou estiver sem cota, o OpenRouter tenta os próximos
-        ...(models.length > 1 ? { models } : {}),
         messages,
-        response_format: { type: "json_object" },
         temperature: opts.temperature ?? 0.4,
-        // Modelos com raciocínio gastam tokens antes de responder: pouco esforço e folga no limite
         max_tokens: opts.maxTokens ?? 6000,
-        reasoning: { effort: "low", exclude: true },
+        reasoning,
+        response_format: { type: "json_object" },
       }),
     },
-    { label: `OpenRouter ${model}`, timeoutMs: 150_000, retries: 2 },
-  );
+    // Modelo grátis com 429 costuma ficar assim por um tempo: melhor ir pro próximo da lista
+    { label: `OpenRouter ${model}`, timeoutMs: 150_000, retries: 1 },
+  ).catch((err: unknown) => {
+    throw new Error(err instanceof Error ? err.message : String(err));
+  });
   const body = (await res.json()) as ChatResponse;
-  if (!res.ok || body.error) throw new Error(`OpenRouter HTTP ${res.status}: ${body.error?.message ?? "erro desconhecido"}`);
+  if (!res.ok || body.error) throw new Error(`HTTP ${res.status}: ${body.error?.message ?? "erro desconhecido"}`);
 
   const choice = body.choices?.[0];
   const content = choice?.message?.content;
-  if (!content) {
-    throw new Error(`OpenRouter devolveu resposta vazia (modelo ${body.model ?? model}, finish_reason ${choice?.finish_reason ?? "?"})`);
-  }
+  if (!content) throw new Error(`resposta vazia (finish_reason ${choice?.finish_reason ?? "?"})`);
   const u = body.usage;
   log.info(
     `modelo ${body.model ?? model}: ${u?.prompt_tokens ?? "?"} tokens in, ${u?.completion_tokens ?? "?"} out` +
       (u?.cost !== undefined ? `, custo US$ ${u.cost}` : ""),
   );
   return content;
+}
+
+/** Chamada ao OpenRouter. Tenta os modelos de LLM_MODEL em ordem até um responder. */
+export async function chat(messages: ChatMessage[], opts: { temperature?: number; maxTokens?: number } = {}): Promise<string> {
+  const models = parseModels(env().LLM_MODEL);
+  const errors: string[] = [];
+  for (const model of models) {
+    try {
+      return await callModel(model, messages, opts, REASONING_OFF);
+    } catch (err) {
+      let msg = err instanceof Error ? err.message : String(err);
+      if (/reasoning is mandatory/i.test(msg)) {
+        try {
+          return await callModel(model, messages, opts, REASONING_LOW);
+        } catch (err2) {
+          msg = err2 instanceof Error ? err2.message : String(err2);
+        }
+      }
+      log.warn(`${model} falhou (${msg}), tentando o próximo`);
+      errors.push(`${model}: ${msg}`);
+    }
+  }
+  throw new Error(`nenhum modelo respondeu. ${errors.join(" | ")}`);
 }
 
 /** Extrai o primeiro objeto JSON da resposta (modelos às vezes cercam com ```json). */

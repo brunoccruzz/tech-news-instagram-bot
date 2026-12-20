@@ -8,7 +8,7 @@ const bool = (def: boolean) =>
 
 const schema = z.object({
   OPENROUTER_API_KEY: optional,
-  LLM_MODEL: z.preprocess(clean, z.string().default("z-ai/glm-5.3:free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free")),
+  LLM_MODEL: z.preprocess(clean, z.string().default("nvidia/nemotron-3.5-super-vl:free,prime-intellect/intellect-4:free,z-ai/glm-5.3:free")),
   SUPABASE_URL: optional,
   SUPABASE_SERVICE_ROLE_KEY: optional,
   SUPABASE_BUCKET: z.preprocess(clean, z.string().default("posts")),
