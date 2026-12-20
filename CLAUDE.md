@@ -1,6 +1,6 @@
 # Projeto: Instagram automático de notícias de tecnologia
 
-> Nome do perfil: **a definir**. Usar o placeholder `{{NOME_PERFIL}}` e `{{HANDLE}}` em todo lugar até lá.
+> Nome do perfil: **cruznews.ai** (@cruznews.ai). Configurável por `PROFILE_NAME` e `PROFILE_HANDLE`.
 
 ## Setup das contas
 

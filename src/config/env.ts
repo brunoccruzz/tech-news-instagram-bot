@@ -20,8 +20,8 @@ const schema = z.object({
   PEXELS_API_KEY: optional,
   GH_DISPATCH_TOKEN: optional,
   // Marca (provisória até escolher nome e @)
-  PROFILE_NAME: z.preprocess(clean, z.string().default("{{NOME_PERFIL}}")),
-  PROFILE_HANDLE: z.preprocess(clean, z.string().default("{{HANDLE}}")),
+  PROFILE_NAME: z.preprocess(clean, z.string().default("cruznews.ai")),
+  PROFILE_HANDLE: z.preprocess(clean, z.string().default("@cruznews.ai")),
   // Caminho de um Chrome já instalado (dev local); vazio = Chromium do Playwright
   CHROME_PATH: optional,
   // Modelo de imagem do OpenRouter para gerar o fundo (vazio = não gera, usa banco de fotos)
