@@ -3,6 +3,13 @@ import { z } from "zod";
 export const MAX_WORDS_PER_SLIDE = 45;
 export const MAX_HEADLINE_WORDS = 12;
 
+/** Corrige hashtag comum de LLM: sem #, com acento, espaço ou maiúscula. */
+export function normalizeHashtag(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  const body = v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
+  return body ? `#${body}` : v;
+}
+
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 export const slideSchema = z.object({
@@ -26,7 +33,7 @@ export const postContentSchema = z
     // capa + 2 a 5 slides + slide final = carrossel de 4 a 7
     slides: z.array(slideSchema).min(2).max(5),
     caption: z.string().min(20).max(1200),
-    hashtags: z.array(z.string().regex(/^#[\p{L}\p{N}_]+$/u, "hashtag inválida")).min(5).max(8),
+    hashtags: z.array(z.preprocess(normalizeHashtag, z.string().regex(/^#[\p{L}\p{N}_]+$/u, "hashtag inválida"))).min(5).max(8),
     image_query: z.string().min(2),
     // Cena conceitual para gerar a foto de fundo por IA (opcional para não quebrar posts antigos)
     image_prompt: z.string().min(10).max(400).optional(),

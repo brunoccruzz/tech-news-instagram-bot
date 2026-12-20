@@ -45,7 +45,7 @@ describe("validatePostContent", () => {
   });
 
   it("recusa hashtags inválidas ou em quantidade errada", () => {
-    expect(validatePostContent({ ...valid, hashtags: ["tecnologia", ...valid.hashtags.slice(1)] }).ok).toBe(false);
+    expect(validatePostContent({ ...valid, hashtags: ["", ...valid.hashtags.slice(1)] }).ok).toBe(false);
     expect(validatePostContent({ ...valid, hashtags: valid.hashtags.slice(0, 3) }).ok).toBe(false);
   });
 
@@ -64,5 +64,13 @@ describe("regras novas do redator", () => {
   it("recusa manchete longa demais", () => {
     const headline = "Vazamento expõe dados de milhões de brasileiros em ataque a empresa grande de tecnologia hoje";
     expect(validatePostContent({ ...valid, headline }).ok).toBe(false);
+  });
+});
+
+describe("normalizeHashtag", () => {
+  it("corrige hashtag sem #, com acento e espaço", async () => {
+    const { normalizeHashtag } = await import("../src/write/schema");
+    expect(normalizeHashtag("Inteligência Artificial")).toBe("#inteligenciaartificial");
+    expect(normalizeHashtag("#IA")).toBe("#ia");
   });
 });
