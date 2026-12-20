@@ -80,7 +80,15 @@ export async function findBackground(
   const providers: [string, string | undefined, typeof fromUnsplash][] = [
     ["Unsplash", UNSPLASH_ACCESS_KEY, fromUnsplash],
     ["Pexels", PEXELS_API_KEY, fromPexels],
-    ["Openverse", undefined, (q) => fromOpenverse(q)],
+    ["Openverse", undefined, async (q) => {
+      // Busca do Openverse é literal: vai afrouxando os termos até achar algo
+      const words = q.replace(/ still life$/, "").split(/\s+/);
+      for (const attempt of [q, words.join(" "), words.slice(0, 2).join(" ")]) {
+        const photo = await fromOpenverse(attempt);
+        if (photo) return photo;
+      }
+      return undefined;
+    }],
   ];
   for (const [name, key, fn] of providers) {
     if (name !== "Openverse" && !key) continue;
