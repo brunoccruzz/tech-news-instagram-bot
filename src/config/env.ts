@@ -19,6 +19,14 @@ const schema = z.object({
   UNSPLASH_ACCESS_KEY: optional,
   PEXELS_API_KEY: optional,
   GH_DISPATCH_TOKEN: optional,
+  // Marca (provisória até escolher nome e @)
+  PROFILE_NAME: z.preprocess(clean, z.string().default("{{NOME_PERFIL}}")),
+  PROFILE_HANDLE: z.preprocess(clean, z.string().default("{{HANDLE}}")),
+  // Caminho de um Chrome já instalado (dev local); vazio = Chromium do Playwright
+  CHROME_PATH: optional,
+  IG_API_VERSION: z.preprocess(clean, z.string().default("v25.0")),
+  GH_REPO: z.preprocess(clean, z.string().default("brunoccruzz/tech-news-instagram-bot")),
+  TELEGRAM_WEBHOOK_SECRET: optional,
   AUTO_PUBLISH: bool(false),
   DRY_RUN: bool(true),
 });

@@ -1,0 +1,107 @@
+@font-face { font-family: "Inter"; src: url("{{FONT_INTER}}") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Inter Tight"; src: url("{{FONT_TIGHT}}") format("woff2"); font-weight: 100 900; }
+
+:root {
+  --accent: #8b5cf6;
+  --bg: #0b0b0f;
+  --fg: #f5f5f7;
+  --muted: #a1a1aa;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: 1080px; height: 1350px; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ---------- fundo ---------- */
+.bg { position: absolute; inset: 0; z-index: 0; }
+.bg img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9); }
+.bg .shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.75) 62%, rgba(0,0,0,.96) 100%);
+}
+/* fundo gráfico quando não há foto */
+.bg.graphic {
+  background:
+    radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--accent) 55%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 50%),
+    var(--bg);
+}
+.bg.graphic::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
+}
+
+.content { position: relative; z-index: 1; height: 100%; padding: 72px 72px 64px; display: flex; flex-direction: column; }
+
+/* ---------- topo ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; }
+.pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--accent); color: #fff;
+  font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: 26px; letter-spacing: .06em; text-transform: uppercase;
+  padding: 12px 22px; border-radius: 999px;
+}
+.pill::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.counter { font-family: "Inter Tight", sans-serif; font-weight: 700; font-size: 26px; color: var(--muted); letter-spacing: .08em; }
+
+/* ---------- capa ---------- */
+.cover .headline {
+  margin-top: auto;
+  font-family: "Inter Tight", sans-serif; font-weight: 850; line-height: 1.02; letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.cover .headline mark { background: none; color: var(--accent); }
+.cover .bottom { margin-top: 44px; display: flex; align-items: center; justify-content: space-between; }
+.swipe { font-weight: 600; font-size: 26px; color: var(--muted); }
+.credit { position: absolute; right: 72px; top: 136px; z-index: 1; font-size: 18px; color: rgba(255,255,255,.55); }
+
+/* ---------- marca ---------- */
+.brand { display: flex; align-items: center; gap: 16px; }
+.logo {
+  width: 56px; height: 56px; border-radius: 14px; background: var(--fg); color: var(--bg);
+  display: grid; place-items: center;
+  font-family: "Inter Tight", sans-serif; font-weight: 900; font-size: 30px;
+}
+.brand-name { font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: 28px; letter-spacing: .02em; }
+.brand-handle { font-size: 22px; color: var(--muted); }
+
+/* ---------- slides internos ---------- */
+.slide .body { margin: auto 0; padding-bottom: 40px; }
+.slide .label {
+  font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: 30px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent);
+  display: flex; align-items: center; gap: 18px;
+}
+.slide .label::before { content: ""; width: 56px; height: 6px; background: var(--accent); border-radius: 3px; }
+.slide .text { margin-top: 44px; font-weight: 500; line-height: 1.32; letter-spacing: -0.01em; text-wrap: pretty; }
+.slide .text strong { color: var(--accent); font-weight: 700; }
+.slide .footer { display: flex; align-items: center; justify-content: space-between; }
+.dots { display: flex; gap: 10px; }
+.dots span { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.2); }
+.dots span.on { background: var(--accent); width: 36px; border-radius: 6px; }
+
+/* ---------- final ---------- */
+.final .center { margin: auto 0; }
+.final .src-label { font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: 30px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.final .src-name { margin-top: 20px; font-family: "Inter Tight", sans-serif; font-weight: 850; font-size: 96px; line-height: 1; letter-spacing: -0.02em; }
+.final .src-note { margin-top: 28px; font-size: 30px; color: var(--muted); line-height: 1.4; max-width: 820px; }
+.final .follow {
+  margin-top: 96px; padding: 40px 44px; border-radius: 28px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: 50px; line-height: 1.15;
+}
+.final .follow span { color: var(--accent); }

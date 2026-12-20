@@ -6,6 +6,7 @@ import type { Article, Post, Repo } from "./types";
 interface Data {
   articles: Article[];
   posts: Post[];
+  settings?: Record<string, string>;
 }
 
 /** Banco em arquivo JSON, para rodar a Fase 1 sem Supabase. */
@@ -61,6 +62,24 @@ export class LocalRepo implements Repo {
     const data = this.load();
     const p = data.posts.find((x) => x.id === id);
     if (p) Object.assign(p, patch);
+    this.save(data);
+  }
+
+  async getPost(id: string) {
+    const data = this.load();
+    const post = data.posts.find((p) => p.id === id);
+    const a = post && data.articles.find((x) => x.id === post.article_id);
+    if (!post || !a) return undefined;
+    return { ...post, article: { category: a.category, source_name: a.source_name, url: a.url, title: a.title } };
+  }
+
+  async getSetting(key: string) {
+    return this.load().settings?.[key];
+  }
+
+  async setSetting(key: string, value: string) {
+    const data = this.load();
+    data.settings = { ...data.settings, [key]: value };
     this.save(data);
   }
 

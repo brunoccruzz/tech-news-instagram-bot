@@ -1,13 +1,15 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Article, Post, Repo } from "./types";
 
+export type { SupabaseClient };
+
 function check<T>(res: { data: T; error: { message: string } | null }, what: string): T {
   if (res.error) throw new Error(`Supabase (${what}): ${res.error.message}`);
   return res.data;
 }
 
 export class SupabaseRepo implements Repo {
-  private readonly db: SupabaseClient;
+  readonly db: SupabaseClient;
 
   constructor(url: string, serviceKey: string) {
     this.db = createClient(url, serviceKey, { auth: { persistSession: false } });
@@ -50,6 +52,26 @@ export class SupabaseRepo implements Repo {
 
   async updatePost(id: string, patch: Partial<Post>) {
     check(await this.db.from("posts").update(patch).eq("id", id), "updatePost");
+  }
+
+  async getPost(id: string) {
+    const data = check(
+      await this.db.from("posts").select("*, article:articles(category, source_name, url, title)").eq("id", id).maybeSingle(),
+      "getPost",
+    );
+    return (data ?? undefined) as Awaited<ReturnType<Repo["getPost"]>>;
+  }
+
+  async getSetting(key: string) {
+    const data = check(await this.db.from("settings").select("value").eq("key", key).maybeSingle(), "getSetting");
+    return (data as { value: string } | null)?.value;
+  }
+
+  async setSetting(key: string, value: string) {
+    check(
+      await this.db.from("settings").upsert({ key, value, updated_at: new Date().toISOString() }),
+      "setSetting",
+    );
   }
 
   async postsSince(sinceIso: string) {

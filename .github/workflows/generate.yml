@@ -2,11 +2,11 @@ name: generate
 
 on:
   workflow_dispatch:
-  # Ligar quando os secrets estiverem configurados (horários em BRT: 08h, 13h, 19h)
-  # schedule:
-  #   - cron: "0 11 * * *"
-  #   - cron: "0 16 * * *"
-  #   - cron: "0 22 * * *"
+  # Horários em BRT: 08h, 13h, 19h. Rodadas agendadas só rodam com o Supabase configurado.
+  schedule:
+    - cron: "0 11 * * *"
+    - cron: "0 16 * * *"
+    - cron: "0 22 * * *"
 
 concurrency:
   group: generate
@@ -15,22 +15,54 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      PROFILE_NAME: ${{ vars.PROFILE_NAME }}
+      PROFILE_HANDLE: ${{ vars.PROFILE_HANDLE }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || 'false' }}
+      DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
     steps:
+      - name: Pula rodada agendada sem Supabase (sem ele não há memória entre rodadas)
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$SUPABASE_URL" ]; then
+            echo "Supabase não configurado: rodada agendada ignorada."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.guard.outputs.skip != 'true'
       - uses: actions/setup-node@v4
+        if: steps.guard.outputs.skip != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run typecheck && npm test
+        if: steps.guard.outputs.skip != 'true'
+      - name: Cache do Chromium
+        if: steps.guard.outputs.skip != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+        if: steps.guard.outputs.skip != 'true'
       - run: npm run generate
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          LLM_MODEL: ${{ vars.LLM_MODEL || 'z-ai/glm-5.3:free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:free' }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          AUTO_PUBLISH: "false"
-          DRY_RUN: "true"
+        if: steps.guard.outputs.skip != 'true'
+      - name: Guarda as imagens geradas
+        if: always() && steps.guard.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: carrossel-${{ github.run_id }}
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 7

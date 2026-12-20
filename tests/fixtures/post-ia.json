@@ -1,0 +1,14 @@
+{
+  "category": "ia",
+  "headline": "Seu ChatGPT agora consegue usar o computador por você",
+  "highlight_words": ["usar o computador"],
+  "slides": [
+    { "type": "context", "text": "Segundo o The Verge, a OpenAI liberou um modo em que o ChatGPT controla o navegador e executa tarefas, como preencher formulários e fazer compras online." },
+    { "type": "context", "text": "A empresa afirma que o recurso pede confirmação antes de ações sensíveis, como pagamentos, e que o usuário pode assumir o controle a qualquer momento." },
+    { "type": "impact", "text": "Na prática, tarefas repetitivas na web podem ser delegadas ao assistente. O anúncio fala em liberação para assinantes do plano Plus, sem data informada para o Brasil." }
+  ],
+  "caption": "O ChatGPT agora navega e clica por você.\n\nA OpenAI anunciou um modo em que o assistente executa tarefas no navegador.",
+  "hashtags": ["#chatgpt", "#openai", "#inteligenciaartificial", "#ia", "#tecnologia"],
+  "image_query": "laptop browser automation",
+  "source": { "name": "The Verge", "url": "https://www.theverge.com/exemplo" }
+}

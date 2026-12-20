@@ -1,18 +1,23 @@
+import { join } from "node:path";
 import { collect } from "../collect";
 import { env } from "../config/env";
 import { curate } from "../curate";
 import { getRepo } from "../db";
+import { findBackground } from "../images";
 import { logger } from "../lib/log";
-import { alert, formatPreview, sendMessage } from "../telegram";
+import { publishPost } from "../publish";
+import { renderCarousel } from "../render/render";
+import { uploadImages } from "../storage";
+import { alert, formatPreview, sendAlbum, sendApproval, sendMessage } from "../telegram";
 import { buildCaption } from "../write/caption";
 import { writePost } from "../write";
 
 const log = logger("generate");
 
-/** Orquestra a rodada. Fase 1: collect → curate → write → prévia em texto no Telegram. */
+/** Orquestra a rodada: collect → curate → write → render → upload → aprovação (ou publicação automática). */
 async function main(): Promise<void> {
-  const { DRY_RUN, LLM_MODEL } = env();
-  log.info(`início da rodada (DRY_RUN=${DRY_RUN}, modelo ${LLM_MODEL})`);
+  const { DRY_RUN, AUTO_PUBLISH, LLM_MODEL, SUPABASE_URL } = env();
+  log.info(`início da rodada (DRY_RUN=${DRY_RUN}, AUTO_PUBLISH=${AUTO_PUBLISH}, modelo ${LLM_MODEL})`);
   const repo = getRepo();
 
   const { failed } = await collect(repo);
@@ -33,11 +38,38 @@ async function main(): Promise<void> {
       image_urls: [],
       status: "draft",
     });
+
+    // Passo 4: render
+    const photo = await findBackground(content.image_query);
+    const files = await renderCarousel(content, join("out", postId), photo);
+
+    // Passo 5: upload (sem Supabase, as imagens ficam só no artefato do workflow)
+    const imageUrls = await uploadImages(postId, files);
+    await repo.updatePost(postId, { image_urls: imageUrls });
+
     const preview = formatPreview(content, caption, article.score);
+    const canApprove = Boolean(SUPABASE_URL) && imageUrls.length > 0;
+    const autoOk = AUTO_PUBLISH && content.category !== "cyber" && canApprove;
+
+    if (autoOk) {
+      // Modo automático: cyber nunca entra aqui
+      await repo.updatePost(postId, { status: "approved" });
+      await sendAlbum(files);
+      await sendMessage(`${preview}\n\n<i>Modo automático: publicando.</i>`);
+      await publishPost(repo, postId);
+      return;
+    }
+
+    // Passo 6: prévia no Telegram
     try {
-      await sendMessage(preview);
+      await sendAlbum(files);
+      if (canApprove) {
+        const messageId = await sendApproval(postId, preview);
+        await repo.updatePost(postId, { status: "pending_approval", telegram_message_id: messageId ?? null });
+      } else {
+        await sendMessage(`${preview}\n\n<i>Aprovação desligada até o Supabase estar configurado.</i>`);
+      }
     } catch (err) {
-      // Não perde o post: mostra no log e segue com o erro
       log.warn("prévia não foi pro Telegram, segue no log:");
       console.log(`\n${preview.replace(/<[^>]+>/g, "")}\n`);
       throw err;

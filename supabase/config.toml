@@ -1,0 +1,6 @@
+# Configuração mínima do Supabase CLI (usada pelo workflow setup-supabase)
+project_id = "tech-news-instagram-bot"
+
+[functions.telegram-webhook]
+# O Telegram não manda JWT; a função valida o header secreto do webhook
+verify_jwt = false

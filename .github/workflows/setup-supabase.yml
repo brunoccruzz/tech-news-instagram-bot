@@ -1,0 +1,49 @@
+name: setup-supabase
+
+# Rode uma vez depois de criar o projeto no Supabase (e de novo se mudar a Edge Function).
+# Aplica as migrations (tabelas + bucket), publica a Edge Function e aponta o webhook do Telegram.
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Liga o CLI ao projeto
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" -p "$SUPABASE_DB_PASSWORD"
+      - name: Aplica as migrations
+        run: supabase db push -p "$SUPABASE_DB_PASSWORD"
+      - name: Gera o segredo do webhook
+        run: |
+          secret=$(openssl rand -hex 24)
+          echo "::add-mask::$secret"
+          echo "TELEGRAM_WEBHOOK_SECRET=$secret" >> "$GITHUB_ENV"
+      - name: Secrets da Edge Function
+        run: |
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
+            TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" \
+            TELEGRAM_CHAT_ID="$TELEGRAM_CHAT_ID" \
+            TELEGRAM_WEBHOOK_SECRET="$TELEGRAM_WEBHOOK_SECRET" \
+            GH_DISPATCH_TOKEN="$GH_DISPATCH_TOKEN" \
+            GH_REPO="${{ github.repository }}"
+      - name: Publica a Edge Function
+        run: supabase functions deploy telegram-webhook --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Aponta o webhook do Telegram para a função
+        run: npm ci && npm run set-webhook

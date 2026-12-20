@@ -29,6 +29,7 @@ export interface Post {
   created_at?: string;
   published_at?: string | null;
   error?: string | null;
+  telegram_message_id?: number | null;
 }
 
 /** Interface única de acesso a dados: Supabase em produção, arquivo local em dev. */
@@ -40,6 +41,9 @@ export interface Repo {
   updateArticle(id: string, patch: Partial<Article>): Promise<void>;
   insertPost(post: Post): Promise<string>;
   updatePost(id: string, patch: Partial<Post>): Promise<void>;
+  getPost(id: string): Promise<(Post & { article: Pick<Article, "category" | "source_name" | "url" | "title"> }) | undefined>;
+  getSetting(key: string): Promise<string | undefined>;
+  setSetting(key: string, value: string): Promise<void>;
   /** Posts criados desde a data, com o país da notícia (para a regra "1 BR por dia"). */
   postsSince(sinceIso: string): Promise<{ status: PostStatus; source_country: Country }[]>;
 }
