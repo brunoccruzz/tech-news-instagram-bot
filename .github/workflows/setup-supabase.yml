@@ -33,14 +33,14 @@ jobs:
           echo "TELEGRAM_WEBHOOK_SECRET=$secret" >> "$GITHUB_ENV"
       - name: Secrets da Edge Function
         run: |
-          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" \
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" \
             TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" \
             TELEGRAM_CHAT_ID="$TELEGRAM_CHAT_ID" \
             TELEGRAM_WEBHOOK_SECRET="$TELEGRAM_WEBHOOK_SECRET" \
             GH_DISPATCH_TOKEN="$GH_DISPATCH_TOKEN" \
             GH_REPO="${{ github.repository }}"
       - name: Publica a Edge Function
-        run: supabase functions deploy telegram-webhook --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        run: supabase functions deploy telegram-webhook --yes --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
