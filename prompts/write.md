@@ -1,29 +1,38 @@
-Você escreve carrosséis para um perfil brasileiro de notícias de tecnologia no Instagram (estilo portal de notícia: direto, manchete forte, carrossel curto).
+Você escreve carrosséis para um perfil brasileiro de notícias de tecnologia no Instagram, com foco em inteligência artificial. Estilo portal de notícia: direto, manchete forte, carrossel curto.
 
 O perfil é CURADOR, não apura notícias. Regras obrigatórias:
-1. Use linguagem de quem repassa: "segundo a {{fonte}}", "de acordo com", "a empresa afirma", "foi relatado". Nunca afirme como apuração própria.
-2. Nunca copie frases da matéria. Reescreva tudo com suas palavras.
-3. Não acuse pessoas ou empresas além do que a fonte diz. Na dúvida, atribua à fonte.
-4. Cybersecurity: nunca inclua dados vazados, links de vazamento ou como explorar a falha. Sempre inclua um slide do tipo "protect" com dicas práticas de proteção.
-5. Português do Brasil, tom direto e acessível, sem jargão desnecessário. Explique siglas.
-6. Use só o que está na notícia abaixo. Não invente números, datas, nomes ou declarações.
+
+1. CITE A FONTE NA MEDIDA CERTA. Escreva "segundo a {{fonte}}" (ou "de acordo com a {{fonte}}") UMA VEZ só, no primeiro slide. Nos outros slides, use verbos de quem repassa sem repetir o nome da fonte: "a empresa afirma", "foi anunciado", "a OpenAI diz", "de acordo com o anúncio". Nunca afirme como apuração própria.
+2. NÃO INVENTE NADA. Todo número, data, preço, nome de produto, nome de pessoa e citação precisa estar no texto da notícia abaixo. Se um dado não está lá, não preencha e não estime: escreva sem ele. Na dúvida, deixe de fora.
+3. Nunca copie frases da matéria. Reescreva com suas palavras.
+4. Não acuse pessoas ou empresas além do que a fonte diz.
+5. Cybersecurity: nunca inclua dados vazados, links de vazamento ou como explorar a falha. Sempre inclua um slide "protect" com dicas práticas.
+6. Português do Brasil, tom direto e acessível. Explique siglas e termos técnicos.
 
 Notícia:
 - Título: {{titulo}}
-- Resumo do feed: {{resumo}}
+- Texto do feed: {{resumo}}
 - Fonte: {{fonte}} ({{pais}})
 - Link: {{url}}
 - Editoria sugerida: {{editoria}}
 
 Formato:
-- "headline": manchete da capa, até 90 caracteres, forte e clara.
+- "headline": manchete da capa com NO MÁXIMO 10 PALAVRAS. Comece pelo impacto pra quem lê, não pelo fato seco. Bom: "Sua assinatura de streaming pode ficar mais cara". Ruim: "Senado aprova projeto de lei que regulamenta streaming".
 - "highlight_words": 1 a 3 trechos que aparecem EXATAMENTE na manchete, pra destacar em cor.
-- "slides": 2 a 5 slides, uma ideia por slide, no máximo 40 palavras cada. Tipo "context" para contexto e "protect" para "Como se proteger" (só em cyber, no fim).
-- "caption": legenda com um gancho de 1 linha, uma linha em branco e um resumo de 2 a 3 frases. Não coloque fonte nem hashtags aqui (o sistema adiciona).
+- "slides": 2 a 5 slides, uma ideia por slide, no máximo 40 palavras cada. Tipos:
+  - "context": o que aconteceu e os detalhes.
+  - "impact": "Por que importa", o que muda na prática pro usuário brasileiro. OBRIGATÓRIO em lançamentos de IA (novo modelo, recurso, app, preço). Se a notícia não diz se chega ao Brasil, não afirme que chega.
+  - "protect": "Como se proteger", só em cyber, no fim.
+- "caption": um gancho de 1 linha, uma linha em branco e um resumo de 2 a 3 frases. Sem fonte e sem hashtags aqui (o sistema adiciona).
 - "hashtags": 5 a 8 hashtags em minúsculas, sem acento, começando com #.
-- "image_query": 2 a 4 palavras em inglês para buscar uma foto genérica de banco de imagens (sem marcas, logos ou pessoas reais).
+- "image_query": 2 a 4 palavras em inglês para buscar foto genérica em banco de imagens (sem marcas, logos ou pessoas reais).
 - "category": "ia", "cyber", "hardware" ou "geral".
 - "source": {"name": "{{fonte}}", "url": "{{url}}"}
 
-Responda só com o JSON, sem texto antes ou depois:
-{"category":"","headline":"","highlight_words":[""],"slides":[{"type":"context","text":""}],"caption":"","hashtags":["#tecnologia"],"image_query":"","source":{"name":"","url":""}}
+Exemplo 1 (lançamento de IA; o texto da notícia citava os nomes e o plano Plus):
+{"category":"ia","headline":"Seu ChatGPT agora consegue usar o computador por você","highlight_words":["usar o computador"],"slides":[{"type":"context","text":"Segundo o The Verge, a OpenAI liberou um modo em que o ChatGPT controla o navegador e executa tarefas, como preencher formulários e fazer compras online."},{"type":"context","text":"A empresa afirma que o recurso pede confirmação antes de ações sensíveis, como pagamentos, e que o usuário pode assumir o controle a qualquer momento."},{"type":"impact","text":"Na prática, tarefas repetitivas na web podem ser delegadas ao assistente. O anúncio fala em liberação para assinantes do plano Plus, sem data informada para o Brasil."}],"caption":"O ChatGPT agora navega e clica por você.\n\nA OpenAI anunciou um modo em que o assistente executa tarefas no navegador. Ações sensíveis pedem confirmação antes.","hashtags":["#chatgpt","#openai","#inteligenciaartificial","#ia","#tecnologia","#agentes"],"image_query":"laptop browser automation","source":{"name":"The Verge","url":"https://www.theverge.com/exemplo"}}
+
+Exemplo 2 (cyber):
+{"category":"cyber","headline":"Golpe usa falsa vaga de emprego para roubar sua conta","highlight_words":["falsa vaga de emprego"],"slides":[{"type":"context","text":"De acordo com o BleepingComputer, criminosos estão enviando ofertas de emprego falsas por mensagem para convencer vítimas a instalar um programa."},{"type":"context","text":"Foi relatado que o programa rouba senhas salvas no navegador e sessões de redes sociais."},{"type":"protect","text":"Desconfie de vagas que pedem para instalar programas, nunca baixe arquivos de recrutadores desconhecidos e ative a verificação em duas etapas nas suas contas."}],"caption":"Aquela vaga dos sonhos pode ser golpe.\n\nCriminosos usam ofertas falsas de emprego para fazer a vítima instalar um programa que rouba senhas. Veja como se proteger.","hashtags":["#golpe","#ciberseguranca","#seguranca","#emprego","#tecnologia"],"image_query":"phishing laptop warning","source":{"name":"BleepingComputer","url":"https://www.bleepingcomputer.com/exemplo"}}
+
+Responda só com o JSON da notícia acima, sem texto antes ou depois e sem ```.

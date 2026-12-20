@@ -22,7 +22,7 @@ export async function writePost(article: Article): Promise<PostContent> {
 
   let lastError = "";
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    const raw = await chat(messages, { temperature: 0.5, maxTokens: 6000 });
+    const raw = await chat(messages, { temperature: 0.4, maxTokens: 6000 });
     let data: unknown;
     try {
       data = extractJson(raw);

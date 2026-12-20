@@ -1,11 +1,12 @@
 import { z } from "zod";
 
 export const MAX_WORDS_PER_SLIDE = 45;
+export const MAX_HEADLINE_WORDS = 12;
 
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 export const slideSchema = z.object({
-  type: z.enum(["context", "protect"]),
+  type: z.enum(["context", "impact", "protect"]),
   text: z
     .string()
     .min(10)
@@ -16,7 +17,11 @@ export const slideSchema = z.object({
 export const postContentSchema = z
   .object({
     category: z.enum(["ia", "cyber", "hardware", "geral"]),
-    headline: z.string().min(10).max(110),
+    headline: z
+      .string()
+      .min(10)
+      .max(110)
+      .refine((h) => wordCount(h) <= MAX_HEADLINE_WORDS, `manchete com mais de ${MAX_HEADLINE_WORDS} palavras`),
     highlight_words: z.array(z.string().min(1)).min(1).max(3),
     // capa + 2 a 5 slides + slide final = carrossel de 4 a 7
     slides: z.array(slideSchema).min(2).max(5),

@@ -54,3 +54,15 @@ describe("validatePostContent", () => {
     expect(validatePostContent(rest).ok).toBe(false);
   });
 });
+
+describe("regras novas do redator", () => {
+  it("aceita slide de impacto", () => {
+    const impact = { type: "impact", text: "Na prática, o recurso muda a forma como você usa o assistente no dia a dia." };
+    expect(validatePostContent({ ...valid, category: "ia", slides: [valid.slides[0], impact] }).ok).toBe(true);
+  });
+
+  it("recusa manchete longa demais", () => {
+    const headline = "Vazamento expõe dados de milhões de brasileiros em ataque a empresa grande de tecnologia hoje";
+    expect(validatePostContent({ ...valid, headline }).ok).toBe(false);
+  });
+});

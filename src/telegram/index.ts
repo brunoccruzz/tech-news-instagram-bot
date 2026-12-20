@@ -7,6 +7,7 @@ import type { PostContent } from "../write/schema";
 
 const log = logger("telegram");
 const TG_LIMIT = 4096;
+const SLIDE_LABEL = { context: "Contexto", impact: "Por que importa", protect: "Como se proteger" } as const;
 
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -36,7 +37,7 @@ export async function sendMessage(html: string): Promise<void> {
 /** Prévia em texto do post (Fase 1), pra avaliar a qualidade antes do design. */
 export function formatPreview(post: PostContent, caption: string, score?: number | null): string {
   const slides = post.slides
-    .map((s, i) => `<b>${i + 2}. ${s.type === "protect" ? "Como se proteger" : "Contexto"}</b>\n${escapeHtml(s.text)}`)
+    .map((s, i) => `<b>${i + 2}. ${SLIDE_LABEL[s.type]}</b>\n${escapeHtml(s.text)}`)
     .join("\n\n");
   return [
     `<b>[${CATEGORY_LABEL[post.category]}]</b>${score != null ? ` nota ${score}` : ""}`,
