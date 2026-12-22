@@ -129,7 +129,6 @@ main { padding-block: 2rem 5rem; }
 .block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; padding-bottom: .75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
 .block-head h2 { font-size: 1.5rem; }
 .block-head a { font-weight: 600; padding-block: .4rem; }
-.cards.one { grid-template-columns: 1fr; }
 .more { margin-top: 2.5rem; }
 
 /* ---------- notícia ---------- */
@@ -319,7 +318,8 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .example { display: grid; gap: 2rem; align-items: center; }
 .example h2 { font-size: clamp(1.75rem, 2.8vw, 2.5rem); border: 0; margin: 0; padding: 0; }
 .example-text p { margin-top: .75rem; max-width: 30em; }
-.example-art { display: grid; gap: 1.5rem; align-items: center; }
+.example-text p + p { margin-top: .75rem; }
+.steps-note { margin-top: 1.75rem; }
 .papers { display: grid; gap: .6rem; }
 .papers li { padding: .7rem .9rem; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); }
 .papers span { display: block; height: 12px; width: 85%; background: linear-gradient(var(--yellow) 0 0) 0 0 / 100% 100% no-repeat, var(--skeleton); }
@@ -354,9 +354,8 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
   .card .meta strong { display: block; }
 }
 @media (min-width: 701px) {
-  .steps { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .steps { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .notes { grid-template-columns: repeat(2, 1fr); gap: 2.25rem; }
-  .example-art { grid-template-columns: 5fr 6fr; gap: 2.25rem; }
   .cards { grid-template-columns: repeat(2, 1fr); gap: 2.5rem 2rem; }
   .card { display: flex; flex-direction: column; gap: 1rem; }
   .card .media { order: 0; width: 100%; aspect-ratio: 16 / 10; }
@@ -382,7 +381,7 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
   .card.side .media { width: 190px; }
   .block { margin-top: 4.5rem; }
   .about-hero { grid-template-columns: 6fr 5fr; gap: 3.5rem; }
-  .example { grid-template-columns: 4fr 7fr; gap: 3.5rem; }
+  .example { grid-template-columns: 6fr 5fr; gap: 3.5rem; }
   .story-grid.with-aside { display: grid; grid-template-columns: minmax(0, 720px) 300px; gap: 5rem; justify-content: center; }
   .story-grid.with-aside .story { margin: 0; }
   .story-grid .aside { margin-top: 0; position: sticky; top: 9rem; align-self: start; }

@@ -159,8 +159,8 @@ describe("destaque e temas", () => {
   });
 
   it("a página Sobre avisa que a publicação é automática", () => {
-    const html = aboutPage(site, posts);
-    expect(html).toContain("sem revisão de uma pessoa");
+    const html = aboutPage(site);
+    expect(html).toContain("Ninguém revisa antes");
     expect(html).not.toContain("Uma pessoa confere");
   });
 

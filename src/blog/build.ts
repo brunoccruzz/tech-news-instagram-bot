@@ -48,7 +48,7 @@ export function buildSite(base: Site, posts: BlogPost[], outDir: string, skillRo
   write("index.html", homePage(site, news, catalog));
   write("noticias/index.html", archivePage(site, news));
   write("skills/index.html", skillsPage(site, catalog));
-  write("sobre/index.html", aboutPage(site, news));
+  write("sobre/index.html", aboutPage(site));
   write("404.html", notFoundPage(site));
   for (const post of posts) {
     const others = post.skill ? skillPosts.filter((p) => p !== post).slice(0, 3) : relatedPosts(post, news);

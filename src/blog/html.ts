@@ -234,7 +234,7 @@ export function postPage(site: Site, post: BlogPost, others: BlogPost[], top: Bl
   <h1>${markedHeadline(post)}</h1>
   <p class="summary">${escapeHtml(post.summary)}</p>
   ${meta([time(post.date), `Fonte: <a href="${escapeHtml(post.source.url)}" rel="noopener">${source}</a>`, reason(post)])}
-  ${post.photo ? `<figure>${media(site, post, 1440, 810, "(max-width: 760px) 100vw, 720px", true)}<figcaption>${escapeHtml(post.photo.credit)}. Imagem ilustrativa.</figcaption></figure>` : ""}
+  ${post.photo ? `<figure>${media(site, post, 1440, 810, "(max-width: 760px) 100vw, 720px", true)}<figcaption>${escapeHtml(post.photo.credit)}.${/ilustrativa/i.test(post.photo.credit) ? "" : " Imagem ilustrativa."}</figcaption></figure>` : ""}
   ${post.quick.length > 0 ? `<section class="box quick"><h2>Resumo rápido</h2>${points(post.quick)}</section>` : ""}
   <div class="text" data-reveal>
 ${
@@ -395,47 +395,51 @@ const STEP_ART = {
   portals: `<g class="d1"><rect x="14" y="20" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M24 34h40M24 46h56M24 58h48"/></g><g class="d2"><rect x="62" y="42" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M72 56h40M72 68h56M72 80h48"/></g><g class="d3"><rect x="110" y="64" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M120 78h40M120 90h56M120 102h48"/></g>`,
   crossing: `<rect x="24" y="16" width="152" height="108" rx="4" class="sheet"/><path class="hl y d1" d="M38 44h92"/><path class="ln" d="M38 44h84M38 70h112M38 96h70"/><path class="hl p d2" d="M38 70h122"/><path class="hl y d3" d="M38 96h80"/>`,
   summary: `<rect x="12" y="16" width="74" height="108" rx="4" class="sheet"/><path class="ln" d="M24 34h50M24 46h50M24 58h38M24 70h50M24 82h44M24 94h50M24 106h30"/><path class="arrow d1" d="M96 70h20m-8-8 8 8-8 8"/><g class="d2"><rect x="126" y="38" width="62" height="64" rx="4" class="sheet"/><path class="hl y" d="M136 58h40"/><path class="ln" d="M136 58h36M136 72h42M136 84h28"/></g>`,
-  publishing: `<rect x="12" y="20" width="118" height="84" rx="4" class="sheet"/><rect x="22" y="32" width="46" height="38" class="pic d1"/><path class="ln" d="M78 38h40M78 50h40M78 62h26M22 84h96"/><g class="d2"><rect x="136" y="44" width="52" height="82" rx="8" class="sheet"/><rect x="144" y="56" width="36" height="36" class="pic p"/><path class="ln" d="M144 104h36M144 114h20"/></g>`,
+  publishing: `<rect x="24" y="16" width="152" height="108" rx="4" class="sheet"/><rect x="36" y="30" width="54" height="42" class="pic d1"/><path class="ln" d="M102 36h60M102 50h60M102 64h38M36 88h92M36 104h62"/><g class="d2"><circle cx="154" cy="102" r="18" class="pic p"/><path class="tick" d="m145 102 7 7 12-13"/></g>`,
+  search: `<path class="sheet" d="M22 34h38l10 12h62v66H22Z"/><path class="ln" d="M38 64h62M38 80h44"/><g class="d1"><circle cx="132" cy="82" r="28" class="lens"/><path class="handle" d="m153 103 23 23"/></g>`,
+  filter: `<rect x="18" y="16" width="76" height="28" rx="4" class="sheet"/><rect x="18" y="56" width="76" height="28" rx="4" class="sheet"/><rect x="18" y="96" width="76" height="28" rx="4" class="sheet"/><path class="ln" d="M30 30h42M30 70h42M30 110h42"/><path class="arrow d1" d="M106 70h26m-9-9 9 9-9 9"/><g class="d2"><rect x="144" y="50" width="42" height="40" rx="4" class="pic"/><path class="tick" d="m154 70 8 8 14-15"/></g>`,
+  study: `<rect x="24" y="16" width="152" height="108" rx="4" class="sheet"/><path class="pic" d="M36 34 62 30 66 54 40 58Z"/><path class="ln" d="M78 38h84M78 52h56"/><path class="hl p d1" d="M38 80h104"/><path class="ln" d="M38 80h96M38 104h70"/>`,
 };
 
-export function aboutPage(site: Site, posts: BlogPost[] = []): string {
+/** Como tudo funciona. Mudou o fluxo do bot? Esta página muda junto. */
+export function aboutPage(site: Site): string {
   const name = escapeHtml(site.name);
-  const lead = pickLead(posts);
-  const n = lead?.sourceCount ?? 1;
-  const recent = posts.filter((p) => p !== lead).slice(0, 3);
   const instagram = `https://www.instagram.com/${encodeURIComponent(site.handle.replace(/^@/, ""))}/`;
-  const steps: [keyof typeof STEP_ART, string, string][] = [
-    ["portals", "Lemos os portais", "Sites de tecnologia do Brasil e de fora e os blogs das empresas de IA, várias vezes por dia."],
-    ["crossing", "Cruzamos os assuntos", "O que sai em vários sites sobe na fila. Skill entra quando está em alta."],
-    ["summary", "Escrevemos o resumo", "Texto próprio, curto e em português, escrito por IA."],
-    ["publishing", "Publicamos com a fonte", "Sai aqui com o nome de quem apurou e o link da matéria original."],
-  ];
-  const example =
-    lead && n > 1
-      ? `<section class="block example"><div class="example-text" data-reveal><h2>Quanto mais sites, mais destaque</h2>
-<p>Em cada notícia você vê em quantos dos sites que acompanhamos ela saiu. Essa aqui apareceu em ${n}.</p></div>
-<div class="example-art"><ul class="papers" data-reveal aria-hidden="true">${Array.from({ length: Math.min(n, 5) }, (_, i) => `<li style="--i:${i}"><span></span><span></span></li>`).join("")}</ul>
-<ul class="cards one">${card(site, lead)}</ul></div></section>`
-      : "";
+  const steps = (list: [keyof typeof STEP_ART, string, string][]) =>
+    `<ol class="steps">${list
+      .map(([art, title, text]) => `<li data-reveal><svg viewBox="0 0 200 140" aria-hidden="true">${STEP_ART[art]}</svg><h3>${title}</h3><p>${text}</p></li>`)
+      .join("")}</ol>`;
+  const papers = Array.from({ length: 4 }, (_, i) => `<li style="--i:${i}"><span></span><span></span></li>`).join("");
   return page(site, {
     title: `Sobre | ${site.name}`,
-    description: `Como o ${site.name} escolhe e resume as notícias de inteligência artificial.`,
+    description: `Como o ${site.name} escolhe, resume e publica novidades de inteligência artificial.`,
     path: "/sobre/",
-    body: `<section class="about-hero"><div><h1>Quando vários sites dão a <mark>mesma notícia</mark>, a gente resume.</h1>
-<p class="summary">O ${name} acompanha as novidades de Claude, ChatGPT e skills de IA, separa o que mais repercutiu e conta em um minuto de leitura.</p>
-<p class="actions"><a class="button" href="${listUrl(site)}">Ver as notícias</a></p></div>
+    body: `<section class="about-hero"><div><h1>Quando vários sites dão a <mark>mesma notícia</mark>, ela vira destaque aqui.</h1>
+<p class="summary">O ${name} reúne as novidades de Claude, Claude Code, ChatGPT e skills de IA. Tudo em português, com o link de quem apurou.</p>
+<p class="actions"><a class="button" href="${listUrl(site)}">Ver as notícias</a> <a class="button quiet" href="${path(site, "/skills/")}">Ver as skills</a></p></div>
 <figure class="hero-art">${CROSS}<figcaption><span class="k-yellow">Um site deu</span> <span class="k-pink">Outro também</span> <span class="k-orange">Virou destaque</span></figcaption></figure></section>
-<section class="block"><h2>Do portal até aqui</h2><ol class="steps">${steps
-      .map(([art, title, text]) => `<li data-reveal><svg viewBox="0 0 200 140" aria-hidden="true">${STEP_ART[art]}</svg><h3>${title}</h3><p>${text}</p></li>`)
-      .join("")}</ol></section>
-${example}
+<section class="block example"><div class="example-text" data-reveal><h2>A ideia está no nome: cruzar notícias</h2>
+<p>Quanto mais sites falam de um assunto, mais ele sobe. Em cada notícia você vê em quantos ela saiu.</p>
+<p>O que sai nos canais oficiais do Claude e da OpenAI também pesa, mesmo sem repercussão.</p></div>
+<ul class="papers" data-reveal aria-hidden="true">${papers}</ul></section>
+<section class="block"><h2>Como nasce uma notícia</h2>${steps([
+      ["portals", "O robô acompanha os sites", "Portais do Brasil e de fora e os canais oficiais, três vezes por dia."],
+      ["crossing", "Cruza os assuntos", "Ele junta quem falou da mesma coisa e escolhe o que mais importa."],
+      ["summary", "A IA escreve o resumo", "Texto próprio e em português, a partir do que a fonte publicou."],
+      ["publishing", "A notícia sai sozinha", "Ninguém revisa antes. Por isso, a fonte está sempre na página."],
+    ])}</section>
+<section class="block"><h2>Como uma skill entra no catálogo</h2>${steps([
+      ["search", "Procuramos no GitHub", "Projetos de skill que estão ganhando muitas estrelas."],
+      ["filter", "Filtramos", "Só entra projeto público e com licença. Cópia e projeto arquivado ficam de fora."],
+      ["study", "Explicamos", "O que faz, pra que serve e como instalar, em uma página pra cada uma."],
+    ])}
+<p class="steps-note">Não testamos cada skill. Leia o que ela faz no repositório antes de instalar. <a href="${path(site, GUIDE_PATH)}">Veja como instalar</a>.</p></section>
 <section class="block"><h2>O que você precisa saber</h2><div class="notes">
-<div data-reveal><h3>As fontes</h3><p>Nós não apuramos notícias. Cada texto resume o que outro site publicou, com o nome dele e o link. Pra saber tudo, leia a matéria original.</p></div>
-<div data-reveal><h3>O uso de IA</h3><p>A seleção, os resumos e a publicação são automáticos, sem revisão de uma pessoa, e podem ter erros. Se algo estiver diferente, vale o que está na fonte.</p></div>
-<div data-reveal><h3>Achou um erro?</h3><p>Mande uma mensagem no <a href="${instagram}">Instagram ${escapeHtml(site.handle)}</a> com o link da notícia.</p></div>
-<div data-reveal><h3>As fotos</h3><p>São ilustrativas e vêm de bancos de imagens, com o crédito na página da notícia. Não usamos as fotos das matérias.</p></div></div></section>
-${recent.length > 0 ? `<section class="block"><h2>Acabou de sair</h2><ul class="cards">${recent.map((p) => card(site, p)).join("\n")}</ul></section>` : ""}
-<section class="block follow" data-reveal><div><h2>Também no Instagram</h2><p>Novidades de IA e skills em carrossel, no ${escapeHtml(site.handle)}.</p></div><a class="button" href="${instagram}">Abrir o Instagram</a></section>`,
+<div data-reveal><h3>As fontes</h3><p>Nós não apuramos notícias. Resumimos o que outros publicaram, com o nome e o link. Pra saber tudo, leia a matéria original.</p></div>
+<div data-reveal><h3>O uso de IA</h3><p>A IA ajuda a escolher, resumir e explicar, e pode errar. Se algo estiver diferente, vale o que está na fonte.</p></div>
+<div data-reveal><h3>As imagens</h3><p>São ilustrativas. Vêm de bancos de fotos ou são geradas por IA, com o crédito na página da notícia. Não usamos as fotos das matérias.</p></div>
+<div data-reveal><h3>Achou um erro?</h3><p>Mande uma mensagem no <a href="${instagram}">Instagram ${escapeHtml(site.handle)}</a> com o link da página.</p></div></div></section>
+<section class="block follow" data-reveal><div><h2>No Instagram é diferente</h2><p>Lá, uma pessoa escolhe o que vira post.</p></div><a class="button" href="${instagram}">Abrir o Instagram</a></section>`,
   });
 }
 

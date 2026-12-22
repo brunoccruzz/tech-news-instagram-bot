@@ -135,6 +135,7 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 - **Lista de pontos:** marcador em traço inclinado, amarelo; rosa nos pontos de atenção.
 - **Página de skill:** letra e nome, o que faz, pra que serve, quando usar, como instalar, exemplo, medição e pontos de atenção. Ao lado, a ficha com os dados. Campo sem informação não aparece. Medição feita pelo autor leva "Segundo o próprio autor".
 - **Guia de instalação** (`/skills/como-instalar/`): cinco passos numerados em traço amarelo e rosa, alternados. A pessoa escolhe o app e vê só o caminho dela. Usa desenho da etapa, nunca uma captura de tela inventada. Tem data de conferência e links oficiais no fim: mudou um passo, conferir de novo e trocar a data.
+- **Página Sobre:** só desenhos no traço da marca, sem foto. Descreve o fluxo real do bot: mudou o fluxo, a página muda junto. Os destaques do Instagram dizem a mesma coisa.
 - **Página de notícia:** título, abertura, foto com crédito, resumo rápido, seções com subtítulo, o que muda na prática e fontes no fim.
 - Área de toque de pelo menos 44 px nos controles principais e foco de teclado visível, com contorno de 3 px.
 
@@ -156,7 +157,7 @@ Nada em repetição infinita, nada que atrase a leitura. Quem desativa movimento
 
 ## 10. Fotos
 
-- Só de Unsplash ou Pexels, com crédito, ou material oficial da empresa citada. **Nunca a foto da matéria.**
+- Só de Unsplash ou Pexels, material oficial da empresa citada ou imagem gerada por IA, sempre com crédito. **Nunca a foto da matéria.**
 - Preferir objeto, lugar ou tela real ligado ao assunto. Evitar robô genérico, cérebro azul brilhante e cena que pareça mostrar um fato que não aconteceu.
 - Proporções no site: 16:10 na manchete e nos cards, 4:3 na lista, 16:9 na notícia, quadrada no celular.
 - Sem foto boa, usar o símbolo da marca em fundo suave. Não forçar uma foto qualquer.
