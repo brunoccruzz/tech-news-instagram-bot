@@ -21,25 +21,22 @@ export const BRAND_ORANGE = "#ff5a1f";
 export const BRAND_PAPER = "#f4f2ed";
 
 /**
- * Identidade do blog (provisória). Para trocar a marca: cores e fontes aqui, símbolo em logoSvg()
- * e a imagem de compartilhamento em assets/brand/og.png.
+ * Identidade do blog. Conceito: dois traços de marca-texto que se cruzam, porque a notícia ganha
+ * destaque quando várias fontes a confirmam. Amarelo x rosa em "multiply" dá exatamente o laranja.
+ * Logotipo, símbolo e traços ficam em assets/brand/blog/; imagem de compartilhamento em assets/brand/og.png.
  */
 export const BLOG_THEME = {
   colors: {
-    paper: BRAND_PAPER,
-    ink: "#141414",
-    muted: "#66625b",
-    line: "#d9d5cb",
-    sand: "#e4dfd3",
-    accent: BRAND_ORANGE,
-    // versão mais escura do destaque: passa no contraste de texto sobre o papel
-    "accent-text": "#c23a06",
+    paper: "#ffffff",
+    ink: "#111111",
+    muted: "#5a5a5a",
+    line: "#d4d4d4",
+    yellow: "#ffe600",
+    pink: "#ff4fa0",
+    orange: "#ff4700",
   },
-  /** Pacotes @fontsource-variable/<package>. */
-  fonts: {
-    body: { family: "Inter", package: "inter" },
-    title: { family: "Inter Tight", package: "inter-tight" },
-  },
+  /** Fonte variável com eixo de largura: condensada nas manchetes, normal no texto. */
+  font: { family: "Archivo", file: "@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2" },
 };
 
 /** Arco de "sinal" em volta da cruz, centrado em (50,50). */

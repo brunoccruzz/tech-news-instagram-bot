@@ -17,7 +17,7 @@ async function main(): Promise<void> {
     : await getRepo().approvedPosts();
   const posts = rows.map(toBlogPost).filter((p): p is BlogPost => p !== undefined);
   const { name, handle } = brand();
-  buildSite({ url: env().BLOG_URL.replace(/\/$/, ""), name, handle }, posts, OUT);
+  buildSite({ url: env().BLOG_URL.replace(/\/$/, ""), name, handle, demo }, posts, OUT);
   log.info(`${posts.length} notícias em ${OUT} (${rows.length - posts.length} de fora: outra editoria ou dado inválido)`);
 }
 

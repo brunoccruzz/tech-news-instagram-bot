@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { collect } from "../collect";
 import { env } from "../config/env";
 import { curate } from "../curate";
+import { coverage } from "../curate/coverage";
 import { getRepo } from "../db";
 import { findBackground } from "../images";
 import { logger } from "../lib/log";
@@ -30,10 +31,13 @@ async function main(): Promise<void> {
   try {
     const content = await writePost(article);
     const caption = buildCaption(content);
+    // O blog dá mais destaque pra notícia que saiu em mais sites
+    const recent = await repo.recentArticles(new Date(Date.now() - 72 * 3600_000).toISOString());
+    const sourceCount = 1 + coverage(article, recent);
     postId = await repo.insertPost({
       article_id: article.id,
       headline: content.headline,
-      slides: { ...content, caption: undefined },
+      slides: { ...content, caption: undefined, source_count: sourceCount },
       caption,
       image_urls: [],
       status: "draft",
@@ -50,7 +54,7 @@ async function main(): Promise<void> {
     const blogPhoto = photo && (await publicPhoto(postId, photo));
     await repo.updatePost(postId, {
       image_urls: imageUrls,
-      slides: { ...content, caption: undefined, photo: blogPhoto },
+      slides: { ...content, caption: undefined, source_count: sourceCount, photo: blogPhoto },
     });
 
     const preview = formatPreview(content, caption, article.score);

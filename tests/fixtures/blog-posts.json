@@ -2,25 +2,27 @@
   {
     "id": "10001300-0000-4000-8000-000000000000",
     "article_id": "a",
-    "headline": "Exemplo: assistente de IA passa a resumir suas reuniões",
+    "headline": "Modelo aberto de IA roda direto no celular e dispensa internet",
     "status": "approved",
     "image_urls": [],
-    "created_at": "2026-12-22T14:00:00.000Z",
-    "caption": "Texto de exemplo.\n\nO recurso fictício transcreve a conversa e entrega uma lista de tarefas no fim. Este texto é só um exemplo de layout.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "created_at": "2026-12-22T18:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nUma versão menor do modelo funciona no próprio aparelho. O que você pergunta não sai do celular.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
     "slides": {
       "category": "ia",
-      "headline": "Exemplo: assistente de IA passa a resumir suas reuniões",
+      "headline": "Modelo aberto de IA roda direto no celular e dispensa internet",
       "highlight_words": [
-        "resumir suas reuniões"
+        "direto no celular",
+        "dispensa internet"
       ],
+      "source_count": 5,
       "slides": [
         {
           "type": "context",
-          "text": "Segundo o Portal Exemplo, o recurso fictício transcreve a conversa e entrega uma lista de tarefas no fim. O texto aqui ocupa o espaço de um slide de contexto de verdade."
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
         },
         {
           "type": "context",
-          "text": "A empresa afirma que a novidade começa a chegar aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
         },
         {
           "type": "impact",
@@ -34,37 +36,42 @@
       "source": {
         "name": "Portal Exemplo",
         "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
       }
     },
     "article": {
       "category": "ia",
       "source_name": "Portal Exemplo",
       "url": "https://example.com/noticia",
-      "title": "Exemplo: assistente de IA passa a resumir suas reuniões"
+      "title": "Modelo aberto de IA roda direto no celular e dispensa internet"
     }
   },
   {
     "id": "10002000-0000-4000-8000-000000000000",
     "article_id": "a",
-    "headline": "Exemplo: modelo aberto roda direto no notebook",
+    "headline": "Tradução por voz chega em mais idiomas",
     "status": "approved",
     "image_urls": [],
-    "created_at": "2026-12-21T14:00:00.000Z",
-    "caption": "Texto de exemplo.\n\nUma versão menor do modelo dispensa internet e placa de vídeo dedicada. Este texto é só um exemplo de layout.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "created_at": "2026-12-21T17:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nO português do Brasil aparece entre os idiomas da nova lista, que funciona em chamadas pelo celular.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
     "slides": {
       "category": "ia",
-      "headline": "Exemplo: modelo aberto roda direto no notebook",
+      "headline": "Tradução por voz chega em mais idiomas",
       "highlight_words": [
-        "direto no notebook"
+        "mais idiomas"
       ],
+      "source_count": 4,
       "slides": [
         {
           "type": "context",
-          "text": "Segundo o Portal Exemplo, uma versão menor do modelo dispensa internet e placa de vídeo dedicada. O texto aqui ocupa o espaço de um slide de contexto de verdade."
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
         },
         {
           "type": "context",
-          "text": "A empresa afirma que a novidade começa a chegar aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
         },
         {
           "type": "impact",
@@ -84,31 +91,32 @@
       "category": "ia",
       "source_name": "Portal Exemplo",
       "url": "https://example.com/noticia",
-      "title": "Exemplo: modelo aberto roda direto no notebook"
+      "title": "Tradução por voz chega em mais idiomas"
     }
   },
   {
     "id": "10002700-0000-4000-8000-000000000000",
     "article_id": "a",
-    "headline": "Exemplo: tradução por voz chega em mais idiomas",
+    "headline": "Robô aprende tarefas de casa vendo vídeos",
     "status": "approved",
     "image_urls": [],
-    "created_at": "2026-12-20T14:00:00.000Z",
-    "caption": "Texto de exemplo.\n\nO português do Brasil aparece entre os idiomas da nova lista. Este texto é só um exemplo de layout.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "created_at": "2026-12-19T16:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nPesquisadores mostraram o robô dobrando roupa depois de assistir a gravações.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
     "slides": {
       "category": "ia",
-      "headline": "Exemplo: tradução por voz chega em mais idiomas",
+      "headline": "Robô aprende tarefas de casa vendo vídeos",
       "highlight_words": [
-        "mais idiomas"
+        "vendo vídeos"
       ],
+      "source_count": 3,
       "slides": [
         {
           "type": "context",
-          "text": "Segundo o Portal Exemplo, o português do Brasil aparece entre os idiomas da nova lista. O texto aqui ocupa o espaço de um slide de contexto de verdade."
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
         },
         {
           "type": "context",
-          "text": "A empresa afirma que a novidade começa a chegar aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
         },
         {
           "type": "impact",
@@ -122,37 +130,42 @@
       "source": {
         "name": "Portal Exemplo",
         "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
       }
     },
     "article": {
       "category": "ia",
       "source_name": "Portal Exemplo",
       "url": "https://example.com/noticia",
-      "title": "Exemplo: tradução por voz chega em mais idiomas"
+      "title": "Robô aprende tarefas de casa vendo vídeos"
     }
   },
   {
     "id": "10003400-0000-4000-8000-000000000000",
     "article_id": "a",
-    "headline": "Exemplo: robô aprende tarefas de casa vendo vídeos",
+    "headline": "Buscador passa a abrir com respostas prontas de IA",
     "status": "approved",
     "image_urls": [],
-    "created_at": "2026-12-19T14:00:00.000Z",
-    "caption": "Texto de exemplo.\n\nPesquisadores fictícios mostraram o robô dobrando roupa depois de ver gravações. Este texto é só um exemplo de layout.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "created_at": "2026-12-18T15:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nA página de resultados começa com um resumo e os links usados.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
     "slides": {
       "category": "ia",
-      "headline": "Exemplo: robô aprende tarefas de casa vendo vídeos",
+      "headline": "Buscador passa a abrir com respostas prontas de IA",
       "highlight_words": [
-        "vendo vídeos"
+        "respostas prontas"
       ],
+      "source_count": 2,
       "slides": [
         {
           "type": "context",
-          "text": "Segundo o Portal Exemplo, pesquisadores fictícios mostraram o robô dobrando roupa depois de ver gravações. O texto aqui ocupa o espaço de um slide de contexto de verdade."
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
         },
         {
           "type": "context",
-          "text": "A empresa afirma que a novidade começa a chegar aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
         },
         {
           "type": "impact",
@@ -172,31 +185,32 @@
       "category": "ia",
       "source_name": "Portal Exemplo",
       "url": "https://example.com/noticia",
-      "title": "Exemplo: robô aprende tarefas de casa vendo vídeos"
+      "title": "Buscador passa a abrir com respostas prontas de IA"
     }
   },
   {
     "id": "10004100-0000-4000-8000-000000000000",
     "article_id": "a",
-    "headline": "Exemplo: buscador ganha respostas prontas com IA",
+    "headline": "Escola testa tutor de IA nas aulas de matemática",
     "status": "approved",
     "image_urls": [],
-    "created_at": "2026-12-18T14:00:00.000Z",
-    "caption": "Texto de exemplo.\n\nA página de resultados passa a abrir com um resumo e os links usados. Este texto é só um exemplo de layout.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "created_at": "2026-12-16T14:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nO teste acompanha alunos do ensino médio durante um semestre.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
     "slides": {
       "category": "ia",
-      "headline": "Exemplo: buscador ganha respostas prontas com IA",
+      "headline": "Escola testa tutor de IA nas aulas de matemática",
       "highlight_words": [
-        "respostas prontas"
+        "tutor de IA"
       ],
+      "source_count": 1,
       "slides": [
         {
           "type": "context",
-          "text": "Segundo o Portal Exemplo, a página de resultados passa a abrir com um resumo e os links usados. O texto aqui ocupa o espaço de um slide de contexto de verdade."
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
         },
         {
           "type": "context",
-          "text": "A empresa afirma que a novidade começa a chegar aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
         },
         {
           "type": "impact",
@@ -216,31 +230,32 @@
       "category": "ia",
       "source_name": "Portal Exemplo",
       "url": "https://example.com/noticia",
-      "title": "Exemplo: buscador ganha respostas prontas com IA"
+      "title": "Escola testa tutor de IA nas aulas de matemática"
     }
   },
   {
     "id": "10004800-0000-4000-8000-000000000000",
     "article_id": "a",
-    "headline": "Exemplo: escola testa tutor de IA em matemática",
+    "headline": "Editor de fotos entende pedidos escritos",
     "status": "approved",
     "image_urls": [],
-    "created_at": "2026-12-17T14:00:00.000Z",
-    "caption": "Texto de exemplo.\n\nO teste fictício acompanha turmas do ensino médio durante um semestre. Este texto é só um exemplo de layout.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "created_at": "2026-12-15T18:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nBasta descrever a mudança, e o programa aplica na imagem.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
     "slides": {
       "category": "ia",
-      "headline": "Exemplo: escola testa tutor de IA em matemática",
+      "headline": "Editor de fotos entende pedidos escritos",
       "highlight_words": [
-        "tutor de IA"
+        "pedidos escritos"
       ],
+      "source_count": 2,
       "slides": [
         {
           "type": "context",
-          "text": "Segundo o Portal Exemplo, o teste fictício acompanha turmas do ensino médio durante um semestre. O texto aqui ocupa o espaço de um slide de contexto de verdade."
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
         },
         {
           "type": "context",
-          "text": "A empresa afirma que a novidade começa a chegar aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
         },
         {
           "type": "impact",
@@ -260,31 +275,81 @@
       "category": "ia",
       "source_name": "Portal Exemplo",
       "url": "https://example.com/noticia",
-      "title": "Exemplo: escola testa tutor de IA em matemática"
+      "title": "Editor de fotos entende pedidos escritos"
     }
   },
   {
     "id": "10005500-0000-4000-8000-000000000000",
     "article_id": "a",
-    "headline": "Exemplo: editor de fotos entende pedidos em texto",
+    "headline": "Mão robótica pega objetos frágeis sem quebrar",
     "status": "approved",
     "image_urls": [],
-    "created_at": "2026-12-16T14:00:00.000Z",
-    "caption": "Texto de exemplo.\n\nBasta descrever a mudança, e o programa aplica na imagem. Este texto é só um exemplo de layout.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "created_at": "2026-12-13T17:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nO robô mede a força em cada dedo e ajusta o aperto na hora.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
     "slides": {
       "category": "ia",
-      "headline": "Exemplo: editor de fotos entende pedidos em texto",
+      "headline": "Mão robótica pega objetos frágeis sem quebrar",
       "highlight_words": [
-        "pedidos em texto"
+        "sem quebrar"
       ],
+      "source_count": 3,
       "slides": [
         {
           "type": "context",
-          "text": "Segundo o Portal Exemplo, basta descrever a mudança, e o programa aplica na imagem. O texto aqui ocupa o espaço de um slide de contexto de verdade."
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
         },
         {
           "type": "context",
-          "text": "A empresa afirma que a novidade começa a chegar aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1531746790731-6c087fecd65a?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Mão robótica pega objetos frágeis sem quebrar"
+    }
+  },
+  {
+    "id": "10006200-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Assistente resume suas reuniões e monta a lista de tarefas",
+    "status": "approved",
+    "image_urls": [],
+    "created_at": "2026-12-12T16:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nO recurso transcreve a conversa e separa o que cada pessoa ficou de fazer no trabalho.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Assistente resume suas reuniões e monta a lista de tarefas",
+      "highlight_words": [
+        "resume suas reuniões"
+      ],
+      "source_count": 2,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
         },
         {
           "type": "impact",
@@ -304,7 +369,97 @@
       "category": "ia",
       "source_name": "Portal Exemplo",
       "url": "https://example.com/noticia",
-      "title": "Exemplo: editor de fotos entende pedidos em texto"
+      "title": "Assistente resume suas reuniões e monta a lista de tarefas"
+    }
+  },
+  {
+    "id": "10006900-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Professores ganham corretor de redação com IA",
+    "status": "approved",
+    "image_urls": [],
+    "created_at": "2026-12-10T15:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nA ferramenta sugere comentários, e a nota continua com o professor.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Professores ganham corretor de redação com IA",
+      "highlight_words": [
+        "corretor de redação"
+      ],
+      "source_count": 1,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Professores ganham corretor de redação com IA"
+    }
+  },
+  {
+    "id": "10007600-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Pesquisa brasileira usa IA pra prever chuva forte",
+    "status": "approved",
+    "image_urls": [],
+    "created_at": "2026-12-09T14:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nO modelo criado no Brasil avisa com algumas horas de antecedência.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Pesquisa brasileira usa IA pra prever chuva forte",
+      "highlight_words": [
+        "prever chuva forte"
+      ],
+      "source_count": 2,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Pesquisa brasileira usa IA pra prever chuva forte"
     }
   }
 ]

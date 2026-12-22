@@ -2,25 +2,22 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BLOG_THEME, logoSvg } from "../config/brand";
-import type { BlogPost } from "./content";
+import { BLOG_THEME } from "../config/brand";
+import { relatedPosts, type BlogPost } from "./content";
 import { aboutPage, archivePage, feedXml, homePage, notFoundPage, postPage, postPath, sitemapXml, type Site } from "./html";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const BRAND = join(HERE, "../../assets/brand");
 const require = createRequire(import.meta.url);
 
-/** Variáveis de cor e fonte da marca, no começo do styles.css. */
+/** Cores e fonte da marca, no começo do styles.css. */
 function themeCss(): string {
-  const { colors, fonts } = BLOG_THEME;
-  const faces = Object.entries(fonts).map(
-    ([role, f]) =>
-      `@font-face { font-family: "${f.family}"; src: url("fonts/${role}.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }`,
+  const { colors, font } = BLOG_THEME;
+  const vars = Object.entries(colors).map(([name, value]) => `--${name}: ${value};`);
+  return (
+    `@font-face { font-family: "${font.family}"; src: url("font.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }\n` +
+    `:root { ${vars.join(" ")} --font: "${font.family}", "Arial Narrow", system-ui, sans-serif; }\n`
   );
-  const vars = [
-    ...Object.entries(colors).map(([name, value]) => `--${name}: ${value};`),
-    ...Object.entries(fonts).map(([role, f]) => `--font-${role}: "${f.family}", system-ui, sans-serif;`),
-  ];
-  return `${faces.join("\n")}\n:root { ${vars.join(" ")} }\n`;
 }
 
 /** Gera o site inteiro em outDir. Refaz tudo do zero: post removido do banco some do site. */
@@ -33,23 +30,22 @@ export function buildSite(site: Site, posts: BlogPost[], outDir: string): void {
   };
 
   write("index.html", homePage(site, posts));
-  write("arquivo/index.html", archivePage(site, posts));
+  write("noticias/index.html", archivePage(site, posts));
   write("sobre/index.html", aboutPage(site));
   write("404.html", notFoundPage(site));
   for (const post of posts) {
-    const others = posts.filter((p) => p !== post).slice(0, 3);
+    const others = relatedPosts(post, posts);
     write(join(postPath(post), "index.html"), postPage(site, post, others));
   }
   write("feed.xml", feedXml(site, posts));
   write("sitemap.xml", sitemapXml(site, posts));
   write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
-  write("favicon.svg", logoSvg());
-
   write("styles.css", themeCss() + readFileSync(join(HERE, "styles.css"), "utf8"));
-  copyFileSync(join(HERE, "../../assets/brand/og.png"), join(outDir, "og.png"));
-  mkdirSync(join(outDir, "fonts"), { recursive: true });
-  for (const [role, { package: pkg }] of Object.entries(BLOG_THEME.fonts)) {
-    const file = require.resolve(`@fontsource-variable/${pkg}/files/${pkg}-latin-wght-normal.woff2`);
-    copyFileSync(file, join(outDir, "fonts", `${role}.woff2`));
+  copyFileSync(join(HERE, "app.js"), join(outDir, "app.js"));
+  copyFileSync(join(BRAND, "og.png"), join(outDir, "og.png"));
+  copyFileSync(join(BRAND, "blog/simbolo-pequeno.svg"), join(outDir, "favicon.svg"));
+  for (const file of ["logotipo.svg", "grifo-amarelo.svg", "grifo-rosa.svg"]) {
+    copyFileSync(join(BRAND, "blog", file), join(outDir, file));
   }
+  copyFileSync(require.resolve(BLOG_THEME.font.file), join(outDir, "font.woff2"));
 }

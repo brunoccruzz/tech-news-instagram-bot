@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildSite } from "../src/blog/build";
-import { photoUrl, slugify, summaryFromCaption, toBlogPost } from "../src/blog/content";
-import { feedXml, homePage, postPage, postPath, type Site } from "../src/blog/html";
+import { photoUrl, pickLead, relatedPosts, slugify, summaryFromCaption, toBlogPost } from "../src/blog/content";
+import { archivePage, feedXml, homePage, markedHeadline, postPage, postPath, type Site } from "../src/blog/html";
+import { findTopics, popularTopics } from "../src/blog/topics";
 import { wasApproved, type PostWithArticle } from "../src/db";
 import { buildCaption } from "../src/write/caption";
 
@@ -55,6 +56,42 @@ describe("conteúdo", () => {
   });
 });
 
+describe("destaque e temas", () => {
+  const posts = rows.map((r) => toBlogPost(r)!);
+
+  it("põe na capa a notícia recente que saiu em mais sites", () => {
+    const at = (h: number, sourceCount?: number) => ({ ...posts[0]!, date: new Date(Date.UTC(2026, 11, 22) - h * 3600_000), sourceCount });
+    const list = [at(0), at(10, 4), at(20, 2), at(72, 9)];
+    expect(pickLead(list)).toBe(list[1]);
+    expect(pickLead([])).toBeUndefined();
+  });
+
+  it("alterna as cores do marca-texto", () => {
+    expect(markedHeadline(posts[0]!)).toContain("<mark>direto no celular</mark>");
+    expect(markedHeadline(posts[0]!)).toContain('<mark class="pink">dispensa internet</mark>');
+  });
+
+  it("acha temas sem confundir palavras parecidas", () => {
+    expect(findTopics("Gemini chega ao Brasil")).toEqual(["Google", "Brasil"]);
+    expect(findTopics("A meta da equipe é outra")).toEqual([]);
+    expect(findTopics("Robô ajuda professora")).toEqual(["Robôs", "Educação"]);
+    expect(popularTopics([{ topics: ["A", "B"] }, { topics: ["B"] }])).toEqual(["B"]);
+  });
+
+  it("indica primeiro notícias do mesmo tema e mantém a contagem real de fontes", () => {
+    const related = relatedPosts(posts[0]!, posts);
+    expect(related[0]!.topics).toContain("Celular");
+    expect(related).not.toContain(posts[0]);
+    expect(postPage(site, posts[0]!, related)).toContain("4 fontes deram");
+  });
+
+  it("lista todas as notícias com os dados da busca", () => {
+    const html = archivePage(site, posts);
+    expect(html.match(/data-item=/g)).toHaveLength(posts.length);
+    expect(html).toContain('data-topic="Celular"');
+  });
+});
+
 describe("páginas", () => {
   it("cita a fonte com link e escapa HTML", () => {
     const post = toBlogPost(row({}, { headline: "Falha </script><b>x</b>", highlight_words: [] }))!;
@@ -62,7 +99,8 @@ describe("páginas", () => {
     expect(html).toContain('href="https://example.com/noticia"');
     expect(html).toContain("Fonte: ");
     expect(html).not.toContain("<b>x</b>");
-    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    // só os dois scripts da própria página: app.js e o JSON-LD
+    expect(html.match(/<\/script>/g)).toHaveLength(2);
   });
 
   it("respeita subpasta no endereço", () => {
