@@ -3,7 +3,7 @@ import type { Repo } from "../db/types";
 import { logger } from "../lib/log";
 import { dedupe } from "./dedup";
 import { fetchAllFeeds } from "./rss";
-import { updateCatalog, skillTrendReason } from "../skills/catalog";
+import { refreshStale, updateCatalog, skillTrendReason } from "../skills/catalog";
 import { fetchTrendingRepos, MAX_SKILLS, toArticle } from "./skills";
 
 const log = logger("collect");
@@ -24,6 +24,7 @@ export async function collect(repo: Repo): Promise<{ inserted: number; failed: s
     const catalog = await updateCatalog(repo, trending);
     const reason = new Map(catalog.map((s) => [s.full_name, skillTrendReason(s)]));
     articles.push(...trending.slice(0, MAX_SKILLS).map((r) => toArticle(r, new Date(), reason.get(r.full_name))));
+    await refreshStale(repo);
   } catch (err) {
     log.warn(`catálogo de skills falhou: ${err instanceof Error ? err.message : err}`);
   }
