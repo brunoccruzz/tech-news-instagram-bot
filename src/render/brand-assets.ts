@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 
 export const COLORS = {
   ink: "#111111",
-  paper: "#f6f4ef",
+  paper: "#ffffff",
   yellow: "#ffe600",
   pink: "#ff4fa0",
   orange: "#ff4700",
