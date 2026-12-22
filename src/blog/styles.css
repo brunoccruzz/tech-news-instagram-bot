@@ -179,6 +179,7 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 
 /* ---------- skills ---------- */
 .warning { margin-top: 1.25rem; padding: .8rem 1rem; background: var(--yellow-soft); border-radius: 4px; width: fit-content; font-size: 1rem; }
+.skill .works { margin-top: .6rem; font-size: .85rem; color: var(--muted); }
 .skills { display: grid; gap: 1.5rem; margin-top: 1rem; }
 /* O navegador só desenha os cards perto da tela */
 [data-results] > .skill { content-visibility: auto; contain-intrinsic-size: auto 180px; }
