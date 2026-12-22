@@ -121,9 +121,16 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 
 ## 8. Componentes do site
 
-- **Cantos:** 4 px em tudo. Só etiqueta de filtro ativo é redonda.
+- **Cantos:** 4 px em tudo. Exceções: o trilho da barra de escolha tem 8 px, pra acompanhar a pílula de dentro, a gaveta tem 12 px em cima no celular e a etiqueta de filtro ativo é redonda.
 - **Cabeçalho:** duas faixas. Em cima, logotipo, abas Notícias e Skills, busca, Sobre e sol/lua. Embaixo, a barra de temas ou áreas com o botão Filtros na ponta. Fixo e mais baixo ao rolar.
-- **Item ativo:** aba com linha amarela de 4 px; tema com fundo amarelo inteiro.
+- **Aba ativa:** linha amarela de 4 px embaixo.
+- **Barra de escolha** (temas, áreas e ordem da lista): um componente só.
+  - Trilho de 48 px de altura, fundo suave, borda fina e canto de 8 px.
+  - Opção ativa é uma pílula amarela de canto 4 px, com 4 px de respiro em todos os lados e texto `#111111`. Nunca bloco amarelo encostado na borda.
+  - Texto de 17 px, peso 600, com 18 a 20 px de cada lado no computador. A área de toque é a altura toda do trilho.
+  - Ao passar o mouse, a opção inativa ganha uma pílula cinza. A ativa continua amarela.
+  - Ao trocar na mesma página, a pílula desliza até a nova opção em 0,24 s.
+  - A ordem fica à direita da contagem e leva ícone de 18 px. No celular ocupa a largura toda, sem ícone.
 - **Card de notícia:** foto, tema, título, resumo e dados. Sem borda. Ao passar o mouse, a foto aproxima e um traço amarelo passa sob o título.
 - **Card de skill:** borda fina, letra inicial em traço amarelo ou rosa, nome, repositório, o que faz, pra que serve, estrelas com data e comando. Selo "Nova" por 3 dias.
 - **Botão principal:** fundo preto e texto branco (invertido no escuro), 48 px de altura. **Secundário:** só borda.
@@ -141,6 +148,7 @@ Rápida e com função: mostrar que algo chegou, mudou ou responde.
 | Bloco subindo ao entrar na tela | 0,55 s |
 | Foto aproximando no mouse | 0,5 s |
 | Gaveta | 0,28 s |
+| Pílula deslizando na barra de escolha | 0,24 s |
 | Troca de página e de modo | cerca de 0,2 s |
 | Traços se cruzando na Sobre | 1,6 s, uma vez |
 

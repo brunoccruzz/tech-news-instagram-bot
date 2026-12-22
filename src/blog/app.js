@@ -94,6 +94,7 @@ function startFinder() {
   openButton.setAttribute("aria-haspopup", "dialog");
   const list = $("[data-results]");
   const navLinks = [...document.querySelectorAll(".topic-nav [data-topic]")];
+  const orderButtons = [...document.querySelectorAll("[data-order]")];
   const radios = [...drawer.querySelectorAll("input[type=radio]")];
   const pageSize = Number(finder.dataset.page);
   // A página já vem na ordem padrão: "rank" guarda essa posição
@@ -136,6 +137,16 @@ function startFinder() {
     );
   };
 
+  /** A pílula amarela desliza da opção antiga pra nova. */
+  const slide = (from, to) => {
+    if (!from || !to || from === to || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    const dx = from.offsetLeft - to.offsetLeft;
+    to.animate(
+      [{ left: `${dx + 4}px`, right: `${to.offsetWidth - from.offsetWidth - dx + 4}px` }, { left: "4px", right: "4px" }],
+      { duration: 240, easing: "cubic-bezier(.05, .7, .1, 1)", pseudoElement: "::before" },
+    );
+  };
+
   const render = () => {
     if (state.ordem !== shownOrder) {
       items.sort((a, b) => orders[state.ordem](a, b) || a.rank - b.rank);
@@ -151,15 +162,20 @@ function startFinder() {
     for (const r of radios.filter((x) => x.name === main)) {
       r.parentElement.querySelector("[data-n]").textContent = matches({ ...state, [main]: r.value }).length;
     }
+    const oldLink = navLinks.find((a) => a.hasAttribute("aria-current"));
+    const oldOrder = orderButtons.find((b) => b.getAttribute("aria-pressed") === "true");
+    for (const b of orderButtons) b.setAttribute("aria-pressed", b.dataset.order === state.ordem);
+    slide(oldOrder, orderButtons.find((b) => b.dataset.order === state.ordem));
     for (const a of navLinks) {
       if (a.dataset.topic !== state[main]) {
         a.removeAttribute("aria-current");
         continue;
       }
       a.setAttribute("aria-current", "page");
+      slide(oldLink, a);
       // No celular a barra rola de lado: traz a opção marcada pra vista
       const bar = a.parentElement;
-      bar.scrollLeft = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
+      bar.scrollLeft = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
     }
 
     const active = filters.filter((name) => state[name]);
@@ -225,6 +241,7 @@ function startFinder() {
     if (drawer.open) drawerPushed = true;
     else input.focus();
   };
+  for (const b of orderButtons) b.addEventListener("click", () => update({ ordem: b.dataset.order }));
   const load = () => {
     const q = new URLSearchParams(location.search);
     state = { ...empty, q: q.get("q") ?? "" };
