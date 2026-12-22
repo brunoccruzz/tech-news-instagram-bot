@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { POST_CATEGORIES } from "../curate";
 import type { PostWithArticle, SkillRow } from "../db/types";
+import { AREAS, type Area } from "../config/areas";
 import type { Theme } from "../config/themes";
 import { resolveTheme } from "./theme";
 
@@ -153,28 +154,49 @@ export function mostCovered(posts: BlogPost[], max: number): BlogPost[] {
 }
 
 /** Item da aba Skills. A maioria só tem repositório; as que viraram post aprovado têm página própria. */
-export type CatalogSkill = Skill & { summary: string; date: Date; post?: BlogPost };
+export type CatalogSkill = Skill & { summary: string; date: Date; area?: Area; isNew: boolean; post?: BlogPost };
+
+const DAY = 86_400_000;
+/** Por quantos dias a skill leva o selo "Nova". */
+const NEW_DAYS = 3;
+/** Medição mais velha que isso não diz nada sobre esta semana. */
+const FRESH_DAYS = 8;
 
 const repoKey = (url: string | undefined) => url?.toLowerCase().replace(/(\.git)?\/*$/, "");
 
 /** Junta a tabela de skills com os posts de skill, sem repetir repositório. Em alta primeiro. */
-export function skillCatalog(rows: SkillRow[], posts: BlogPost[]): CatalogSkill[] {
-  const fromPosts = posts.filter((p) => p.skill).map((post) => ({ ...post.skill!, summary: post.summary, date: post.date, post }));
+export function skillCatalog(rows: SkillRow[], posts: BlogPost[], now = new Date()): CatalogSkill[] {
+  const age = (date: Date) => (now.getTime() - date.getTime()) / DAY;
+  const fromPosts = posts.filter((p) => p.skill).map((post): CatalogSkill => ({
+    ...post.skill!,
+    ...(post.skill!.starsAt && age(post.skill!.starsAt) > FRESH_DAYS ? { trend: undefined, starsWeek: 0 } : {}),
+    summary: post.summary,
+    date: post.date,
+    isNew: age(post.date) <= NEW_DAYS,
+    post,
+  }));
   const fromTable = rows
-    .filter((r) => webUrl.safeParse(r.repo_url).success)
-    .map((r): CatalogSkill => ({
+    .filter((r) => !r.removed_at && webUrl.safeParse(r.repo_url).success)
+    .map((r): CatalogSkill => {
+      const starsAt = new Date(r.stars_checked_at);
+      const date = new Date(r.first_seen_at ?? r.repo_created_at);
+      const week = age(starsAt) <= FRESH_DAYS ? (r.stars_growth_7d ?? 0) : 0;
+      return {
       name: r.name,
       summary: r.summary || r.description,
       purpose: r.purpose ?? undefined,
       repoUrl: r.repo_url,
-      trend: r.stars_growth_7d ? `+${r.stars_growth_7d.toLocaleString("pt-BR")} estrelas em 7 dias` : undefined,
+      trend: week > 0 ? `+${week.toLocaleString("pt-BR")} estrelas em 7 dias` : undefined,
       stars: r.stars,
-      starsAt: new Date(r.stars_checked_at),
-      starsWeek: r.stars_growth_7d ?? 0,
+      starsAt,
+      starsWeek: week,
       install: r.install_command ?? undefined,
-      date: new Date(r.first_seen_at ?? r.repo_created_at),
+      date,
+      isNew: age(date) <= NEW_DAYS,
+      area: r.area ? (Object.hasOwn(AREAS, r.area) ? (r.area as Area) : "outros") : undefined,
       post: fromPosts.find((p) => repoKey(p.repoUrl) === repoKey(r.repo_url))?.post,
-    }));
+      };
+    });
   const inTable = new Set(fromTable.map((s) => repoKey(s.repoUrl)));
   return [...fromTable, ...fromPosts.filter((p) => !inTable.has(repoKey(p.repoUrl)))].sort(
     (a, b) => b.starsWeek - a.starsWeek || b.date.getTime() - a.date.getTime(),

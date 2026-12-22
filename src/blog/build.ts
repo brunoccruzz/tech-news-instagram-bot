@@ -2,6 +2,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { AREAS, type Area } from "../config/areas";
 import { BLOG_THEME } from "../config/brand";
 import type { SkillRow } from "../db/types";
 import { mostCovered, relatedPosts, skillCatalog, type BlogPost } from "./content";
@@ -26,11 +27,14 @@ function themeCss(): string {
 }
 
 /** Gera o site inteiro em outDir. Refaz tudo do zero: post removido do banco some do site. */
-export function buildSite(site: Site, posts: BlogPost[], outDir: string, skillRows: SkillRow[] = []): void {
+export function buildSite(base: Site, posts: BlogPost[], outDir: string, skillRows: SkillRow[] = []): void {
   // Só as recentes: "Mais comentadas" não pode ficar presa numa notícia velha
   const news = posts.filter((p) => !p.skill);
   const recent = news.slice(0, 30);
-  const catalog = skillCatalog(skillRows, posts);
+  const catalog = skillCatalog(skillRows, posts, base.now);
+  // Área sem skill não aparece no menu
+  const areas = (Object.keys(AREAS) as Area[]).filter((area) => catalog.some((s) => s.area === area));
+  const site: Site = { ...base, areas };
   const skillPosts = catalog.flatMap((s) => s.post ?? []);
   rmSync(outDir, { recursive: true, force: true });
   const write = (file: string, content: string) => {

@@ -114,6 +114,30 @@ describe("destaque e temas", () => {
     expect(catalog.find((s) => s.name === "Repetida")!.post).toBe(skill);
   });
 
+  it("marca as novas, ignora medição velha, trata área desconhecida e esconde a que saiu do ar", () => {
+    const now = new Date("2026-12-22T12:00:00Z");
+    const base: SkillRow = {
+      full_name: "d/a", name: "A", summary: "Faz algo.", description: "", star_history: [], repo_url: "https://github.com/d/a",
+      stars: 500, stars_checked_at: "2026-12-22T00:00:00Z", stars_growth_7d: 50,
+      repo_created_at: "2026-11-01T00:00:00Z", first_seen_at: "2026-12-21T00:00:00Z",
+    };
+    const old = { ...base, name: "B", repo_url: "https://github.com/d/b", area: "design", stars_checked_at: "2026-12-01T00:00:00Z", first_seen_at: "2026-11-02T00:00:00Z" };
+    const gone = { ...base, name: "C", repo_url: "https://github.com/d/c", removed_at: "2026-12-20T00:00:00Z" };
+    const [a, b, c] = skillCatalog([old, gone, { ...base, area: "culinaria" }], [], now);
+    expect(a).toMatchObject({ name: "A", isNew: true, area: "outros", trend: "+50 estrelas em 7 dias" });
+    expect(b).toMatchObject({ name: "B", isNew: false, area: "design", starsWeek: 0, trend: undefined });
+    expect(c).toBeUndefined();
+  });
+
+  it("só põe no menu área que tem skill", () => {
+    const out = mkdtempSync(join(tmpdir(), "blog-"));
+    const skillRows = JSON.parse(readFileSync("tests/fixtures/blog-skills.json", "utf8")) as SkillRow[];
+    buildSite(site, [], out, skillRows.filter((r) => r.area === "design"));
+    const html = readFileSync(join(out, "skills/index.html"), "utf8");
+    expect(html).toContain('data-topic="design"');
+    expect(html).not.toContain('data-topic="marketing"');
+  });
+
   it("esconde da skill o que o bot não achou", () => {
     const skill = toBlogPost(row({ theme: "skills", trend_reason: null }, { skill: { stars: "muitas", install: "" } }))!;
     const html = skillsPage(site, skillCatalog([], [skill]));

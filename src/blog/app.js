@@ -1,6 +1,5 @@
 // Modo escuro, busca, filtros, compartilhar e entrada dos blocos ao rolar. Sem JavaScript o site continua inteiro: a lista mostra todas as notícias.
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const count = (n) => (n === 1 ? "1 notícia" : `${n} notícias`);
 
 themeToggle();
 compactHeader();
@@ -80,7 +79,10 @@ function reveal() {
 const finder = document.querySelector("[data-finder]");
 if (finder) startFinder();
 
+/** Busca e filtros das listas de notícias e de skills. Os grupos de filtro vêm da gaveta que está na página. */
 function startFinder() {
+  const { main, one, many } = finder.dataset; // main: o filtro que também fica na barra do topo
+  const count = (n) => (n === 1 ? `1 ${one}` : `${n.toLocaleString("pt-BR")} ${many}`);
   const $ = (sel) => document.querySelector(sel);
   const input = $("#busca");
   const drawer = $("#filtros");
@@ -94,48 +96,73 @@ function startFinder() {
   const navLinks = [...document.querySelectorAll(".topic-nav [data-topic]")];
   const radios = [...drawer.querySelectorAll("input[type=radio]")];
   const pageSize = Number(finder.dataset.page);
-  const items = [...list.querySelectorAll("[data-item]")].map((el) => ({
+  // A página já vem na ordem padrão: "rank" guarda essa posição
+  const items = [...list.querySelectorAll("[data-item]")].map((el, rank) => ({
     el,
+    rank,
     text: plain(el.textContent),
-    topic: el.dataset.topic,
+    group: el.dataset.group,
     date: Number(el.dataset.date),
     sources: Number(el.dataset.sources),
+    stars: Number(el.dataset.stars),
   }));
+  const names = [...new Set(radios.map((r) => r.name))];
+  const filters = names.filter((name) => name !== "ordem");
+  const orders = {
+    "": () => 0,
+    sites: (a, b) => b.sources - a.sources,
+    novas: (a, b) => b.date - a.date,
+    estrelas: (a, b) => b.stars - a.stars,
+  };
   const allowed = (name) => radios.filter((r) => r.name === name).map((r) => r.value);
   const labelOf = (name, value) => radios.find((r) => r.name === name && r.value === value).nextElementSibling.textContent;
 
-  const empty = { q: "", tema: "", periodo: "", ordem: "" };
+  const empty = Object.fromEntries(["q", ...names].map((name) => [name, ""]));
   let state = { ...empty };
   let limit = pageSize;
   let drawerPushed = false;
+  let shownOrder = "";
 
   const matches = (s) => {
     const words = plain(s.q).split(/\s+/).filter(Boolean);
     const since = s.periodo ? Date.now() - Number(s.periodo) * 86_400_000 : 0;
+    const [min, max] = (s.estrelas || "0-").split("-");
     return items.filter(
-      (i) => (!s.tema || i.topic === s.tema) && i.date >= since && words.every((w) => i.text.includes(w)),
+      (i) =>
+        (!s[main] || i.group === s[main]) &&
+        i.date >= since &&
+        (!s.estrelas || (i.stars >= Number(min) && i.stars <= Number(max || Infinity))) &&
+        words.every((w) => i.text.includes(w)),
     );
   };
 
   const render = () => {
-    const found = matches(state).sort((a, b) => (state.ordem === "sites" ? b.sources - a.sources : 0) || b.date - a.date);
-    for (const i of items) i.el.hidden = true;
-    found.forEach((i, n) => {
-      i.el.hidden = n >= limit;
-      list.append(i.el);
-    });
+    if (state.ordem !== shownOrder) {
+      items.sort((a, b) => orders[state.ordem](a, b) || a.rank - b.rank);
+      list.append(...items.map((i) => i.el));
+      shownOrder = state.ordem;
+    }
+    const found = matches(state);
+    const visible = new Set(found.slice(0, limit));
+    for (const i of items) i.el.hidden = !visible.has(i);
 
     if (document.activeElement !== input) input.value = state.q;
     for (const r of radios) r.checked = r.value === state[r.name];
-    for (const r of radios.filter((x) => x.name === "tema")) {
-      r.parentElement.querySelector("[data-n]").textContent = matches({ ...state, tema: r.value }).length;
+    for (const r of radios.filter((x) => x.name === main)) {
+      r.parentElement.querySelector("[data-n]").textContent = matches({ ...state, [main]: r.value }).length;
     }
     for (const a of navLinks) {
-      if (a.dataset.topic === state.tema) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
+      if (a.dataset.topic !== state[main]) {
+        a.removeAttribute("aria-current");
+        continue;
+      }
+      a.setAttribute("aria-current", "page");
+      // No celular a barra rola de lado: traz a opção marcada pra vista
+      const bar = a.parentElement;
+      bar.scrollLeft = a.offsetLeft - bar.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2;
     }
 
-    const active = ["tema", "periodo"].filter((name) => state[name]);
+    const active = filters.filter((name) => state[name]);
     const badge = $("[data-badge]");
     badge.hidden = active.length === 0;
     badge.textContent = active.length;
@@ -146,9 +173,9 @@ function startFinder() {
     if (chips.length) chips.push(clearLink());
     $("[data-active]").replaceChildren(...chips);
 
-    title.textContent = state.tema ? labelOf("tema", state.tema) : fullTitle;
+    title.textContent = state[main] ? `${title.dataset.title}${labelOf(main, state[main])}` : fullTitle;
     $("[data-status]").textContent = count(found.length);
-    $("[data-apply]").textContent = found.length ? `Ver ${count(found.length)}` : "Nenhuma notícia";
+    $("[data-apply]").textContent = found.length ? `Ver ${count(found.length)}` : `Nenhuma ${one}`;
     $("[data-none]").hidden = found.length > 0;
     $("[data-more]").hidden = found.length <= limit;
   };
@@ -201,7 +228,7 @@ function startFinder() {
   const load = () => {
     const q = new URLSearchParams(location.search);
     state = { ...empty, q: q.get("q") ?? "" };
-    for (const name of ["tema", "periodo", "ordem"]) {
+    for (const name of names) {
       const value = q.get(name) ?? "";
       if (allowed(name).includes(value)) state[name] = value;
     }
@@ -224,7 +251,7 @@ function startFinder() {
     a.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      update({ tema: a.dataset.topic });
+      update({ [main]: a.dataset.topic });
     });
   }
   for (const b of document.querySelectorAll("[data-clear]")) b.addEventListener("click", clear);
@@ -283,83 +310,6 @@ function startFinder() {
   finder.hidden = false;
   load();
   followHash();
-}
-
-const skills = document.querySelector("[data-skills]");
-if (skills) startSkills();
-
-/** Catálogo de skills: busca e ordem, também guardadas no endereço. */
-function startSkills() {
-  const input = document.querySelector("#busca");
-  const status = document.querySelector("[data-status]");
-  const none = document.querySelector("[data-none]");
-  const orders = [...document.querySelectorAll("[data-order]")];
-  const items = [...skills.children]; // a página já vem ordenada por "em alta"
-  // Reordenar repetiria a animação de entrada
-  for (const el of items) {
-    el.removeAttribute("data-reveal");
-    el.classList.remove("wait");
-  }
-  const texts = new Map(items.map((el) => [el, plain(el.textContent)]));
-  let state;
-  let shown = "";
-
-  const render = () => {
-    const words = plain(state.q).split(/\s+/).filter(Boolean);
-    const sorted = state.ordem === "novas" ? [...items].sort((a, b) => b.dataset.date - a.dataset.date) : items;
-    if (state.ordem !== shown) skills.append(...sorted);
-    shown = state.ordem;
-    for (const el of items) el.hidden = !words.every((w) => texts.get(el).includes(w));
-    const n = items.filter((el) => !el.hidden).length;
-    status.hidden = false;
-    status.textContent = n === 1 ? "1 skill" : `${n} skills`;
-    none.hidden = n > 0;
-    for (const a of orders) {
-      if (a.dataset.order === state.ordem) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
-    }
-  };
-  const load = () => {
-    const q = new URLSearchParams(location.search);
-    state = { q: q.get("q") ?? "", ordem: q.get("ordem") === "novas" ? "novas" : "" };
-    input.value = state.q;
-    render();
-  };
-  const update = (patch, replace = false) => {
-    state = { ...state, ...patch };
-    const q = new URLSearchParams(Object.entries({ ...state, q: state.q.trim() }).filter(([, v]) => v));
-    const url = `${location.pathname}${q.size ? `?${q}` : ""}`;
-    if (url !== location.pathname + location.search) history[replace ? "replaceState" : "pushState"](null, "", url);
-    render();
-    const top = status.getBoundingClientRect().top + scrollY - 160;
-    if (scrollY > top && scrollY > 160) scrollTo({ top: Math.max(0, top) });
-  };
-
-  let typing = false;
-  input.addEventListener("focus", () => (typing = false));
-  input.addEventListener("input", () => {
-    update({ q: input.value }, typing);
-    typing = true;
-  });
-  input.form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    input.blur();
-  });
-  for (const a of orders) {
-    a.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-      e.preventDefault();
-      update({ ordem: a.dataset.order });
-    });
-  }
-  document.querySelector("[data-clear]").addEventListener("click", () => {
-    input.value = "";
-    update({ q: "" });
-    input.focus();
-  });
-  addEventListener("popstate", load);
-  load();
-  if (location.hash === "#busca") input.focus();
 }
 
 for (const button of document.querySelectorAll("[data-copy]")) {

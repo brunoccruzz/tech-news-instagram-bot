@@ -1,4 +1,5 @@
 import { BLOG_THEME } from "../config/brand";
+import { AREAS, type Area } from "../config/areas";
 import { THEMES, type Theme } from "../config/themes";
 import { escapeHtml, truncate } from "../lib/text";
 import { highlight } from "../render/html";
@@ -13,6 +14,10 @@ export interface Site {
   demo?: boolean;
   /** O bot publica sem aprovação: a página Sobre deixa de dizer que uma pessoa confere. */
   autoPublish?: boolean;
+  /** Áreas que têm skill, na ordem do menu. */
+  areas?: Area[];
+  /** Data de referência dos selos. Sem ela, vale agora. */
+  now?: Date;
 }
 
 export const HOME_LIMIT = 16;
@@ -100,10 +105,13 @@ function newsBar(site: Site, current: string): string {
     </div>`;
 }
 
-/** Barra de baixo na aba Skills: a ordem do catálogo. */
+/** Barra de baixo na aba Skills: áreas e gaveta de filtros. */
 function skillsBar(site: Site, current: string): string {
   const url = path(site, "/skills/");
-  return `<div class="topic-bar"><nav class="topic-nav" aria-label="Ordem das skills"><a href="${url}" data-order=""${current === "/skills/" ? ' aria-current="page"' : ""}>Em alta</a><a href="${url}?ordem=novas" data-order="novas">Mais novas</a></nav></div>`;
+  return `<div class="topic-bar">
+      <nav class="topic-nav" aria-label="Áreas"><a href="${url}" data-topic=""${current === "/skills/" ? ' aria-current="page"' : ""}>Todas</a>${(site.areas ?? []).map((a) => `<a href="${url}?area=${a}" data-topic="${a}">${AREAS[a]}</a>`).join("")}</nav>
+      <a class="filter-link" href="${url}#filtros" data-open>${FILTER_ICON}<span>Filtros</span><span class="badge" data-badge hidden></span></a>
+    </div>`;
 }
 
 function page(site: Site, o: PageOptions): string {
@@ -280,11 +288,11 @@ function skillFacts(s: Skill): string {
 ${s.install ? `<div class="install"><code>${escapeHtml(s.install)}</code><button class="button quiet" type="button" data-copy aria-label="Copiar o comando de instalar" hidden>Copiar</button></div>` : ""}`;
 }
 
-function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3" = "h2"): string {
+function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3", attrs = " data-reveal"): string {
   const href = s.post ? path(site, postPath(s.post)) : s.repoUrl;
   const name = escapeHtml(s.name);
-  return `<li class="skill" data-skill data-date="${s.date.getTime()}" data-reveal>
-  <div class="skill-head"><span class="tile" aria-hidden="true">${escapeHtml([...s.name][0]!.toUpperCase())}</span><div><${tag}>${href ? `<a href="${escapeHtml(href)}"${s.post ? "" : ' rel="noopener"'}>${name}</a>` : name}</${tag}>
+  return `<li class="skill"${attrs}>
+  <div class="skill-head"><span class="tile${s.name.length % 2 ? " pink" : ""}" aria-hidden="true">${escapeHtml([...s.name][0]!.toUpperCase())}</span><div><${tag}>${href ? `<a href="${escapeHtml(href)}"${s.post ? "" : ' rel="noopener"'}>${name}</a>` : name}</${tag}>${s.isNew ? '<span class="new">Nova</span>' : ""}
   ${s.repoUrl ? `<p class="repo"><a href="${escapeHtml(s.repoUrl)}" rel="noopener">${CODE_ICON}<span>${escapeHtml(repoName(s.repoUrl))}</span></a></p>` : ""}</div></div>
   <p>${escapeHtml(s.summary)}</p>
   ${s.purpose ? `<p><strong>Pra que serve:</strong> ${escapeHtml(s.purpose)}</p>` : ""}
@@ -292,22 +300,57 @@ function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3" = "h2"): string
 </li>`;
 }
 
+const PERIODS: [string, string][] = [
+  ["1", "Últimas 24 horas"],
+  ["7", "Últimos 7 dias"],
+  ["30", "Últimos 30 dias"],
+];
+
+interface FilterGroup {
+  name: string;
+  legend: string;
+  /** A primeira opção, de valor vazio, é "sem filtro". */
+  options: [value: string, label: string][];
+}
+
+/** Contagem, gaveta de filtros e aviso de lista vazia. `main` é o filtro que também fica na barra do topo. */
+function finderUi(main: string, noun: [one: string, many: string], groups: FilterGroup[]): string {
+  const option = (name: string, [value, label]: [string, string]) =>
+    `<label class="option"><input type="radio" name="${name}" value="${value}"${value === "" ? " checked" : ""}><span>${escapeHtml(label)}</span>${name === main ? '<span class="n" data-n></span>' : ""}</label>`;
+  return `<div class="result-bar" data-finder data-main="${main}" data-one="${noun[0]}" data-many="${noun[1]}" data-page="${LIST_PAGE}" hidden><p data-status role="status"></p><div class="active" data-active></div></div>
+<dialog class="drawer" id="filtros" aria-labelledby="filtros-titulo">
+  <form method="dialog">
+    <header><h2 id="filtros-titulo">Filtros</h2><button class="icon" type="button" data-close aria-label="Fechar filtros">${CLOSE_ICON}</button></header>
+    <div class="drawer-body">
+      ${groups.map((g) => `<fieldset><legend>${g.legend}</legend>${g.options.map((o) => option(g.name, o)).join("")}</fieldset>`).join("\n      ")}
+    </div>
+    <footer><button class="button quiet" type="button" data-clear>Limpar</button><button class="button" type="submit" data-apply>Ver ${noun[1]}</button></footer>
+  </form>
+</dialog>
+<div class="none" data-none hidden><h2>Nenhuma ${noun[0]} encontrada</h2><p>Tenta outra palavra ou tira algum filtro.</p><button class="button" type="button" data-clear>Limpar busca e filtros</button></div>`;
+}
+
+const SHOW_MORE = '<p class="more" data-more hidden><button class="button quiet" type="button">Mostrar mais</button></p>';
+
 /** Catálogo de skills. Já sai ordenado pelas que estão em alta. */
 export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
+  const finder = finderUi("area", ["skill", "skills"], [
+    { name: "area", legend: "Área", options: [["", "Todas"], ...(site.areas ?? []).map((a): [string, string] => [a, AREAS[a]])] },
+    { name: "periodo", legend: "Entrou no site", options: [["", "Qualquer data"], ...PERIODS] },
+    { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Qualquer quantidade"], ["0-999", "Menos de 1.000"], ["1000-4999", "De 1.000 a 4.999"], ["5000-", "5.000 ou mais"]] },
+    { name: "ordem", legend: "Ordem", options: [["", "Em alta primeiro"], ["novas", "Mais novas primeiro"], ["estrelas", "Mais estrelas primeiro"]] },
+  ]);
+  const item = (s: CatalogSkill) =>
+    skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}"`);
   return page(site, {
     tab: "skills",
     title: `Skills de IA em alta | ${site.name}`,
-    description: "Catálogo de skills de IA em alta: o que cada uma faz, pra que serve, estrelas no GitHub e como instalar.",
+    description: "Catálogo de skills de IA: o que cada uma faz, pra que serve, estrelas no GitHub e como instalar.",
     path: "/skills/",
-    body: `<h1 class="page-title">Skills em alta</h1>
-<p class="summary">Skill é um pacote de instruções que ensina a IA a fazer uma tarefa do jeito certo. Aqui ficam as que estão ganhando mais gente.</p>
+    body: `<h1 class="page-title" data-title="Skills: ">Skills de IA</h1>
+<p class="summary">Skill é um pacote de instruções que ensina a IA a fazer uma tarefa do jeito certo. Toda semana entram novas, e as antigas continuam aqui.</p>
 ${SKILL_WARNING}
-${
-  catalog.length > 0
-    ? `<p class="skill-count" data-status role="status" hidden></p><ul class="skills" data-skills>\n${catalog.map((s) => skillCard(site, s)).join("\n")}\n</ul>
-<div class="none" data-none hidden><h2>Nenhuma skill encontrada</h2><p>Tenta outra palavra.</p><button class="button" type="button" data-clear>Limpar busca</button></div>`
-    : "<p>As primeiras skills estão chegando.</p>"
-}`,
+${catalog.length > 0 ? `${finder}\n<ul class="skills" data-results>\n${catalog.map(item).join("\n")}\n</ul>${SHOW_MORE}` : "<p>As primeiras skills estão chegando.</p>"}`,
   });
 }
 
@@ -317,29 +360,19 @@ export function archivePage(site: Site, posts: BlogPost[]): string {
   const item = (p: BlogPost) =>
     card(site, p, {
       tag: "h2",
-      attrs: ` data-item data-topic="${p.theme ?? ""}" data-date="${p.date.getTime()}" data-sources="${p.sourceCount ?? 1}"`,
+      attrs: ` data-item data-group="${p.theme ?? ""}" data-date="${p.date.getTime()}" data-sources="${p.sourceCount ?? 1}"`,
     });
-  const option = (name: string, value: string, label: string, count = false) =>
-    `<label class="option"><input type="radio" name="${name}" value="${e(value)}"${value === "" ? " checked" : ""}><span>${e(label)}</span>${count ? '<span class="n" data-n></span>' : ""}</label>`;
-  const finder = `<div class="result-bar" data-finder data-page="${LIST_PAGE}" hidden><p data-status role="status"></p><div class="active" data-active></div></div>
-<dialog class="drawer" id="filtros" aria-labelledby="filtros-titulo">
-  <form method="dialog">
-    <header><h2 id="filtros-titulo">Filtros</h2><button class="icon" type="button" data-close aria-label="Fechar filtros">${CLOSE_ICON}</button></header>
-    <div class="drawer-body">
-      <fieldset><legend>Tema</legend>${option("tema", "", "Todas", true)}${themeList.map(([slug, label]) => option("tema", slug, label, true)).join("")}</fieldset>
-      <fieldset><legend>Período</legend>${option("periodo", "", "Qualquer data")}${option("periodo", "1", "Últimas 24 horas")}${option("periodo", "7", "Últimos 7 dias")}${option("periodo", "30", "Últimos 30 dias")}</fieldset>
-      <fieldset><legend>Ordem</legend>${option("ordem", "", "Mais recentes primeiro")}${option("ordem", "sites", "Em mais sites primeiro")}</fieldset>
-    </div>
-    <footer><button class="button quiet" type="button" data-clear>Limpar</button><button class="button" type="submit" data-apply>Ver notícias</button></footer>
-  </form>
-</dialog>
-<div class="none" data-none hidden><h2>Nenhuma notícia encontrada</h2><p>Tenta outra palavra ou tira algum filtro.</p><button class="button" type="button" data-clear>Limpar busca e filtros</button></div>`;
+  const finder = finderUi("tema", ["notícia", "notícias"], [
+    { name: "tema", legend: "Tema", options: [["", "Todas"], ...themeList] },
+    { name: "periodo", legend: "Período", options: [["", "Qualquer data"], ...PERIODS] },
+    { name: "ordem", legend: "Ordem", options: [["", "Mais recentes primeiro"], ["sites", "Em mais sites primeiro"]] },
+  ]);
   return page(site, {
     tab: "news",
     title: `Todas as notícias | ${site.name}`,
     description: `Todas as notícias publicadas no ${site.name}, com busca por palavra e por tema.`,
     path: "/noticias/",
-    body: `<h1 class="page-title" data-title>Todas as notícias</h1>\n${posts.length > 0 ? `${finder}\n<ul class="cards results" data-results>\n${posts.map(item).join("\n")}\n</ul><p class="more" data-more hidden><button class="button quiet" type="button">Mostrar mais</button></p>` : "<p>Nenhuma notícia publicada ainda.</p>"}`,
+    body: `<h1 class="page-title" data-title>Todas as notícias</h1>\n${posts.length > 0 ? `${finder}\n<ul class="cards results" data-results>\n${posts.map(item).join("\n")}\n</ul>${SHOW_MORE}` : "<p>Nenhuma notícia publicada ainda.</p>"}`,
   });
 }
 

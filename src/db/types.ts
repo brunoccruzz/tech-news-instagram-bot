@@ -60,6 +60,8 @@ export interface SkillRow {
   summary?: string | null;
   purpose?: string | null;
   description: string;
+  /** Área do filtro da aba Skills (src/config/areas.ts). */
+  area?: string | null;
   repo_url: string;
   stars: number;
   stars_checked_at: string;
@@ -70,6 +72,8 @@ export interface SkillRow {
   license?: string | null;
   repo_created_at: string;
   first_seen_at?: string;
+  /** Saiu do ar: o site esconde. */
+  removed_at?: string | null;
   updated_at?: string;
 }
 

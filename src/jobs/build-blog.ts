@@ -22,6 +22,8 @@ async function main(): Promise<void> {
     handle: brand().handle,
     autoPublish: env().AUTO_PUBLISH,
     demo,
+    // Na prévia o "hoje" é o dia dos exemplos, senão os selos somem com o tempo
+    now: demo ? posts[0]?.date : undefined,
   };
   const skills = demo ? (JSON.parse(readFileSync("tests/fixtures/blog-skills.json", "utf8")) as SkillRow[]) : await loadSkills();
   buildSite(site, posts, OUT, skills);
