@@ -1,6 +1,7 @@
 import { BLOG_THEME } from "../config/brand";
 import { AREAS, type Area } from "../config/areas";
 import { THEMES, type Theme } from "../config/themes";
+import { toolList, toolSlugs } from "../config/tools";
 import { escapeHtml, truncate } from "../lib/text";
 import { highlight } from "../render/html";
 import { mostCovered, photoUrl, pickLead, type BlogPost, type CatalogSkill, type Skill } from "./content";
@@ -311,11 +312,18 @@ function cardFacts(s: CatalogSkill): string {
   return facts.some(Boolean) ? meta(facts) : "";
 }
 
+/** "Claude Code, Codex e mais 2" */
+function shortList(names: string[]): string {
+  if (names.length <= 3) return new Intl.ListFormat("pt-BR").format(names);
+  return `${names.slice(0, 2).join(", ")} e mais ${names.length - 2}`;
+}
+
 export function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3", attrs = " data-reveal"): string {
   return `<li class="skill"${attrs}>
   <div class="skill-head">${tile(s.name)}<div><${tag}><a href="${path(site, skillPath(s))}">${escapeHtml(s.name)}</a></${tag}>${s.isNew ? '<span class="new">Nova</span>' : ""}
   ${s.repoUrl ? `<p class="repo">${escapeHtml(repoName(s.repoUrl))}</p>` : ""}</div></div>
   <p>${escapeHtml(s.summary)}</p>
+  ${s.worksWith.length > 0 ? `<p class="works">Funciona com ${escapeHtml(shortList(s.worksWith))}</p>` : ""}
   ${cardFacts(s)}
 </li>`;
 }
@@ -356,13 +364,14 @@ const SHOW_MORE = '<p class="more" data-more hidden><button class="button quiet"
 export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
   const finder = finderUi("area", ["skill", "skills"], [
     { name: "area", legend: "Área", options: [["", "Todas"], ...(site.areas ?? []).map((a): [string, string] => [a, AREAS[a]])] },
+    { name: "funciona", legend: "Funciona com", options: [["", "Todas"], ...toolList] },
     { name: "periodo", legend: "Entrou no site", options: [["", "Qualquer data"], ...PERIODS] },
     { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Qualquer quantidade"], ["0-999", "Menos de 1.000"], ["1000-4999", "De 1.000 a 4.999"], ["5000-", "5.000 ou mais"]] },
     { name: "medicao", legend: "Efetividade", options: [["", "Todas"], ["sim", "Com medição publicada"]] },
     { name: "ordem", legend: "Ordem", options: [["", "Em alta primeiro"], ["novas", "Mais novas primeiro"], ["estrelas", "Mais estrelas primeiro"], ["instaladas", "Mais instaladas primeiro"]] },
   ], [["", "Em alta"], ["novas", "Novas"], ["estrelas", "Estrelas"], ["instaladas", "Instalações"]]);
   const item = (s: CatalogSkill) =>
-    skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}" data-installs="${s.installs ?? 0}"${s.evidence ? " data-measured" : ""}`);
+    skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}" data-installs="${s.installs ?? 0}" data-tools="${toolSlugs(s.worksWith).join(" ")}"${s.evidence ? " data-measured" : ""}`);
   return page(site, {
     tab: "skills",
     title: `Skills de IA em alta | ${site.name}`,
@@ -428,12 +437,12 @@ export function aboutPage(site: Site): string {
     description: `Como o ${site.name} escolhe, resume e publica novidades de inteligência artificial.`,
     path: "/sobre/",
     body: `<section class="about-hero"><div><h1>Quando vários sites dão a <mark>mesma notícia</mark>, ela vira destaque aqui.</h1>
-<p class="summary">O ${name} reúne as novidades de Claude, Claude Code, ChatGPT e skills de IA. Tudo em português, com o link de quem apurou.</p>
+<p class="summary">O ${name} é pra quem usa IA de verdade: novidades de ChatGPT, Claude, Gemini e das ferramentas de código, mais skills pra testar. Tudo em português, com o link de quem apurou.</p>
 <p class="actions"><a class="button" href="${listUrl(site)}">Ver as notícias</a> <a class="button quiet" href="${path(site, "/skills/")}">Ver as skills</a></p></div>
 <figure class="hero-art">${CROSS}<figcaption><span class="k-yellow">Um site deu</span> <span class="k-pink">Outro também</span> <span class="k-orange">Virou destaque</span></figcaption></figure></section>
 <section class="block example"><div class="example-text" data-reveal><h2>A ideia está no nome: cruzar notícias</h2>
 <p>Quanto mais sites falam de um assunto, mais ele sobe. Em cada notícia você vê em quantos ela saiu.</p>
-<p>O que sai nos canais oficiais do Claude e da OpenAI também pesa, mesmo sem repercussão.</p></div>
+<p>O que sai nos canais oficiais das ferramentas também pesa, mesmo sem repercussão.</p></div>
 <ul class="papers" data-reveal aria-hidden="true">${papers}</ul></section>
 <section class="block"><h2>Como nasce uma notícia</h2>${steps([
       ["portals", "O robô acompanha os sites", "Portais do Brasil e de fora e os canais oficiais, três vezes por dia."],

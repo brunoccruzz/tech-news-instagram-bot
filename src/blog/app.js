@@ -152,6 +152,7 @@ function startFinder() {
     stars: Number(el.dataset.stars),
     installs: Number(el.dataset.installs),
     measured: "measured" in el.dataset,
+    tools: (el.dataset.tools ?? "").split(" "),
   }));
   const names = [...new Set(radios.map((r) => r.name))];
   const filters = names.filter((name) => name !== "ordem");
@@ -180,6 +181,7 @@ function startFinder() {
         (!s[main] || i.group === s[main]) &&
         i.date >= since &&
         (!s.medicao || i.measured) &&
+        (!s.funciona || i.tools.includes(s.funciona)) &&
         (!s.estrelas || (i.stars >= Number(min) && i.stars <= Number(max || Infinity))) &&
         words.every((w) => i.text.includes(w)),
     );

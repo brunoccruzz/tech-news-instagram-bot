@@ -85,10 +85,12 @@ describe("destaque e temas", () => {
 
   it("usa o tema do banco e só deduz pelo texto quando falta", () => {
     expect(resolveTheme("skills", "Claude Code ganha atalhos")).toBe("skills");
-    expect(resolveTheme(null, "Claude Code ganha atalhos")).toBe("claude-code");
+    expect(resolveTheme(null, "Claude Code ganha atalhos")).toBe("codigo");
+    expect(resolveTheme("claude-code", "")).toBe("codigo");
+    expect(resolveTheme(null, "Google lança Gemini novo")).toBe("gemini");
     expect(resolveTheme(null, "Anthropic lança modelo")).toBe("claude");
     expect(resolveTheme("inventado", "OpenAI atualiza o GPT-5")).toBe("chatgpt");
-    expect(resolveTheme("toString", "Robô dobra roupa")).toBeUndefined();
+    expect(resolveTheme("toString", "Robô dobra roupa")).toBe("outras");
   });
 
   it("mostra repositório e motivo na skill, sem número de sites", () => {
@@ -205,7 +207,7 @@ describe("destaque e temas", () => {
     const html = archivePage(site, posts);
     expect(html).toContain('data-sources="5"');
     expect(html.match(/ data-item /g)).toHaveLength(posts.length);
-    expect(html).toContain('data-topic="claude-code"');
+    expect(html).toContain('data-topic="codigo"');
   });
 });
 
