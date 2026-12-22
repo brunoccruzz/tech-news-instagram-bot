@@ -64,7 +64,7 @@ main { padding-block: 2rem 5rem; }
 .list-bar.here { position: sticky; top: 65px; z-index: 2; margin-top: 1.25rem; background: var(--paper); }
 .topic-nav { position: relative; flex: 1; min-width: 0; display: flex; gap: 1.6rem; overflow-x: auto; scrollbar-width: none; }
 .filter-link { gap: .5rem; }
-.order { position: relative; display: flex; gap: 1.4rem; margin-left: auto; font-size: .9375rem; }
+.order { position: relative; display: flex; gap: 1.4rem; max-width: 100%; margin-left: auto; font-size: .9375rem; }
 .order button { padding: 0; background: none; border: 0; cursor: pointer; }
 .list-bar :focus-visible, .order :focus-visible { outline-offset: -3px; }
 @media (max-width: 700px) {
@@ -349,7 +349,7 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
   .apps > div { grid-template-columns: 1fr; }
   .result-bar > .active { order: 1; }
   .result-bar > .active:empty { display: none; }
-  .order { gap: 1rem; }
+  .order { gap: 1.1rem; margin-left: 0; }
   .card .meta .sep:has(+ strong) { display: none; }
   .card .meta strong { display: block; }
 }

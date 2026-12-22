@@ -91,25 +91,6 @@ export interface SkillRow {
   skill_count?: number | null;
   /** SPDX da licença (ex: "MIT"). Só entra skill com licença declarada. */
   license?: string | null;
-  /** Situações em que vale usar. */
-  when_to_use?: string[] | null;
-  /** Um pedido de exemplo, pronto pra digitar. */
-  example?: string | null;
-  cautions?: string[] | null;
-  author?: string | null;
-  /** Só com fonte pública que mede instalações. */
-  installs?: number | null;
-  installs_source?: string | null;
-  installs_url?: string | null;
-  installs_at?: string | null;
-  repo_updated_at?: string | null;
-  works_with?: string[] | null;
-  /** Medida de efetividade em uma frase, com quem mediu. */
-  evidence?: string | null;
-  evidence_url?: string | null;
-  evidence_by_author?: boolean | null;
-  /** Quantas skills o repositório tem. */
-  skill_count?: number | null;
   repo_created_at: string;
   first_seen_at?: string;
   updated_at?: string;

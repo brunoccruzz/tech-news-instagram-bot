@@ -278,6 +278,7 @@ ${others.length > 0 ? `<section class="block others"><h2>${post.skill ? "Outras 
 
 export const AI_NOTICE_SKILL = "Skills são feitas por outras pessoas. Leia o que ela faz no repositório antes de instalar.";
 const SKILL_WARNING = `<p class="warning">${AI_NOTICE_SKILL}</p>`;
+export const compact = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 export const thousands = new Intl.NumberFormat("pt-BR");
 
 /** Texto pra copiar: comando em letra de código ou, com `prose`, um pedido que quebra linha. */
@@ -286,7 +287,7 @@ export function copyBox(text: string, label: string, prose = false): string {
 }
 
 /** Letra inicial num traço da marca. */
-export const tile = (name: string) => `<span class="tile${name.length % 2 ? " pink" : ""}" aria-hidden="true">${escapeHtml([...name][0]!.toUpperCase())}</span>`;
+export const tile = (name: string) => `<span class="tile${name.length % 2 ? " pink" : ""}" aria-hidden="true">${escapeHtml([...name.replace(/^Skills de /, "")][0]!.toUpperCase())}</span>`;
 
 /** Estrelas com a data da leitura e motivo de estar em alta. */
 function starFacts(s: Skill): string {
@@ -299,12 +300,22 @@ function skillFacts(s: Skill): string {
   return `${starFacts(s)}\n${s.install ? copyBox(s.install, "Copiar o comando de instalar") : ""}`;
 }
 
+/** No card os números vão curtos ("355 mil"); a página da skill traz a fonte de cada um. */
+function cardFacts(s: CatalogSkill): string {
+  const facts = [
+    s.stars === undefined ? "" : `${compact.format(s.stars)} estrelas`,
+    s.installs ? `${compact.format(s.installs)}${s.installs >= 1e6 ? " de" : ""} instalações` : "",
+    s.trend ? `<strong>${escapeHtml(s.trend)}</strong>` : s.starsAt && s.stars !== undefined ? time(s.starsAt, shortDate) : "",
+  ];
+  return facts.some(Boolean) ? meta(facts) : "";
+}
+
 export function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3", attrs = " data-reveal"): string {
   return `<li class="skill"${attrs}>
   <div class="skill-head">${tile(s.name)}<div><${tag}><a href="${path(site, skillPath(s))}">${escapeHtml(s.name)}</a></${tag}>${s.isNew ? '<span class="new">Nova</span>' : ""}
   ${s.repoUrl ? `<p class="repo">${escapeHtml(repoName(s.repoUrl))}</p>` : ""}</div></div>
   <p>${escapeHtml(s.summary)}</p>
-  ${starFacts(s)}
+  ${cardFacts(s)}
 </li>`;
 }
 
@@ -346,10 +357,11 @@ export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
     { name: "area", legend: "Área", options: [["", "Todas"], ...(site.areas ?? []).map((a): [string, string] => [a, AREAS[a]])] },
     { name: "periodo", legend: "Entrou no site", options: [["", "Qualquer data"], ...PERIODS] },
     { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Qualquer quantidade"], ["0-999", "Menos de 1.000"], ["1000-4999", "De 1.000 a 4.999"], ["5000-", "5.000 ou mais"]] },
-    { name: "ordem", legend: "Ordem", options: [["", "Em alta primeiro"], ["novas", "Mais novas primeiro"], ["estrelas", "Mais estrelas primeiro"]] },
-  ], [["", "Em alta"], ["novas", "Mais novas"], ["estrelas", "Mais estrelas"]]);
+    { name: "medicao", legend: "Efetividade", options: [["", "Todas"], ["sim", "Com medição publicada"]] },
+    { name: "ordem", legend: "Ordem", options: [["", "Em alta primeiro"], ["novas", "Mais novas primeiro"], ["estrelas", "Mais estrelas primeiro"], ["instaladas", "Mais instaladas primeiro"]] },
+  ], [["", "Em alta"], ["novas", "Novas"], ["estrelas", "Estrelas"], ["instaladas", "Instalações"]]);
   const item = (s: CatalogSkill) =>
-    skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}"`);
+    skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}" data-installs="${s.installs ?? 0}"${s.evidence ? " data-measured" : ""}`);
   return page(site, {
     tab: "skills",
     title: `Skills de IA em alta | ${site.name}`,
@@ -430,7 +442,7 @@ export function aboutPage(site: Site): string {
     ])}</section>
 <section class="block"><h2>Como uma skill entra no catálogo</h2>${steps([
       ["search", "Procuramos no GitHub", "Projetos de skill que estão ganhando muitas estrelas."],
-      ["filter", "Filtramos", "Só entra projeto público e com licença. Cópia e projeto arquivado ficam de fora."],
+      ["filter", "Filtramos", "Só entra projeto público com licença informada. Cópia e projeto arquivado ficam de fora."],
       ["study", "Explicamos", "O que faz, pra que serve e como instalar, em uma página pra cada uma."],
     ])}
 <p class="steps-note">Não testamos cada skill. Leia o que ela faz no repositório antes de instalar. <a href="${path(site, GUIDE_PATH)}">Veja como instalar</a>.</p></section>

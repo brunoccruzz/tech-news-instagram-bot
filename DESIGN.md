@@ -128,7 +128,7 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 - **Ordem da lista:** mesmo estilo, em 15 px, à direita da contagem.
 - **Item ativo** (cabeçalho, temas e ordem): texto na cor principal, peso 600, e um risco amarelo de 3 px embaixo. Inativo é cinza de apoio, peso 500. Nunca bloco amarelo, pílula ou fundo. Ao trocar na mesma página, o risco desliza em 0,24 s.
 - **Card de notícia:** foto, tema, título, resumo e dados. Sem borda. Ao passar o mouse, a foto aproxima e um traço amarelo passa sob o título.
-- **Card de skill:** borda fina, letra inicial em traço amarelo ou rosa, nome, repositório, o que faz e estrelas com data. Sem comando de instalar: ele fica na página da skill. Selo "Nova" por 3 dias.
+- **Card de skill:** borda fina, letra inicial em traço amarelo ou rosa, nome, repositório, o que faz, estrelas e instalações. Números curtos ("355,4 mil"); a página da skill traz a fonte e a data. Repositório chamado só "skills" vira "Skills de fulano". Sem comando de instalar. Selo "Nova" por 3 dias, menos quando mais da metade do catálogo é nova.
 - **Botão principal:** fundo preto e texto branco (invertido no escuro), 48 px de altura. **Secundário:** só borda.
 - **Filtros:** gaveta pela direita no computador e de baixo para cima no celular. Mostra a contagem em cada opção, o número de filtros ativos no botão e "Limpar".
 - **Aviso:** fundo amarelo suave, sem ícone. Na aba Skills não entra aviso, só o link discreto pro guia.

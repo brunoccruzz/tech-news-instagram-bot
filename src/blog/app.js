@@ -150,6 +150,8 @@ function startFinder() {
     date: Number(el.dataset.date),
     sources: Number(el.dataset.sources),
     stars: Number(el.dataset.stars),
+    installs: Number(el.dataset.installs),
+    measured: "measured" in el.dataset,
   }));
   const names = [...new Set(radios.map((r) => r.name))];
   const filters = names.filter((name) => name !== "ordem");
@@ -158,6 +160,7 @@ function startFinder() {
     sites: (a, b) => b.sources - a.sources,
     novas: (a, b) => b.date - a.date,
     estrelas: (a, b) => b.stars - a.stars,
+    instaladas: (a, b) => b.installs - a.installs,
   };
   const allowed = (name) => radios.filter((r) => r.name === name).map((r) => r.value);
   const labelOf = (name, value) => radios.find((r) => r.name === name && r.value === value).nextElementSibling.textContent;
@@ -176,6 +179,7 @@ function startFinder() {
       (i) =>
         (!s[main] || i.group === s[main]) &&
         i.date >= since &&
+        (!s.medicao || i.measured) &&
         (!s.estrelas || (i.stars >= Number(min) && i.stars <= Number(max || Infinity))) &&
         words.every((w) => i.text.includes(w)),
     );

@@ -1,13 +1,20 @@
 import { AREAS } from "../config/areas";
 import { escapeHtml, truncate } from "../lib/text";
 import type { CatalogSkill } from "./content";
-import { AI_NOTICE_SKILL, GUIDE_PATH, copyBox, meta, page, path, postPath, repoName, shortDate, skillCard, skillPath, thousands, tile, time, type Site } from "./html";
+import { AI_NOTICE_SKILL, GUIDE_PATH, compact, copyBox, meta, page, path, postPath, repoName, shortDate, skillCard, skillPath, thousands, tile, time, type Site } from "./html";
 
 /** Dia em que o guia foi conferido na documentação oficial. Mudou um passo? Conferir de novo e trocar a data. */
 const GUIDE_CHECKED = new Date("2026-12-22T12:00:00-03:00");
 
 const link = (url: string, label: string) => `<a href="${escapeHtml(url)}" rel="noopener">${escapeHtml(label)}</a>`;
 const list = (items: string[]) => `<ul>${items.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`;
+
+/** O que falta depois do comando, ou o que ele exige. */
+function afterInstall(command: string): string {
+  if (/plugin marketplace add/.test(command)) return "<p>Esse comando só adiciona o catálogo do autor. Depois, digite <b>/plugin</b> no Claude Code e escolha a skill em <b>Discover</b>.</p>";
+  if (/^npx /.test(command)) return "<p>Precisa do Node.js instalado. O <b>npx</b> baixa e roda um instalador de terceiros.</p>";
+  return "";
+}
 
 /** Página de estudo de uma skill. O que o bot não achou fica de fora. */
 export function skillPage(site: Site, s: CatalogSkill, others: CatalogSkill[] = []): string {
@@ -17,7 +24,7 @@ export function skillPage(site: Site, s: CatalogSkill, others: CatalogSkill[] = 
   const installs =
     s.installs === undefined
       ? undefined
-      : `${thousands.format(s.installs)}${s.installsSource ? `, segundo ${s.installsUrl ? link(s.installsUrl, s.installsSource) : e(s.installsSource)}` : ""}${s.installsAt ? ` em ${time(s.installsAt, shortDate)}` : ""}`;
+      : `${compact.format(s.installs)}${s.installsSource ? `, segundo ${s.installsUrl ? link(s.installsUrl, s.installsSource) : e(s.installsSource)}` : ""}${s.installsAt ? ` em ${time(s.installsAt, shortDate)}` : ""}`;
   const evidence = s.evidence
     ? `<p>${s.evidenceByAuthor ? "<strong>Segundo o próprio autor:</strong> " : ""}${e(s.evidence)}${s.evidenceUrl ? ` ${link(s.evidenceUrl, "Ver a medição")}` : ""}</p>`
     : "";
@@ -27,11 +34,11 @@ export function skillPage(site: Site, s: CatalogSkill, others: CatalogSkill[] = 
   <nav class="crumbs" aria-label="Você está em"><a href="${path(site, "/skills/")}">Skills</a>${s.area ? ` <span class="sep">/</span> <a href="${path(site, `/skills/?area=${s.area}`)}">${AREAS[s.area]}</a>` : ""}</nav>
   <div class="skill-title">${tile(s.name)}<h1>${e(s.name)}</h1></div>
   <p class="summary">${e(s.summary)}</p>
-  ${section("Pra que serve", s.purpose ? `<p>${e(s.purpose[0]!.toUpperCase() + s.purpose.slice(1))}</p>` : "")}
+  ${section(/^p(a)?ra quem/i.test(s.purpose ?? "") ? "Pra quem é" : "Pra que serve", s.purpose ? `<p>${e(s.purpose[0]!.toUpperCase() + s.purpose.slice(1))}</p>` : "")}
   ${section("Quando usar", s.whenToUse.length > 0 ? list(s.whenToUse) : "")}
-  ${section("Como instalar", `${s.install ? `<p>${s.install.startsWith("/") ? "No Claude Code, cole este comando:" : "No terminal, rode este comando:"}</p>${copyBox(s.install, "Copiar o comando de instalar")}<p>Usa outro app ou nunca instalou? ${guide}.</p>` : `<p>O repositório não traz um comando pronto. ${guide} pra instalar pela pasta.</p>`}`)}
+  ${section("Como instalar", `${s.install ? `<p>${s.install.startsWith("/") ? "No Claude Code, cole este comando:" : "No terminal, rode este comando:"}</p>${copyBox(s.install, "Copiar o comando de instalar")}${afterInstall(s.install)}<p>Usa outro app ou nunca instalou? ${guide}.</p>` : `<p>O repositório não traz um comando pronto. ${guide} pra instalar pela pasta.</p>`}`)}
   ${section("Exemplo de uso", s.example ? `<p>Depois de instalar, peça assim:</p>${copyBox(s.example, "Copiar o pedido de exemplo", true)}` : "")}
-  ${section("Funciona mesmo?", evidence)}
+  ${section("Testes e medições", evidence)}
   <section class="box protect"><h2>Pontos de atenção</h2>${s.cautions.length > 0 ? list(s.cautions) : ""}<p>${AI_NOTICE_SKILL}</p></section>
 </article>
 <aside class="aside facts" aria-label="Ficha da skill"><h2>Ficha</h2><dl>
@@ -96,7 +103,8 @@ export function installGuidePage(site: Site): string {
 <p class="tip">Seu menu mostra <b>Customize</b> no lugar de Plugins? Vá em <b>Customize &gt; Skills</b>, clique em <b>+</b>, em <b>Create skill</b> e em <b>Upload a skill</b>.</p>`,
     "claude-code": `<p class="plan"><strong>Plano:</strong> precisa de um plano pago do Claude ou de uma conta Console. O grátis não inclui o Claude Code.</p>
 <h3>Se a skill tem comando pronto</h3>
-<p>Abra o Claude Code e cole o comando que está na página da skill ou no README. Costumam ser dois, nesta ordem:</p>
+<p>O comando está na página da skill ou no README. Se ele começa com <b>npx</b>, rode no terminal, fora do Claude Code. Precisa do Node.js instalado.</p>
+<p>Se começa com <b>/plugin</b>, cole dentro do Claude Code. Costumam ser dois, nesta ordem:</p>
 ${copyBox("/plugin marketplace add dono/repositorio", "Copiar o primeiro comando")}
 ${copyBox("/plugin install nome-da-skill@nome-do-marketplace", "Copiar o segundo comando")}
 <p>Troque os nomes pelos que estão no repositório.</p>

@@ -210,6 +210,12 @@ const text = (v: string | null | undefined) => v?.trim() || undefined;
 const texts = (v: string[] | null | undefined) => (v ?? []).map((t) => t.trim()).filter(Boolean);
 const day = (v: string | null | undefined) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v) : undefined);
 
+/** Muito repositório se chama só "skills": aí o nome do dono é que identifica. */
+function displayName(row: SkillRow): string {
+  const owner = row.full_name.split("/")[0]!;
+  return /^(agent|claude|awesome)?[-_ ]?skills?$/i.test(row.name) ? `Skills de ${owner}` : row.name;
+}
+
 const repoKey = (url: string | undefined) => url?.toLowerCase().replace(/(\.git)?\/*$/, "");
 
 /** Junta a tabela de skills com os posts de skill, sem repetir repositório. Em alta primeiro. */
@@ -234,7 +240,7 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[], now = new Date
       const date = new Date(r.first_seen_at ?? r.repo_created_at);
       const week = age(starsAt) <= FRESH_DAYS ? (r.stars_growth_7d ?? 0) : 0;
       return {
-      name: r.name,
+      name: displayName(r),
       summary: r.summary || r.description,
       purpose: r.purpose ?? undefined,
       repoUrl: r.repo_url,
@@ -266,7 +272,8 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[], now = new Date
       };
     });
   const inTable = new Set(fromTable.map((s) => repoKey(s.repoUrl)));
-  return [...fromTable, ...fromPosts.filter((p) => !inTable.has(repoKey(p.repoUrl)))].sort(
-    (a, b) => b.starsWeek - a.starsWeek || b.date.getTime() - a.date.getTime(),
-  );
+  const all = [...fromTable, ...fromPosts.filter((p) => !inTable.has(repoKey(p.repoUrl)))];
+  // Logo depois de uma carga grande quase tudo é novo: o selo não diria nada
+  if (all.filter((s) => s.isNew).length > all.length / 2) for (const s of all) s.isNew = false;
+  return all.sort((a, b) => b.starsWeek - a.starsWeek || (b.stars ?? 0) - (a.stars ?? 0) || b.date.getTime() - a.date.getTime());
 }
