@@ -232,7 +232,8 @@ Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-fe
 - Site estático gerado por `src/blog/` a partir dos posts **aprovados** no Supabase e hospedado no GitHub Pages (`.github/workflows/blog.yml`). Não depende do Instagram.
 - Aprovou no Telegram: o mesmo evento `publish` dispara o Instagram e o blog. Com `AUTO_PUBLISH=true`, o blog atualiza no fim da rodada.
 - O site é refeito inteiro a cada vez. Para tirar uma notícia do ar: mudar o `status` do post para `rejected` no Supabase e rodar o workflow `blog`.
-- A foto limpa (sem manchete) fica em `posts.slides.photo`. Post sem foto usa a arte da marca.
+- A foto limpa (sem manchete) fica em `posts.slides.photo`. Post sem foto sai só com texto. `posts.slides.source_count` diz quantos sites deram o assunto e define o destaque.
+- Marca, cores e fonte do blog: `BLOG_THEME` em `src/config/brand.ts` e `assets/brand/blog/`. Busca, filtro e compartilhar: `src/blog/app.js`, sem framework.
 - Valem as regras da seção 7: resumo próprio, fonte com link, sem imagem da matéria. Só entram as editorias de `POST_CATEGORIES`.
 
 ## 11. Agendamento
