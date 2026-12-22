@@ -6,7 +6,8 @@ import { chat, extractJson } from "../llm/openrouter";
 import { logger } from "../lib/log";
 import { loadPrompt } from "../lib/prompts";
 import { truncate } from "../lib/text";
-import { isAiLabLaunch, mentionsAiLab } from "./labs";
+import { coverage, coverageBonus } from "./coverage";
+import { isAiLabLaunch, mentionsAi, mentionsAiLab } from "./labs";
 
 const log = logger("curate");
 
@@ -15,6 +16,8 @@ export const MAX_CANDIDATES = 30;
 /** Nota abaixo disso é descartada de vez. */
 export const DISCARD_BELOW = 5;
 export const MIN_SCORE_TO_POST = 6;
+/** Editorias que podem virar post. Foco do perfil: só IA. */
+export const POST_CATEGORIES: Category[] = ["ia"];
 
 const scoresSchema = z.object({
   scores: z.array(
@@ -32,10 +35,13 @@ export const MAX_PER_SOURCE = 4;
 /** Escolhe quais notícias sem nota vão pro LLM: as mais novas, garantindo espaço pras brasileiras. */
 export function pickCandidates(articles: Article[], max = MAX_CANDIDATES, perSource = MAX_PER_SOURCE): Article[] {
   const count = new Map<string, number>();
-  // Notícias que citam labs de IA (OpenAI, Anthropic...) entram primeiro; depois, as mais novas
-  const lab = (a: Article) => (mentionsAiLab(`${a.title} ${a.summary}`) ? 1 : 0);
+  // Notícias que citam labs de IA (OpenAI, Anthropic...) entram primeiro, depois as outras de IA, depois as mais novas
+  const rank = (a: Article) => {
+    const t = `${a.title} ${a.summary}`;
+    return mentionsAiLab(t) ? 2 : mentionsAi(t) ? 1 : 0;
+  };
   const sorted = [...articles]
-    .sort((a, b) => lab(b) - lab(a) || b.published_at.localeCompare(a.published_at))
+    .sort((a, b) => rank(b) - rank(a) || b.published_at.localeCompare(a.published_at))
     .filter((a) => {
       const n = count.get(a.source_name) ?? 0;
       count.set(a.source_name, n + 1);
@@ -46,15 +52,18 @@ export function pickCandidates(articles: Article[], max = MAX_CANDIDATES, perSou
   return [...br, ...rest];
 }
 
-function formatList(articles: Article[]): string {
+function formatList(articles: Article[], cover: (a: Article) => number): string {
   return articles
-    .map((a, i) => `${i} | ${a.source_name} (${a.source_country}) | ${a.title} | ${truncate(a.summary, 160)}`)
+    .map((a, i) => `${i} | ${a.source_name} (${a.source_country}) | outras fontes: ${cover(a)} | ${a.title} | ${truncate(a.summary, 160)}`)
     .join("\n");
 }
 
 /** Pede a nota ao LLM numa chamada só, para todas as candidatas. */
-async function scoreWithLlm(articles: Article[]): Promise<Map<number, { score: number; category: Category }>> {
-  const prompt = loadPrompt("curate", { lista: formatList(articles) });
+async function scoreWithLlm(
+  articles: Article[],
+  cover: (a: Article) => number,
+): Promise<Map<number, { score: number; category: Category }>> {
+  const prompt = loadPrompt("curate", { lista: formatList(articles, cover) });
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const raw = await chat([{ role: "user", content: prompt }], { temperature: 0.2, maxTokens: 6000 });
@@ -75,23 +84,23 @@ export function startOfDayBrt(now = new Date()): string {
 }
 
 /**
- * Escolhe a notícia do post. Regra do "1 brasileira por dia": se ainda não saiu post BR hoje,
- * prefere uma BR boa quando ela está perto da melhor, ou sempre na última rodada do dia.
+ * Escolhe a notícia do post: só editorias de POST_CATEGORIES, ordenadas pela nota + bônus de repercussão.
+ * Regra do "1 brasileira por dia": se ainda não saiu post BR hoje, prefere uma BR quando ela está perto da melhor.
  */
 export function pickArticle(
   scored: Article[],
-  opts: { hadBrToday: boolean; lastRunOfDay: boolean },
+  opts: { hadBrToday: boolean; bonus?: (a: Article) => number },
 ): Article | undefined {
+  const final = (a: Article) => (a.score ?? 0) + (opts.bonus?.(a) ?? 0);
   const eligible = scored
-    .filter((a) => (a.score ?? 0) >= MIN_SCORE_TO_POST)
-    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    .filter((a) => (a.score ?? 0) >= MIN_SCORE_TO_POST && POST_CATEGORIES.includes(a.category))
+    .sort((a, b) => final(b) - final(a));
   const best = eligible[0];
   if (!best || opts.hadBrToday || best.source_country === "BR") return best;
 
   const bestBr = eligible.find((a) => a.source_country === "BR");
   if (!bestBr) return best;
-  const closeEnough = (best.score ?? 0) - (bestBr.score ?? 0) <= 1.5;
-  return opts.lastRunOfDay || closeEnough ? bestBr : best;
+  return final(best) - final(bestBr) <= 1 ? bestBr : best;
 }
 
 /** Passo 2: dá nota às novas e devolve a escolhida (já marcada como selected). */
@@ -100,8 +109,17 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
   const unscored = pickCandidates(pool.filter((a) => a.score == null));
   log.info(`${pool.length} notícias na fila, ${unscored.length} sem nota vão pro LLM`);
 
+  // Repercussão: compara com tudo que foi coletado nas últimas 72h, inclusive as já descartadas
+  const recent = await repo.recentArticles(hoursAgo(72, now));
+  const coverCache = new Map<string, number>();
+  const cover = (a: Article) => {
+    const key = a.id ?? a.url;
+    if (!coverCache.has(key)) coverCache.set(key, coverage(a, recent));
+    return coverCache.get(key)!;
+  };
+
   if (unscored.length > 0) {
-    const scores = await scoreWithLlm(unscored);
+    const scores = await scoreWithLlm(unscored, cover);
     for (const [i, s] of scores) {
       const article = unscored[i];
       if (!article?.id) continue;
@@ -120,14 +138,13 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
   const scored = pool.filter((a) => a.score != null && a.score >= DISCARD_BELOW);
   const today = await repo.postsSince(startOfDayBrt(now));
   const hadBrToday = today.some((p) => p.source_country === "BR" && p.status !== "rejected" && p.status !== "failed");
-  const brtHour = (now.getUTCHours() + 21) % 24;
-  const chosen = pickArticle(scored, { hadBrToday, lastRunOfDay: brtHour >= 18 });
+  const chosen = pickArticle(scored, { hadBrToday, bonus: (a) => coverageBonus(cover(a)) });
 
   if (!chosen?.id) {
     log.info("nenhuma notícia com nota suficiente nesta rodada");
     return undefined;
   }
   await repo.updateArticle(chosen.id, { status: "selected" });
-  log.info(`escolhida: [${chosen.score}] ${chosen.title} (${chosen.source_name})`);
+  log.info(`escolhida: [${chosen.score}, +${cover(chosen)} fontes] ${chosen.title} (${chosen.source_name})`);
   return chosen;
 }

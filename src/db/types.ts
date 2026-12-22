@@ -35,7 +35,7 @@ export interface Post {
 /** Interface única de acesso a dados: Supabase em produção, arquivo local em dev. */
 export interface Repo {
   /** Títulos e URLs recentes para deduplicação. */
-  recentArticles(sinceIso: string): Promise<Pick<Article, "url" | "title">[]>;
+  recentArticles(sinceIso: string): Promise<Pick<Article, "url" | "title" | "source_name">[]>;
   insertArticles(articles: Article[]): Promise<number>;
   newArticles(sinceIso: string): Promise<Article[]>;
   updateArticle(id: string, patch: Partial<Article>): Promise<void>;

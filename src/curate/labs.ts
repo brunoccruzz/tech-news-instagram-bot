@@ -22,3 +22,14 @@ export function isAiLabLaunch(text: string): boolean {
   const t = norm(text);
   return mentionsAiLab(t) && LAUNCH_WORDS.some((w) => t.includes(norm(w)));
 }
+
+const AI_WORDS = [
+  " ia ", " ai ", "inteligencia artificial", "artificial intelligence", "llm", "chatbot", "agente", "agent",
+  "modelo de linguagem", "language model", "machine learning", "aprendizado de maquina", "generativa", "generative",
+];
+
+/** true se a notícia parece ser de IA (lab citado ou termos de IA). */
+export function mentionsAi(text: string): boolean {
+  const t = ` ${norm(text).replace(/[^a-z0-9-]+/g, " ")} `;
+  return mentionsAiLab(t) || AI_WORDS.some((w) => t.includes(w));
+}

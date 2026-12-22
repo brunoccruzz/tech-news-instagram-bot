@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { CATEGORY_COLOR } from "../config/brand";
+import { CATEGORY_COLOR, logoSvg, wordmark } from "../config/brand";
 import { CATEGORY_LABEL } from "../config/sources";
 import { escapeHtml } from "../lib/text";
 import type { BackgroundPhoto } from "../images";
@@ -67,9 +67,10 @@ export function buildSlidesHtml(post: PostContent, brand: Brand, photo?: Backgro
     CSS: css(),
     ACCENT: CATEGORY_COLOR[post.category],
     CATEGORY: escapeHtml(CATEGORY_LABEL[post.category]),
-    NOME_PERFIL: escapeHtml(brand.name),
+    NOME_PERFIL: wordmark(brand.name),
     HANDLE: escapeHtml(brand.handle),
-    LOGO: escapeHtml(brand.logo),
+    LOGO: logoSvg(),
+    WATERMARK: logoSvg(undefined, 760),
   };
   const total = post.slides.length + 2;
   const dots = (i: number) => Array.from({ length: total }, (_, k) => `<span${k === i - 1 ? ' class="on"' : ""}></span>`).join("");
@@ -80,7 +81,7 @@ export function buildSlidesHtml(post: PostContent, brand: Brand, photo?: Backgro
     HEADLINE_SIZE: headlineSize(post.headline),
     BACKGROUND: photo
       ? `<div class="bg"><img src="${escapeHtml(photo.url)}" alt=""><div class="shade"></div></div>`
-      : '<div class="bg graphic"></div>',
+      : `<div class="bg graphic"></div><div class="watermark">${base.WATERMARK}</div>`,
     CREDIT: photo ? `<div class="credit">${escapeHtml(photo.credit)}</div>` : "",
   });
 

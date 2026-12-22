@@ -17,7 +17,7 @@ export class SupabaseRepo implements Repo {
 
   async recentArticles(sinceIso: string) {
     return check(
-      await this.db.from("articles").select("url,title").gte("collected_at", sinceIso),
+      await this.db.from("articles").select("url,title,source_name").gte("collected_at", sinceIso),
       "recentArticles",
     ) ?? [];
   }

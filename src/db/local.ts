@@ -26,7 +26,7 @@ export class LocalRepo implements Repo {
   async recentArticles(sinceIso: string) {
     return this.load()
       .articles.filter((a) => (a.collected_at ?? "") >= sinceIso)
-      .map(({ url, title }) => ({ url, title }));
+      .map(({ url, title, source_name }) => ({ url, title, source_name }));
   }
 
   async insertArticles(articles: Article[]) {

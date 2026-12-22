@@ -3,7 +3,7 @@ import { fetchWithRetry } from "../lib/http";
 import { pathToFileURL } from "node:url";
 import { logger } from "../lib/log";
 import { generateBackground } from "./generate";
-import { stockQuery } from "./style";
+import { stockQueries } from "./style";
 
 const log = logger("images");
 
@@ -22,10 +22,12 @@ interface PexelsSearch {
 }
 
 async function fromUnsplash(query: string, key: string): Promise<BackgroundPhoto | undefined> {
-  const url = `https://api.unsplash.com/search/photos?per_page=5&orientation=portrait&content_filter=high&query=${encodeURIComponent(query)}`;
+  const url = `https://api.unsplash.com/search/photos?per_page=10&orientation=portrait&content_filter=high&order_by=relevant&query=${encodeURIComponent(query)}`;
   const res = await fetchWithRetry(url, { headers: { Authorization: `Client-ID ${key}` } }, { label: "Unsplash", retries: 1 });
   if (!res.ok) throw new Error(`Unsplash HTTP ${res.status}`);
-  const photo = ((await res.json()) as UnsplashSearch).results?.[0];
+  // Sorteia entre as 5 primeiras pra não repetir a mesma foto em buscas parecidas
+  const results = ((await res.json()) as UnsplashSearch).results ?? [];
+  const photo = results[Math.floor(Math.random() * Math.min(5, results.length))];
   if (!photo) return undefined;
   // Regra da API do Unsplash: registrar o "download" quando a foto é usada
   fetchWithRetry(photo.links.download_location, { headers: { Authorization: `Client-ID ${key}` } }, { label: "Unsplash download", retries: 0 }).catch(() => {});
@@ -65,7 +67,7 @@ async function fromOpenverse(query: string): Promise<BackgroundPhoto | undefined
  */
 export async function findBackground(
   query: string,
-  opts: { scene?: string; outDir?: string } = {},
+  opts: { scene?: string; outDir?: string; category?: string } = {},
 ): Promise<BackgroundPhoto | undefined> {
   const { UNSPLASH_ACCESS_KEY, PEXELS_API_KEY, IMAGE_MODEL } = env();
   if (IMAGE_MODEL && opts.outDir) {
@@ -76,28 +78,27 @@ export async function findBackground(
       log.warn(`geração por IA falhou (${err instanceof Error ? err.message : err}), tentando banco de fotos`);
     }
   }
-  query = stockQuery(query);
+  const queries = stockQueries(query, opts.category);
   const providers: [string, string | undefined, typeof fromUnsplash][] = [
     ["Unsplash", UNSPLASH_ACCESS_KEY, fromUnsplash],
     ["Pexels", PEXELS_API_KEY, fromPexels],
-    ["Openverse", undefined, async (q) => {
-      // Busca do Openverse é literal: vai afrouxando os termos até achar algo
-      const words = q.replace(/ still life$/, "").split(/\s+/);
-      for (const attempt of [q, words.join(" "), words.slice(0, 2).join(" ")]) {
-        const photo = await fromOpenverse(attempt);
-        if (photo) return photo;
-      }
-      return undefined;
-    }],
   ];
-  for (const [name, key, fn] of providers) {
-    if (name !== "Openverse" && !key) continue;
-    try {
-      const photo = await fn(query, key ?? "");
-      if (photo) return photo;
-      log.info(`${name}: nada para "${query}"`);
-    } catch (err) {
-      log.warn(`${name} falhou: ${err instanceof Error ? err.message : err}`);
+  const hasKey = providers.some(([, key]) => key);
+  // Openverse (sem chave) só entra se não houver Unsplash/Pexels: as fotos de lá variam muito de qualidade
+  if (!hasKey) providers.push(["Openverse", "-", (q) => fromOpenverse(q)]);
+  for (const q of queries) {
+    for (const [name, key, fn] of providers) {
+      if (!key) continue;
+      try {
+        const photo = await fn(q, key);
+        if (photo) {
+          log.info(`${name}: foto para "${q}" (${photo.credit})`);
+          return photo;
+        }
+        log.info(`${name}: nada para "${q}"`);
+      } catch (err) {
+        log.warn(`${name} falhou: ${err instanceof Error ? err.message : err}`);
+      }
     }
   }
   log.info("sem foto, usando fundo gráfico");

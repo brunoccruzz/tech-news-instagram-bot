@@ -25,7 +25,7 @@ Formato:
   - "protect": "Como se proteger", só em cyber, no fim.
 - "caption": um gancho de 1 linha, uma linha em branco e um resumo de 2 a 3 frases. Sem fonte e sem hashtags aqui (o sistema adiciona).
 - "hashtags": 5 a 8 hashtags em minúsculas, sem acento, começando com #.
-- "image_query": 2 a 4 palavras em inglês para buscar foto em banco de imagens, no estilo still life: objetos sobre uma mesa que simbolizam o tema (ex: "microchip scale coins", "padlock circuit board", "camera desk"). Sem marcas, logos ou pessoas.
+- "image_query": 2 ou 3 palavras em inglês, simples e concretas, para buscar foto no Unsplash. Pense em objetos ligados a ESTA notícia (ex: notícia de dinheiro/investimento em IA → "money laptop"; de matemática → "chalkboard equations"; de agente que usa o celular → "smartphone hand"; de chips → "microchip macro"). Não repita os exemplos deste texto, crie a busca a partir da notícia. Sem marcas, logos, nomes de produto ou pessoas famosas.
 - "image_prompt": 1 frase em inglês descrevendo uma cena conceitual de still life que simbolize a notícia com 1 a 3 objetos do dia a dia ou de tecnologia sobre uma mesa (ex: "a brass balance scale holding a microchip next to stacks of coins on a desk"). Sem texto, logos, marcas ou pessoas.
 - "category": "ia", "cyber", "hardware" ou "geral".
 - "source": {"name": "{{fonte}}", "url": "{{url}}"}

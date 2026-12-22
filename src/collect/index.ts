@@ -22,7 +22,10 @@ export async function collect(repo: Repo): Promise<{ inserted: number; failed: s
   // Compara com o que já foi coletado nos últimos 3 dias
   const known = await repo.recentArticles(hoursAgo(72));
   const unique = dedupe(fresh, known);
-  const inserted = await repo.insertArticles(unique);
+  // As repetidas de outras fontes também são salvas, como descartadas: não viram post,
+  // mas contam na repercussão da notícia (src/curate/coverage.ts)
+  const echoes = fresh.filter((a) => !unique.includes(a)).map((a) => ({ ...a, status: "discarded" as const }));
+  const inserted = await repo.insertArticles([...unique, ...echoes]);
   log.info(`${articles.length} lidas, ${fresh.length} recentes, ${unique.length} únicas, ${inserted} novas salvas`);
   return { inserted, failed };
 }
