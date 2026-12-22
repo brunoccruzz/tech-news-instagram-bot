@@ -56,3 +56,13 @@ describe("catálogo", () => {
     expect(extractInstall("Just copy the folder.")).toBeNull();
   });
 });
+
+import { isSkillRepo } from "../src/collect/skills";
+
+describe("isSkillRepo", () => {
+  it("descarta listas awesome e repositórios que não falam de skill", () => {
+    expect(isSkillRepo(repo("awesome-gpt-skills", 1000, 3))).toBe(false);
+    expect(isSkillRepo(repo("prompt-guide", 1000, 3, { description: "A practical prompt guide" }))).toBe(false);
+    expect(isSkillRepo(repo("icon-design", 1000, 3, { description: "One icon skill for Claude Code" }))).toBe(true);
+  });
+});

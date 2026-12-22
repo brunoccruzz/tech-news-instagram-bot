@@ -20,6 +20,9 @@ Como dar a nota:
 - Se dois itens forem o mesmo fato, dê nota alta só para o mais completo (prefira a fonte oficial).
 - "category": use "ia" para os quatro temas; para "outro", escolha entre "ia", "cyber", "hardware" ou "geral".
 
+Já postados nas últimas 48h (item sobre o MESMO assunto, mesmo de outro site ou em outra língua, recebe nota 0):
+{{postados}}
+
 Itens (índice | fonte (país) | outras fontes | título | resumo):
 {{lista}}
 
