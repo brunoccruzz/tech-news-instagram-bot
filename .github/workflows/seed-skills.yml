@@ -3,6 +3,11 @@ name: seed-skills
 on:
   workflow_dispatch:
     inputs:
+      job:
+        description: "seed:skills (carrossel) ou seed:sweep (varredura)"
+        type: choice
+        options: [seed:skills, seed:sweep]
+        default: seed:skills
       carousel:
         description: "JSON do carrossel em content/"
         default: content/skills-times-2026-12-22.json
@@ -18,9 +23,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run seed:skills
+      - run: npm run "$JOB"
         env:
+          JOB: ${{ inputs.job }}
           CAROUSEL: ${{ inputs.carousel }}
+          SWEEP: content/skills-varredura-2026-12-22.json
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
