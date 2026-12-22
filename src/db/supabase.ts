@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { onSite, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
+import { THEME_SLUGS } from "../config/themes";
 
 export type { SupabaseClient };
 
@@ -100,7 +101,7 @@ export class SupabaseRepo implements Repo {
         .from("articles")
         .select("*")
         .gte("collected_at", sinceIso)
-        .in("theme", ["skills", "claude", "claude-code", "chatgpt"])
+        .in("theme", THEME_SLUGS)
         .neq("status", "discarded")
         .order("score", { ascending: false, nullsFirst: false })
         .limit(limit),

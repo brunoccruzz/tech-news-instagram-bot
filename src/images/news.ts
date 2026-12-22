@@ -7,7 +7,7 @@ import { findBackground, type BackgroundPhoto } from ".";
 
 const OFFICIAL = new Set(SOURCES.filter((s) => s.official).map((s) => s.name));
 /** Domínios das empresas cujas imagens de anúncio usamos com crédito de divulgação. */
-const OFFICIAL_IMAGE_HOSTS = /(^|\.)(anthropic\.com|claude\.com|claude\.ai|openai\.com|chatgpt\.com)$/i;
+const OFFICIAL_IMAGE_HOSTS = /(^|\.)(anthropic\.com|claude\.com|claude\.ai|openai\.com|chatgpt\.com|blog\.google|deepmind\.google|github\.blog|cursor\.com)$/i;
 
 export interface NewsPhoto extends BackgroundPhoto {
   kind: "oficial" | "banco" | "marca";
