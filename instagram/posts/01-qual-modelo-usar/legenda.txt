@@ -1,0 +1,19 @@
+Você já usa IA. Mas sabe qual modelo está respondendo?
+
+Modelo é a IA que trabalha por trás do aplicativo. Cada app tem um rápido, um equilibrado e um mais avançado.
+
+Comece pelo equilibrado, se o seu plano tiver. A tarefa é simples? Desça pro rápido e poupe o limite. Ele errou? Suba.
+
+No grátis: ChatGPT usa o Luna, Claude deixa escolher entre Haiku e Sonnet, e o Gemini escolhe por você.
+
+Dica: no Claude dá pra trocar no meio da conversa. Rascunho no rápido, revisão no avançado.
+
+A divisão por tarefa é sugestão nossa, com base no que cada empresa indica. Nome e plano mudam rápido: conferido em 22/12/2026.
+
+Fontes:
+help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt
+claude.com/pricing
+platform.claude.com/docs/en/about-claude/models/choosing-a-model
+support.google.com/gemini/answer/18648722
+
+#chatgpt #claude #gemini #inteligenciaartificial
