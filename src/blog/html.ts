@@ -84,14 +84,6 @@ interface PageOptions {
 const SEARCH_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
 const FILTER_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="15" cy="7" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
 const CODE_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>`;
-/** Um desenho por ordem, na mesma linha dos outros ícones. */
-const orderIcon = (d: string) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
-const ORDER_ICONS = {
-  trend: orderIcon("M3 17l6-6 4 4 8-9M15 6h6v6"),
-  clock: orderIcon("M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 7.5V12l3.2 2"),
-  star: orderIcon("m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.9-5.2 2.9 1-5.9-4.3-4.1 5.9-.8Z"),
-  sites: orderIcon("M4 4h11v11H4ZM9 19.5h11v-11"),
-};
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
 
 const SUN_ICON = `<svg class="on-dark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
@@ -105,21 +97,15 @@ const THEME_SCRIPT = `try{const t=localStorage.getItem("tema");if(t==="dark"||t=
 
 const current = (o: PageOptions, p: string) => (o.path === p ? ' aria-current="page"' : "");
 
-/** Barra de baixo na aba Notícias: temas e gaveta de filtros. */
-function newsBar(site: Site, current: string): string {
-  return `<div class="topic-bar">
-      <nav class="topic-nav" aria-label="Temas"><a href="${listUrl(site)}" data-topic=""${current === "/noticias/" ? ' aria-current="page"' : ""}>Todas</a>${themeList.map(([slug, label]) => `<a href="${listUrl(site, slug)}" data-topic="${slug}">${label}</a>`).join("")}</nav>
-      <a class="filter-link" href="${path(site, "/noticias/")}#filtros" data-open>${FILTER_ICON}<span>Filtros</span><span class="badge" data-badge hidden></span></a>
-    </div>`;
-}
-
-/** Barra de baixo na aba Skills: áreas e gaveta de filtros. */
-function skillsBar(site: Site, current: string): string {
-  const url = path(site, "/skills/");
-  return `<div class="topic-bar">
-      <nav class="topic-nav" aria-label="Áreas"><a href="${url}" data-topic=""${current === "/skills/" ? ' aria-current="page"' : ""}>Todas</a>${(site.areas ?? []).map((a) => `<a href="${url}?area=${a}" data-topic="${a}">${AREAS[a]}</a>`).join("")}</nav>
-      <a class="filter-link" href="${url}#filtros" data-open>${FILTER_ICON}<span>Filtros</span><span class="badge" data-badge hidden></span></a>
-    </div>`;
+/** Linha de texto junto do título da lista: temas (ou áreas) e, na ponta, os filtros. */
+function listBar(site: Site, tab: "news" | "skills", o: { here?: boolean } = {}): string {
+  const url = path(site, tab === "news" ? "/noticias/" : "/skills/");
+  const param = tab === "news" ? "tema" : "area";
+  const options: [string, string][] = tab === "news" ? themeList : (site.areas ?? []).map((a) => [a, AREAS[a]]);
+  return `<div class="list-bar${o.here ? " here" : ""}">
+  <nav class="topic-nav" aria-label="${tab === "news" ? "Temas" : "Áreas"}"><a href="${url}" data-topic=""${o.here ? ' aria-current="page"' : ""}>Todas</a>${options.map(([slug, label]) => `<a href="${url}?${param}=${slug}" data-topic="${slug}">${label}</a>`).join("")}</nav>
+  <a class="filter-link" href="${url}#filtros" data-open>${FILTER_ICON}<span>Filtros</span><span class="badge" data-badge hidden></span></a>
+</div>`;
 }
 
 function page(site: Site, o: PageOptions): string {
@@ -157,15 +143,13 @@ ${o.jsonLd ? `<script type="application/ld+json">${JSON.stringify(o.jsonLd).repl
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 ${site.demo ? '<p class="demo">Prévia com notícias inventadas, só pra ver o layout.</p>' : ""}
-<header class="site-header${o.path === "/noticias/" || o.path === "/skills/" ? " with-search" : ""}">
-  <div class="wrap">
-    <div class="top">
-      <a class="brand" href="${path(site, "/")}" aria-label="${e(site.name)}, página inicial"><img class="on-light" src="${path(site, "/logotipo.svg")}" width="3637" height="1661" alt=""><img class="on-dark" src="${path(site, "/logotipo-escuro.svg")}" width="3637" height="1661" alt=""></a>
-      <nav class="tabs" aria-label="Seções"><a href="${path(site, "/noticias/")}"${o.tab === "news" ? ' aria-current="true"' : ""}>Notícias</a><a href="${path(site, "/skills/")}"${o.tab === "skills" ? ' aria-current="true"' : ""}>Skills</a></nav>
-      <form class="search" role="search" action="${path(site, `/${section}/`)}"><label class="sr-only" for="busca">${searchLabel}</label>${SEARCH_ICON}<input id="busca" name="q" type="search" placeholder="${searchLabel}" autocomplete="off" enterkeyhint="search"></form>
-      <nav class="pages" aria-label="Páginas"><a class="icon search-link" href="${path(site, `/${section}/`)}#busca" aria-label="${searchLabel}">${SEARCH_ICON}</a><a href="${path(site, "/sobre/")}"${current(o, "/sobre/")}>Sobre</a><button class="icon" type="button" data-theme-toggle hidden>${SUN_ICON}${MOON_ICON}</button></nav>
-    </div>
-    ${o.tab === "skills" ? skillsBar(site, o.path) : newsBar(site, o.path)}
+<header class="site-header">
+  <div class="wrap top">
+    <a class="brand" href="${path(site, "/")}" aria-label="${e(site.name)}, página inicial"><img class="on-light" src="${path(site, "/logotipo.svg")}" width="3637" height="1661" alt=""><img class="on-dark" src="${path(site, "/logotipo-escuro.svg")}" width="3637" height="1661" alt=""></a>
+    <nav class="tabs" aria-label="Principal"><a href="${path(site, "/noticias/")}"${o.tab === "news" ? ' aria-current="true"' : ""}>Notícias</a><a href="${path(site, "/skills/")}"${o.tab === "skills" ? ' aria-current="true"' : ""}>Skills</a><a class="about" href="${path(site, "/sobre/")}"${current(o, "/sobre/")}>Sobre</a></nav>
+    <button class="icon" type="button" data-theme-toggle hidden>${SUN_ICON}${MOON_ICON}</button>
+    <a class="icon search-link" href="${path(site, `/${section}/`)}#busca" aria-label="${searchLabel}" data-search>${SEARCH_ICON}</a>
+    <form class="search" role="search" action="${path(site, `/${section}/`)}"><label class="sr-only" for="busca">${searchLabel}</label>${SEARCH_ICON}<input id="busca" name="q" type="search" placeholder="${searchLabel}" autocomplete="off" enterkeyhint="search"><button class="icon" type="button" data-search-close aria-label="Fechar a busca">${CLOSE_ICON}</button></form>
   </div>
 </header>
 <main id="conteudo" class="wrap">
@@ -174,7 +158,7 @@ ${o.body}
 <footer class="site-footer">
   <div class="wrap">
     <p>Resumos feitos com ajuda de IA a partir de fontes públicas. O link da matéria original está em toda notícia.</p>
-    <nav aria-label="Rodapé"><a href="https://www.instagram.com/${encodeURIComponent(site.handle.replace(/^@/, ""))}/">Instagram</a><a href="${path(site, "/feed.xml")}">RSS</a></nav>
+    <nav aria-label="Rodapé"><a href="${path(site, "/sobre/")}">Sobre</a><a href="https://www.instagram.com/${encodeURIComponent(site.handle.replace(/^@/, ""))}/">Instagram</a><a href="${path(site, "/feed.xml")}">RSS</a></nav>
   </div>
 </footer>
 </body>
@@ -224,7 +208,7 @@ export function homePage(site: Site, posts: BlogPost[], catalog: CatalogSkill[] 
 </article>
 ${top.length > 0 ? `<section class="block"><h2>Em destaque</h2><ul class="cards">\n${top.map((p) => card(site, p)).join("\n")}\n</ul></section>` : ""}
 ${skillsBlock}
-${latest.length > 0 ? `<section class="block"><h2>Últimas notícias</h2><ul class="cards two">\n${latest.map((p) => card(site, p, { side: true })).join("\n")}\n</ul><p class="more"><a class="button" href="${listUrl(site)}">Ver todas as notícias</a></p></section>` : ""}`
+${latest.length > 0 ? `<section class="block"><h2 class="list-title">Últimas notícias</h2>${listBar(site, "news")}<ul class="cards two">\n${latest.map((p) => card(site, p, { side: true })).join("\n")}\n</ul><p class="more"><a class="button" href="${listUrl(site)}">Ver todas as notícias</a></p></section>` : ""}`
     : `<div class="reading"><h1>As primeiras notícias estão chegando</h1><p>Aqui vão ficar os lançamentos e as novidades de IA que mais repercutiram, em resumos curtos e com o link da fonte.</p></div>${skillsBlock}`;
   return page(site, {
     tab: "news",
@@ -321,11 +305,11 @@ interface FilterGroup {
   options: [value: string, label: string][];
 }
 
-/** Contagem, gaveta de filtros e aviso de lista vazia. `main` é o filtro que também fica na barra do topo. */
-function finderUi(main: string, noun: [one: string, many: string], groups: FilterGroup[], orders: [value: string, label: string, icon: keyof typeof ORDER_ICONS][]): string {
+/** Contagem, gaveta de filtros e aviso de lista vazia. `main` é o filtro que também fica na linha de temas. */
+function finderUi(main: string, noun: [one: string, many: string], groups: FilterGroup[], orders: [value: string, label: string][]): string {
   const option = (name: string, [value, label]: [string, string]) =>
     `<label class="option"><input type="radio" name="${name}" value="${value}"${value === "" ? " checked" : ""}><span>${escapeHtml(label)}</span>${name === main ? '<span class="n" data-n></span>' : ""}</label>`;
-  return `<div class="result-bar" data-finder data-main="${main}" data-one="${noun[0]}" data-many="${noun[1]}" data-page="${LIST_PAGE}" hidden><p data-status role="status"></p><div class="active" data-active></div><div class="order" role="group" aria-label="Ordem da lista">${orders.map(([value, label, icon]) => `<button type="button" data-order="${value}" aria-pressed="${value === ""}">${ORDER_ICONS[icon]}<span>${label}</span></button>`).join("")}</div></div>
+  return `<div class="result-bar" data-finder data-main="${main}" data-one="${noun[0]}" data-many="${noun[1]}" data-page="${LIST_PAGE}" hidden><p data-status role="status"></p><div class="active" data-active></div><div class="order" role="group" aria-label="Ordem da lista">${orders.map(([value, label]) => `<button type="button" data-order="${value}" aria-pressed="${value === ""}">${label}</button>`).join("")}</div></div>
 <dialog class="drawer" id="filtros" aria-labelledby="filtros-titulo">
   <form method="dialog">
     <header><h2 id="filtros-titulo">Filtros</h2><button class="icon" type="button" data-close aria-label="Fechar filtros">${CLOSE_ICON}</button></header>
@@ -347,7 +331,7 @@ export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
     { name: "periodo", legend: "Entrou no site", options: [["", "Qualquer data"], ...PERIODS] },
     { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Qualquer quantidade"], ["0-999", "Menos de 1.000"], ["1000-4999", "De 1.000 a 4.999"], ["5000-", "5.000 ou mais"]] },
     { name: "ordem", legend: "Ordem", options: [["", "Em alta primeiro"], ["novas", "Mais novas primeiro"], ["estrelas", "Mais estrelas primeiro"]] },
-  ], [["", "Em alta", "trend"], ["novas", "Mais novas", "clock"], ["estrelas", "Mais estrelas", "star"]]);
+  ], [["", "Em alta"], ["novas", "Mais novas"], ["estrelas", "Mais estrelas"]]);
   const item = (s: CatalogSkill) =>
     skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}"`);
   return page(site, {
@@ -358,7 +342,7 @@ export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
     body: `<h1 class="page-title" data-title="Skills: ">Skills de IA</h1>
 <p class="summary">Skill é um pacote de instruções que ensina a IA a fazer uma tarefa do jeito certo. Toda semana entram novas, e as antigas continuam aqui.</p>
 ${SKILL_WARNING}
-${catalog.length > 0 ? `${finder}\n<ul class="skills" data-results>\n${catalog.map(item).join("\n")}\n</ul>${SHOW_MORE}` : "<p>As primeiras skills estão chegando.</p>"}`,
+${catalog.length > 0 ? `${listBar(site, "skills", { here: true })}\n${finder}\n<ul class="skills" data-results>\n${catalog.map(item).join("\n")}\n</ul>${SHOW_MORE}` : "<p>As primeiras skills estão chegando.</p>"}`,
   });
 }
 
@@ -374,13 +358,13 @@ export function archivePage(site: Site, posts: BlogPost[]): string {
     { name: "tema", legend: "Tema", options: [["", "Todas"], ...themeList] },
     { name: "periodo", legend: "Período", options: [["", "Qualquer data"], ...PERIODS] },
     { name: "ordem", legend: "Ordem", options: [["", "Mais recentes primeiro"], ["sites", "Em mais sites primeiro"]] },
-  ], [["", "Mais recentes", "clock"], ["sites", "Em mais sites", "sites"]]);
+  ], [["", "Mais recentes"], ["sites", "Em mais sites"]]);
   return page(site, {
     tab: "news",
     title: `Todas as notícias | ${site.name}`,
     description: `Todas as notícias publicadas no ${site.name}, com busca por palavra e por tema.`,
     path: "/noticias/",
-    body: `<h1 class="page-title" data-title>Todas as notícias</h1>\n${posts.length > 0 ? `${finder}\n<ul class="cards results" data-results>\n${posts.map(item).join("\n")}\n</ul>${SHOW_MORE}` : "<p>Nenhuma notícia publicada ainda.</p>"}`,
+    body: `<h1 class="page-title" data-title>Todas as notícias</h1>\n${posts.length > 0 ? `${listBar(site, "news", { here: true })}\n${finder}\n<ul class="cards results" data-results>\n${posts.map(item).join("\n")}\n</ul>${SHOW_MORE}` : "<p>Nenhuma notícia publicada ainda.</p>"}`,
   });
 }
 

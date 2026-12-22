@@ -2,7 +2,7 @@
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 themeToggle();
-compactHeader();
+const search = searchBox();
 reveal();
 
 /** Sol e lua: começa no tema do aparelho e guarda a escolha da pessoa. */
@@ -45,15 +45,42 @@ function themeToggle() {
   addEventListener("pageshow", (e) => e.persisted && sync()); // voltou pelo histórico
 }
 
-/** Cabeçalho menor depois que a página rola um pouco. A folga entre 40 e 120 evita ficar trocando. */
-function compactHeader() {
+/** A busca fica recolhida na lupa e abre no lugar dela. */
+function searchBox() {
   const header = document.querySelector(".site-header");
-  const check = () => {
-    if (scrollY > 120) header.classList.add("compact");
-    else if (scrollY < 40) header.classList.remove("compact");
+  const icon = document.querySelector("[data-search]");
+  const input = document.querySelector("#busca");
+  icon.setAttribute("role", "button");
+  const open = () => {
+    header.classList.add("searching");
+    input.focus();
   };
-  addEventListener("scroll", check, { passive: true });
-  check();
+  const close = () => {
+    header.classList.remove("searching");
+    icon.focus({ preventScroll: true });
+  };
+  icon.addEventListener("click", (e) => {
+    e.preventDefault();
+    open();
+  });
+  icon.addEventListener("keydown", (e) => {
+    if (e.key !== " ") return;
+    e.preventDefault();
+    open();
+  });
+  document.querySelector("[data-search-close]").addEventListener("click", () => {
+    if (input.value) {
+      input.value = "";
+      input.dispatchEvent(new Event("input")); // na lista, tira a busca do resultado
+    }
+    close();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    close();
+  });
+  return { open };
 }
 
 /** Segura a animação do que está abaixo da tela e solta quando aparece. */
@@ -81,7 +108,7 @@ if (finder) startFinder();
 
 /** Busca e filtros das listas de notícias e de skills. Os grupos de filtro vêm da gaveta que está na página. */
 function startFinder() {
-  const { main, one, many } = finder.dataset; // main: o filtro que também fica na barra do topo
+  const { main, one, many } = finder.dataset; // main: o filtro que também fica na linha de temas
   const count = (n) => (n === 1 ? `1 ${one}` : `${n.toLocaleString("pt-BR")} ${many}`);
   const $ = (sel) => document.querySelector(sel);
   const input = $("#busca");
@@ -137,12 +164,12 @@ function startFinder() {
     );
   };
 
-  /** A pílula amarela desliza da opção antiga pra nova. */
+  /** O risco amarelo desliza da opção antiga pra nova. */
   const slide = (from, to) => {
     if (!from || !to || from === to || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
     const dx = from.offsetLeft - to.offsetLeft;
     to.animate(
-      [{ left: `${dx + 4}px`, right: `${to.offsetWidth - from.offsetWidth - dx + 4}px` }, { left: "4px", right: "4px" }],
+      [{ left: `${dx}px`, right: `${to.offsetWidth - from.offsetWidth - dx}px` }, { left: 0, right: 0 }],
       { duration: 240, easing: "cubic-bezier(.05, .7, .1, 1)", pseudoElement: "::before" },
     );
   };
@@ -239,7 +266,7 @@ function startFinder() {
     input.value = "";
     update(empty, { replace: drawer.open && drawerPushed });
     if (drawer.open) drawerPushed = true;
-    else input.focus();
+    else openButton.focus();
   };
   for (const b of orderButtons) b.addEventListener("click", () => update({ ordem: b.dataset.order }));
   const load = () => {
@@ -316,7 +343,10 @@ function startFinder() {
   });
 
   const followHash = () => {
-    if (location.hash === "#busca") input.focus();
+    if (location.hash === "#busca") {
+      history.replaceState(null, "", location.pathname + location.search);
+      search.open();
+    }
     if (location.hash === "#filtros") {
       history.replaceState(null, "", location.pathname + location.search);
       open();
