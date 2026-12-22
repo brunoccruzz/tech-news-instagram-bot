@@ -1,0 +1,34 @@
+name: takedown
+
+# Tira uma notícia do site e reconstrói o blog. Uso: Actions > takedown > Run workflow > cole o link.
+on:
+  workflow_dispatch:
+    inputs:
+      alvo:
+        description: "Link da notícia no cruznews.com.br (ou id do post, ou link da fonte)"
+        required: true
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  takedown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run site:takedown
+        env:
+          ALVO: ${{ inputs.alvo }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Reconstrói o site
+        run: gh workflow run blog.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

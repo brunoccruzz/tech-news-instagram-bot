@@ -26,7 +26,8 @@
     "check:curation": "tsx src/jobs/check-curation.ts",
     "seed:skills": "tsx src/jobs/seed-skills.ts",
     "seed:sweep": "tsx src/jobs/seed-sweep.ts",
-    "quality:test": "tsx src/jobs/quality-test.ts"
+    "quality:test": "tsx src/jobs/quality-test.ts",
+    "site:takedown": "tsx src/jobs/takedown.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
