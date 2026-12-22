@@ -1,0 +1,747 @@
+[
+  {
+    "id": "10001300-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Widgets do Claude chegam à tela inicial do celular",
+    "status": "approved",
+    "theme": "claude",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-22T18:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nDá pra pedir um widget em texto e fixar junto dos apps. Serve pra agenda, tarefas e lembretes.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Widgets do Claude chegam à tela inicial do celular",
+      "highlight_words": [
+        "tela inicial"
+      ],
+      "source_count": 5,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      },
+      "article": {
+        "quick": [
+          "O Claude agora cria widgets pra tela inicial.",
+          "Você descreve em texto o que quer ver.",
+          "Agenda, tarefas e lembretes já funcionam."
+        ],
+        "sections": [
+          {
+            "title": "Como funciona",
+            "paragraphs": [
+              "Segundo o Portal Exemplo, a pessoa abre o app, descreve o widget e escolhe o tamanho. O Claude monta uma prévia, que dá pra ajustar antes de fixar.",
+              "O conteúdo é atualizado ao longo do dia. A empresa afirma que o usuário escolhe quais dados cada widget pode ler."
+            ]
+          },
+          {
+            "title": "Quem já pode usar",
+            "paragraphs": [
+              "De acordo com a fonte, a novidade chega aos poucos. Nem toda conta vai ver a opção no primeiro dia."
+            ]
+          }
+        ],
+        "practical": [
+          "Dá pra ver a agenda sem abrir o app.",
+          "Vale revisar as permissões antes de fixar o widget.",
+          "Se a opção não aparecer, espere a liberação na sua conta."
+        ],
+        "sources": [
+          {
+            "name": "Portal Exemplo",
+            "url": "https://example.com/noticia"
+          },
+          {
+            "name": "Outro Portal Exemplo",
+            "url": "https://example.com/outro"
+          }
+        ],
+        "unknowns": [
+          "O preço no Brasil.",
+          "Quando chega às contas gratuitas."
+        ]
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Widgets do Claude chegam à tela inicial do celular"
+    }
+  },
+  {
+    "id": "10002000-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "ChatGPT ganha um modo novo pra tarefas longas",
+    "status": "approved",
+    "theme": "chatgpt",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-21T17:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nEle trabalha por mais tempo sozinho e avisa quando termina.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "ChatGPT ganha um modo novo pra tarefas longas",
+      "highlight_words": [
+        "tarefas longas"
+      ],
+      "source_count": 4,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "ChatGPT ganha um modo novo pra tarefas longas"
+    }
+  },
+  {
+    "id": "10002700-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Skill monta apresentações inteiras a partir de um texto",
+    "status": "approved",
+    "theme": "skills",
+    "repo_url": "https://example.com/exemplo/slides-prontos",
+    "trend_reason": "+1.240 estrelas em 7 dias",
+    "image_urls": [],
+    "created_at": "2026-12-19T16:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nVocê cola o conteúdo, e ela devolve os slides prontos pra editar.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Skill monta apresentações inteiras a partir de um texto",
+      "highlight_words": [
+        "apresentações inteiras"
+      ],
+      "source_count": 1,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo a página do projeto, a skill funciona no Claude e pode ser instalada de graça."
+        },
+        {
+          "type": "context",
+          "text": "O autor afirma que ela ainda recebe ajustes e aceita sugestões."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "GitHub",
+        "url": "https://example.com/exemplo/slides-prontos"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      },
+      "skill": {
+        "name": "Slides Prontos",
+        "purpose": "montar aula, trabalho ou reunião sem começar da tela vazia",
+        "stars": 12400,
+        "stars_at": "2026-12-22T12:00:00Z",
+        "stars_week": 1240,
+        "install": "git clone https://example.com/exemplo/slides-prontos"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Skill monta apresentações inteiras a partir de um texto"
+    }
+  },
+  {
+    "id": "10003400-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Claude Code passa a rodar várias tarefas ao mesmo tempo",
+    "status": "approved",
+    "theme": "claude-code",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-17T15:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nCada tarefa anda numa cópia separada do projeto, sem uma atrapalhar a outra.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Claude Code passa a rodar várias tarefas ao mesmo tempo",
+      "highlight_words": [
+        "ao mesmo tempo"
+      ],
+      "source_count": 3,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Claude Code passa a rodar várias tarefas ao mesmo tempo"
+    }
+  },
+  {
+    "id": "10004100-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Skill revisa a segurança do código antes de publicar",
+    "status": "approved",
+    "theme": "skills",
+    "repo_url": "https://example.com/exemplo/revisor-seguro",
+    "trend_reason": "+860 estrelas em 7 dias",
+    "image_urls": [],
+    "created_at": "2026-12-15T14:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nEla procura senhas esquecidas e falhas comuns no projeto.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Skill revisa a segurança do código antes de publicar",
+      "highlight_words": [
+        "segurança do código"
+      ],
+      "source_count": 1,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo a página do projeto, a skill funciona no Claude e pode ser instalada de graça."
+        },
+        {
+          "type": "context",
+          "text": "O autor afirma que ela ainda recebe ajustes e aceita sugestões."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "GitHub",
+        "url": "https://example.com/exemplo/revisor-seguro"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      },
+      "skill": {
+        "name": "Revisor Seguro",
+        "purpose": "conferir um projeto antes de colocar no ar",
+        "stars": 5310,
+        "stars_at": "2026-12-22T12:00:00Z",
+        "stars_week": 860,
+        "install": "git clone https://example.com/exemplo/revisor-seguro"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Skill revisa a segurança do código antes de publicar"
+    }
+  },
+  {
+    "id": "10004800-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Claude aprende a trabalhar direto na planilha",
+    "status": "approved",
+    "theme": "claude",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-14T18:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nEle lê as abas, monta fórmulas e explica o que mudou.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Claude aprende a trabalhar direto na planilha",
+      "highlight_words": [
+        "direto na planilha"
+      ],
+      "source_count": 2,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Claude aprende a trabalhar direto na planilha"
+    }
+  },
+  {
+    "id": "10005500-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "ChatGPT passa a lembrar de projetos antigos",
+    "status": "approved",
+    "theme": "chatgpt",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-12T17:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nA memória fica separada por projeto, e dá pra apagar quando quiser.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "ChatGPT passa a lembrar de projetos antigos",
+      "highlight_words": [
+        "projetos antigos"
+      ],
+      "source_count": 3,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1531746790731-6c087fecd65a?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "ChatGPT passa a lembrar de projetos antigos"
+    }
+  },
+  {
+    "id": "10006200-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Skill cria a identidade visual de um projeto do zero",
+    "status": "approved",
+    "theme": "skills",
+    "repo_url": "https://example.com/exemplo/marca-do-zero",
+    "trend_reason": "+530 estrelas em 7 dias",
+    "image_urls": [],
+    "created_at": "2026-12-10T16:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nEla sugere cores, fontes e logotipo com base em poucas perguntas.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Skill cria a identidade visual de um projeto do zero",
+      "highlight_words": [
+        "identidade visual"
+      ],
+      "source_count": 1,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo a página do projeto, a skill funciona no Claude e pode ser instalada de graça."
+        },
+        {
+          "type": "context",
+          "text": "O autor afirma que ela ainda recebe ajustes e aceita sugestões."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "GitHub",
+        "url": "https://example.com/exemplo/marca-do-zero"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1452587925148-ce544e77e70d?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      },
+      "skill": {
+        "name": "Marca do Zero",
+        "purpose": "dar cara própria a um projeto pessoal",
+        "stars": 3870,
+        "stars_at": "2026-12-22T12:00:00Z",
+        "stars_week": 530,
+        "install": "git clone https://example.com/exemplo/marca-do-zero"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Skill cria a identidade visual de um projeto do zero"
+    }
+  },
+  {
+    "id": "10006900-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Atualização do Claude Code deixa o terminal mais rápido",
+    "status": "approved",
+    "theme": "claude-code",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-08T15:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nA nova versão abre projetos grandes em menos tempo e mostra o progresso.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Atualização do Claude Code deixa o terminal mais rápido",
+      "highlight_words": [
+        "mais rápido"
+      ],
+      "source_count": 2,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Atualização do Claude Code deixa o terminal mais rápido"
+    }
+  },
+  {
+    "id": "10007600-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Skill transforma anotações de aula em exercícios",
+    "status": "approved",
+    "theme": "skills",
+    "repo_url": "https://example.com/exemplo/aula-em-questoes",
+    "trend_reason": "+1.900 estrelas em 7 dias",
+    "image_urls": [],
+    "created_at": "2026-12-07T14:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nEla gera perguntas de múltipla escolha a partir do seu resumo.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Skill transforma anotações de aula em exercícios",
+      "highlight_words": [
+        "exercícios"
+      ],
+      "source_count": 1,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo a página do projeto, a skill funciona no Claude e pode ser instalada de graça."
+        },
+        {
+          "type": "context",
+          "text": "O autor afirma que ela ainda recebe ajustes e aceita sugestões."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "GitHub",
+        "url": "https://example.com/exemplo/aula-em-questoes"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      },
+      "skill": {
+        "name": "Aula em Questões",
+        "purpose": "estudar pra prova com perguntas de múltipla escolha",
+        "stars": 2150,
+        "stars_at": "2026-12-22T12:00:00Z",
+        "stars_week": 1900,
+        "install": "git clone https://example.com/exemplo/aula-em-questoes"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Skill transforma anotações de aula em exercícios"
+    }
+  },
+  {
+    "id": "10008300-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Assistente por voz do ChatGPT entende sotaques",
+    "status": "approved",
+    "theme": "chatgpt",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-05T18:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nO teste inclui português do Brasil e funciona no celular.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Assistente por voz do ChatGPT entende sotaques",
+      "highlight_words": [
+        "sotaques"
+      ],
+      "source_count": 2,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Assistente por voz do ChatGPT entende sotaques"
+    }
+  },
+  {
+    "id": "10009000-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Claude Code ganha atalhos que você mesmo cria",
+    "status": "approved",
+    "theme": "claude-code",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-03T17:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nUm comando curto pode juntar vários passos do dia a dia.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Claude Code ganha atalhos que você mesmo cria",
+      "highlight_words": [
+        "você mesmo cria"
+      ],
+      "source_count": 1,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      },
+      "photo": {
+        "url": "https://images.unsplash.com/photo-1573164713988-8665fc963095?ixlib=rb-4.0&q=80&w=1080&fit=crop",
+        "credit": "Foto: Unsplash"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Claude Code ganha atalhos que você mesmo cria"
+    }
+  },
+  {
+    "id": "10009700-0000-4000-8000-000000000000",
+    "article_id": "a",
+    "headline": "Claude responde citando o trecho do documento",
+    "status": "approved",
+    "theme": "claude",
+    "repo_url": null,
+    "trend_reason": null,
+    "image_urls": [],
+    "created_at": "2026-12-01T16:00:00.000Z",
+    "caption": "Gancho de exemplo.\n\nCada resposta aponta a página de onde veio a informação.\n\nFonte: Portal Exemplo (link na bio)\n\n#ia #exemplo",
+    "slides": {
+      "category": "ia",
+      "headline": "Claude responde citando o trecho do documento",
+      "highlight_words": [
+        "trecho do documento"
+      ],
+      "source_count": 2,
+      "slides": [
+        {
+          "type": "context",
+          "text": "Segundo o Portal Exemplo, a novidade foi mostrada nesta semana e ainda está em fase de testes com um grupo pequeno de pessoas."
+        },
+        {
+          "type": "context",
+          "text": "A empresa afirma que a liberação vai ser aos poucos e que mais detalhes serão divulgados nas próximas semanas."
+        },
+        {
+          "type": "impact",
+          "text": "Na prática, muda o que dá pra fazer no dia a dia sem instalar nada novo. Não há data informada para o Brasil."
+        }
+      ],
+      "hashtags": [
+        "#ia"
+      ],
+      "image_query": "laptop desk",
+      "source": {
+        "name": "Portal Exemplo",
+        "url": "https://example.com/noticia"
+      }
+    },
+    "article": {
+      "category": "ia",
+      "source_name": "Portal Exemplo",
+      "url": "https://example.com/noticia",
+      "title": "Claude responde citando o trecho do documento"
+    }
+  }
+]

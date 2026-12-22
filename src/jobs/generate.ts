@@ -2,11 +2,12 @@ import { join } from "node:path";
 import { collect } from "../collect";
 import { env } from "../config/env";
 import { curate } from "../curate";
+import { coverage } from "../curate/coverage";
 import { getRepo } from "../db";
 import { logger } from "../lib/log";
 import { publishPost } from "../publish";
 import { renderCarousel } from "../render/render";
-import { uploadImages } from "../storage";
+import { publicPhoto, uploadImages } from "../storage";
 import { alert, formatPreview, sendAlbum, sendApproval, sendMessage } from "../telegram";
 import { draftNews, SITE_MAX_PER_DAY } from "../news";
 import { buildCaption } from "../write/caption";
@@ -39,26 +40,30 @@ async function main(): Promise<void> {
     }
     const content = draft.post;
     const caption = buildCaption(content);
+    // O blog dá mais destaque pra notícia que saiu em mais sites
+    const recent = await repo.recentArticles(new Date(Date.now() - 72 * 3600_000).toISOString());
+    const sourceCount = 1 + coverage(article, recent);
     const skill = article.theme === "skills" ? (await repo.getSkills([repoName(article.url)]))[0] : undefined;
+    const slides = {
+      ...content,
+      caption: undefined,
+      source_count: sourceCount,
+      // Dados da skill pro site (aba Skills); install só se veio do README
+      skill: skill
+        ? {
+            name: skill.name,
+            purpose: skill.purpose ?? undefined,
+            stars: skill.stars,
+            stars_at: skill.stars_checked_at,
+            stars_week: skill.stars_growth_7d ?? undefined,
+            install: skill.install_command ?? undefined,
+          }
+        : undefined,
+    };
     postId = await repo.insertPost({
       article_id: article.id,
       headline: content.headline,
-      slides: {
-        ...content,
-        caption: undefined,
-        photo: draft.photo?.url ? { url: draft.photo.url, credit: draft.photo.credit, kind: draft.photo.kind } : undefined,
-        // Dados da skill pro site (aba Skills); install só se veio do README
-        skill: skill
-          ? {
-              name: skill.name,
-              purpose: skill.purpose ?? undefined,
-              stars: skill.stars,
-              stars_at: skill.stars_checked_at,
-              stars_week: skill.stars_growth_7d ?? undefined,
-              install: skill.install_command ?? undefined,
-            }
-          : undefined,
-      },
+      slides,
       caption,
       image_urls: [],
       status: "draft",
@@ -76,7 +81,12 @@ async function main(): Promise<void> {
 
     // Passo 5: upload (sem Supabase, as imagens ficam só no artefato do workflow)
     const imageUrls = await uploadImages(postId, files);
-    await repo.updatePost(postId, { image_urls: imageUrls });
+    // O blog usa a foto limpa, sem a manchete por cima
+    const blogPhoto = photo && (await publicPhoto(postId, photo));
+    await repo.updatePost(postId, {
+      image_urls: imageUrls,
+      slides: { ...slides, photo: blogPhoto },
+    });
 
     // Blog: só vai ao ar se passou na checagem, com o automático ligado e dentro do limite do dia
     const today = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) + "T00:00:00-03:00").toISOString();

@@ -1,0 +1,83 @@
+name: blog
+
+# Gera o blog com os posts aprovados e publica no GitHub Pages.
+on:
+  # Mesmo evento do Instagram: aprovou no Telegram, entra no blog
+  repository_dispatch:
+    types: [publish]
+  # Fim de cada rodada: atualiza o catálogo de skills e, com AUTO_PUBLISH, as notícias que não passaram pelo Telegram
+  workflow_run:
+    workflows: [generate]
+    types: [completed]
+  push:
+    branches: [main]
+  # Em PR só gera o site e guarda como artefato, sem publicar
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BLOG_URL: ${{ vars.BLOG_URL }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+      PROFILE_HANDLE: ${{ vars.PROFILE_HANDLE }}
+    steps:
+      - name: Sem Supabase não publica (deixaria o site vazio)
+        if: github.event_name != 'pull_request'
+        run: test -n "$SUPABASE_URL"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run blog:build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out/blog
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  notify:
+    needs: deploy
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run blog:notify
+        env:
+          POST_ID: ${{ github.event.client_payload.post_id }}
+          BLOG_URL: ${{ vars.BLOG_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

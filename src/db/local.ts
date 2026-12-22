@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
-import type { Article, Post, Repo, SkillRow } from "./types";
+import { onSite, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
 
 interface Data {
   articles: Article[];
@@ -72,6 +72,14 @@ export class LocalRepo implements Repo {
     const a = post && data.articles.find((x) => x.id === post.article_id);
     if (!post || !a) return undefined;
     return { ...post, article: { category: a.category, source_name: a.source_name, url: a.url, title: a.title } };
+  }
+
+  async approvedPosts() {
+    const { posts } = this.load();
+    const full = await Promise.all(posts.filter((p) => p.id && onSite(p)).map((p) => this.getPost(p.id!)));
+    return full
+      .filter((p): p is PostWithArticle => p !== undefined)
+      .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
   }
 
   async getSetting(key: string) {

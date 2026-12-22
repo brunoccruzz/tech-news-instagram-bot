@@ -37,9 +37,25 @@ liga o webhook do Telegram. A partir daí, as 3 rodadas diárias passam a rodar 
    longa duração para a conta, com a permissão `instagram_business_content_publish`.
 3. Secrets: `IG_USER_ID` e `IG_ACCESS_TOKEN`. O workflow `refresh-token` renova o token toda segunda.
 
-## 6. Marca e chaves de liga/desliga (Variables, não Secrets)
+## 6. Blog (cruznews.com.br)
+
+1. No GitHub, *Settings > Pages*: Source = **GitHub Actions** e Custom domain = `cruznews.com.br`.
+2. No Registro.br, zona DNS em modo avançado:
+
+   | Tipo | Nome | Valor |
+   |---|---|---|
+   | A | (vazio) | 185.199.108.153 |
+   | A | (vazio) | 185.199.109.153 |
+   | A | (vazio) | 185.199.110.153 |
+   | A | (vazio) | 185.199.111.153 |
+   | CNAME | www | brunoccruzz.github.io |
+
+3. Quando o DNS propagar, marque **Enforce HTTPS** em *Settings > Pages*.
+
+## 7. Marca e chaves de liga/desliga (Variables, não Secrets)
 
 - `PROFILE_NAME` e `PROFILE_HANDLE`: nome e @ do perfil quando escolher.
 - `DRY_RUN=false`: começa a publicar de verdade (depois de aprovar no Telegram).
 - `AUTO_PUBLISH=true`: publica sem aprovação (cyber continua passando por aprovação).
+- `BLOG_URL`: endereço do blog, se um dia mudar de domínio.
 - `LLM_MODEL`: troca a lista de modelos do OpenRouter sem mexer no código.

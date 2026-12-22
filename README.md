@@ -10,6 +10,7 @@ O spec completo, decisões e roadmap estão no [CLAUDE.md](CLAUDE.md).
 - [x] Fase 1: coleta RSS com deduplicação, curadoria com nota, geração do post (JSON validado com zod), prévia em texto no Telegram
 - [x] Fase 2: templates do carrossel (HTML/CSS), foto de fundo (Unsplash/Pexels) e render em JPEG com Playwright
 - [x] Fase 3: upload no Supabase, prévia com botões no Telegram, Edge Function do webhook, publicação no Instagram e refresh do token (falta configurar as contas, veja o [SETUP.md](SETUP.md))
+- [x] Blog estático em [cruznews.com.br](https://cruznews.com.br) com os posts aprovados (GitHub Pages)
 - [ ] Fase 4: piloto automático
 
 ## Rodando local
@@ -20,6 +21,7 @@ cp .env.example .env   # preencha pelo menos OPENROUTER_API_KEY
 npm run dev:collect    # testa os feeds, sem gastar LLM
 npm run dev:generate   # rodada completa (DRY_RUN=true)
 npm run preview        # renderiza um post de exemplo em out/preview, sem gastar LLM
+npm run blog:demo      # gera o blog com posts de exemplo em out/blog
 npm test
 ```
 

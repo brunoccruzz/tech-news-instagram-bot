@@ -6,11 +6,16 @@
 
 Ver [SETUP.md](SETUP.md).
 
+## Identidade visual
+
+Antes de mexer em qualquer arte, página ou texto visível, ler [DESIGN.md](DESIGN.md): marca, cores, fontes, marca-texto, componentes, posts e tom de voz. Mudou o visual? Atualizar o DESIGN.md no mesmo commit.
+
 ## Comandos
 
 ```bash
 npm run dev:collect    # valida os feeds, sem LLM
 npm run dev:generate   # rodada completa local (lê .env)
+npm run blog:demo      # gera o blog com posts de exemplo em out/blog
 npm test               # vitest
 npm run typecheck
 ```
@@ -225,6 +230,22 @@ Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-fe
 - As imagens precisam estar em **URL pública** (Supabase Storage).
 - Token de longa duração expira: workflow `refresh-token.yml` renova toda semana e salva em `settings`.
 - Respeitar o limite de publicações da API (bem acima do nosso uso, mas checar o endpoint de limite antes de publicar).
+
+## 10.1 Blog (cruznews.com.br)
+
+- Site estático gerado por `src/blog/` a partir dos posts **aprovados** no Supabase e hospedado no GitHub Pages (`.github/workflows/blog.yml`). Não depende do Instagram.
+- Aprovou no Telegram: o mesmo evento `publish` dispara o Instagram e o blog. O blog também é refeito no fim de cada rodada.
+- O site é refeito inteiro a cada vez. Para tirar uma notícia do ar: mudar o `status` do post para `rejected` no Supabase e rodar o workflow `blog`.
+- A foto limpa (sem manchete) fica em `posts.slides.photo`. Post sem foto sai só com texto. `posts.slides.source_count` diz quantos sites deram o assunto e define o destaque.
+- Duas abas no topo: **Notícias** (temas `claude`, `claude-code` e `chatgpt`, de `src/config/themes.ts`) e **Skills** (`/skills/`), um catálogo que junta a tabela `skills` com os posts de skill aprovados. Filtro por área (`src/config/areas.ts`), selo "Nova" por 3 dias. O catálogo não passa por aprovação; os filtros são os do bot. Ele atualiza no fim de cada rodada do bot e quando um post é aprovado.
+- Cada linha da tabela `skills` ganha uma página (`src/blog/skill-pages.ts`). Campo vazio não aparece. No mesmo arquivo fica o guia `/skills/como-instalar/`, conferido na documentação oficial: mudou um passo, trocar `GUIDE_CHECKED`.
+- Notícias do site saem sem aprovação quando `SITE_AUTOPUBLISH=true` (começa desligado; só ligar **depois do ok do Bruno no teste de qualidade**). Só vai ao ar o que passou na checagem contra a fonte (`src/verify`), no máximo 6 por dia. `posts.site_published_at` põe no site e não vale como aprovação pro Instagram.
+- Matéria detalhada: `posts.slides.article` (resumo rápido, seções, prática e fontes). Sem ele, a página usa os textos dos slides.
+- `posts.theme` vazio (post antigo): o tema é deduzido pelo texto em `src/blog/theme.ts`.
+- Modo escuro: cores em `BLOG_THEME.dark`. Segue o aparelho até a pessoa escolher no botão ao lado de "Sobre".
+- Animação: tudo nasce no estado final e respeita `prefers-reduced-motion`. O `app.js` só segura o que está abaixo da tela.
+- Marca, cores e fonte do blog: `BLOG_THEME` em `src/config/brand.ts` e SVGs em `src/render/assets/`. Regras em [DESIGN.md](DESIGN.md). Busca, filtro e compartilhar: `src/blog/app.js`, sem framework.
+- Valem as regras da seção 7: resumo próprio, fonte com link, sem imagem da matéria. Só entram as editorias de `POST_CATEGORIES`.
 
 ## 11. Agendamento
 

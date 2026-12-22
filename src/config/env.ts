@@ -22,6 +22,8 @@ const schema = z.object({
   // Marca (provisória até escolher nome e @)
   PROFILE_NAME: z.preprocess(clean, z.string().default("cruznews.ai")),
   PROFILE_HANDLE: z.preprocess(clean, z.string().default("@cruznews.ai")),
+  // Endereço público do blog, sem barra no fim (aceita subpasta)
+  BLOG_URL: z.preprocess(clean, z.url().default("https://cruznews.com.br")),
   // Caminho de um Chrome já instalado (dev local); vazio = Chromium do Playwright
   CHROME_PATH: optional,
   // Modelo de imagem do OpenRouter para gerar o fundo (vazio = não gera, usa banco de fotos)
