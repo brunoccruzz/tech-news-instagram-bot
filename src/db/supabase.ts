@@ -121,7 +121,27 @@ export class SupabaseRepo implements Repo {
   }
 
   async skills() {
-    return (check(await this.db.from("skills").select("*").order("stars", { ascending: false }), "skills") ?? []) as SkillRow[];
+    // A Data API corta em 1000 linhas: pagina
+    const all: SkillRow[] = [];
+    for (let from = 0; ; from += 1000) {
+      const page = (check(
+        await this.db.from("skills").select("*").order("stars", { ascending: false }).range(from, from + 999),
+        "skills",
+      ) ?? []) as SkillRow[];
+      all.push(...page);
+      if (page.length < 1000) return all;
+    }
+  }
+
+  async staleSkills(limit: number) {
+    return (check(
+      await this.db.from("skills").select("*").is("removed_at", null).order("stars_checked_at", { ascending: true }).limit(limit),
+      "staleSkills",
+    ) ?? []) as SkillRow[];
+  }
+
+  async updateSkill(fullName: string, patch: Partial<SkillRow>) {
+    check(await this.db.from("skills").update({ ...patch, updated_at: new Date().toISOString() }).eq("full_name", fullName), "updateSkill");
   }
 
   async upsertSkills(skills: SkillRow[]) {

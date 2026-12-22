@@ -1,0 +1,225 @@
+{
+  "slug": "skills-times-2026-12-22",
+  "stars_at": "2026-12-22",
+  "cover": {
+    "kicker": "Guia cruznews · 24 repositórios",
+    "title": "Monte seu [y:time de IA] com [p:skills] do Claude",
+    "subtitle": "24 repositórios em 4 times. Código aberto no GitHub."
+  },
+  "intro": {
+    "title": "Skill é um [y:manual] que o Claude lê na hora certa",
+    "points": [
+      "É uma pasta com instruções e, às vezes, scripts.",
+      "Você instala uma vez e o Claude usa sozinho quando a tarefa pede.",
+      "Funciona no Claude Code e no app do Claude. Cada repositório ensina a instalar."
+    ],
+    "warning": "São projetos de terceiros. Confira o código antes de instalar."
+  },
+  "teams": [
+    {
+      "name": "Time de criação",
+      "area": "design",
+      "tagline": "Design, diagramas e vídeo sem sair do Claude.",
+      "skills": [
+        {
+          "name": "Taste",
+          "repo": "Leonxlnx/taste-skill",
+          "role": "Direção de arte",
+          "stars": 132400,
+          "what": "Dá bom gosto às páginas que o agente cria, com referências e revisão."
+        },
+        {
+          "name": "Archify",
+          "repo": "tt-a1i/archify",
+          "role": "Diagramas",
+          "stars": 113356,
+          "what": "Vira ideia, plano ou código em diagrama interativo."
+        },
+        {
+          "name": "Video Shotcraft",
+          "repo": "Vincentwei1021/video-shotcraft",
+          "role": "Vídeo promo",
+          "stars": 28423,
+          "what": "Cria vídeos de produto editáveis com Remotion, com receitas de cena e trilha."
+        },
+        {
+          "name": "Brag",
+          "repo": "latent-spaces/brag",
+          "role": "Lançamento",
+          "stars": 24705,
+          "what": "Vira o projeto que você acabou de fazer num vídeo curto de lançamento."
+        },
+        {
+          "name": "Stickman Director",
+          "repo": "doorlessai/stickman-video-director",
+          "role": "Vídeo curto",
+          "stars": 13188,
+          "what": "Transforma roteiro em vídeo animado de bonequinho para Shorts e TikTok."
+        },
+        {
+          "name": "Cinetic",
+          "repo": "Leonxlnx/cinetic",
+          "role": "Motion design",
+          "stars": 10246,
+          "what": "Faz filmes de lançamento e animações a partir de código."
+        }
+      ]
+    },
+    {
+      "name": "Time de marketing",
+      "area": "marketing",
+      "tagline": "Pesquisa, conteúdo e conversão juntos.",
+      "skills": [
+        {
+          "name": "Last 30 Days",
+          "repo": "mvanhorn/last30days-skill",
+          "role": "Tendências",
+          "stars": 86746,
+          "what": "Pesquisa um tema em Reddit, X, YouTube, TikTok e outras 15 fontes."
+        },
+        {
+          "name": "Marketing Skills",
+          "repo": "coreyhaines31/marketingskills",
+          "role": "Pacote",
+          "stars": 67817,
+          "what": "Pacote de copy, SEO, conversão de página e análise de métricas."
+        },
+        {
+          "name": "Distilly",
+          "repo": "titanwings/distilly",
+          "role": "Estilo",
+          "stars": 27308,
+          "what": "Destila o jeito de pensar de alguém numa skill reutilizável."
+        },
+        {
+          "name": "Prompt Master",
+          "repo": "nidhinjs/prompt-master",
+          "role": "Prompts",
+          "stars": 17357,
+          "what": "Escreve prompts precisos para qualquer ferramenta de IA."
+        },
+        {
+          "name": "Open SEO",
+          "repo": "Ryze-AI-Adgent/open-seo-mcp-claude-skills",
+          "role": "SEO",
+          "stars": 13096,
+          "what": "Auditoria de SEO e palavras-chave. Dados ao vivo pedem plano pago da Ryze AI."
+        },
+        {
+          "name": "Social Research",
+          "repo": "ScrapeCreators/social-media-research-skills",
+          "role": "Concorrência",
+          "stars": 9973,
+          "what": "Acha posts fora da curva. Pede chave paga da ScrapeCreators."
+        }
+      ]
+    },
+    {
+      "name": "Time de código",
+      "area": "codigo",
+      "tagline": "Planeja, revisa e explica o código por você.",
+      "skills": [
+        {
+          "name": "Superpowers",
+          "repo": "obra/superpowers",
+          "role": "Método",
+          "stars": 342282,
+          "what": "Um método completo de desenvolvimento com skills para cada etapa."
+        },
+        {
+          "name": "gstack",
+          "repo": "garrytan/gstack",
+          "role": "Revisão",
+          "stars": 145408,
+          "what": "Revisão, testes e trava contra comandos destrutivos antes do PR."
+        },
+        {
+          "name": "Understand Anything",
+          "repo": "KnowifyLab/Understand-Anything",
+          "role": "Mapa do código",
+          "stars": 97381,
+          "what": "Vira qualquer código num grafo interativo pra explorar e perguntar."
+        },
+        {
+          "name": "I Have ADHD",
+          "repo": "ayghri/i-have-adhd",
+          "role": "Respostas diretas",
+          "stars": 67446,
+          "what": "Faz o agente dar a resposta primeiro, sem enrolar."
+        },
+        {
+          "name": "Planning with Files",
+          "repo": "OthmanAdi/planning-with-files",
+          "role": "Planejamento",
+          "stars": 28727,
+          "what": "Plano em Markdown pra retomar o trabalho depois que o contexto zera."
+        },
+        {
+          "name": "Elephant-Goldfish",
+          "repo": "google/elephant-goldfish-model",
+          "role": "Especificação",
+          "stars": 27945,
+          "what": "Um agente escreve a especificação e outro revisa com olhar novo."
+        }
+      ]
+    },
+    {
+      "name": "Time de produtividade",
+      "area": "produtividade",
+      "tagline": "Documentos, memória e estudo no automático.",
+      "skills": [
+        {
+          "name": "Document Skills",
+          "repo": "anthropics/skills",
+          "role": "Pacote oficial",
+          "stars": 210860,
+          "what": "As skills oficiais de Word, PDF, PowerPoint e Excel que o Claude usa."
+        },
+        {
+          "name": "Claude Mem",
+          "repo": "thedotmack/claude-mem",
+          "role": "Memória",
+          "stars": 123850,
+          "what": "Guarda o que o agente fez e devolve o contexto nas próximas sessões."
+        },
+        {
+          "name": "Scientific Skills",
+          "repo": "K-Dense-AI/scientific-agent-skills",
+          "role": "Pacote de ciência",
+          "stars": 61377,
+          "what": "Mais de 170 skills de pesquisa científica e bases de dados."
+        },
+        {
+          "name": "Obsidian Skills",
+          "repo": "obsidianmd/obsidian-skills",
+          "role": "Notas",
+          "stars": 59635,
+          "what": "Ensina o agente a usar o Obsidian: Markdown, Bases e Canvas."
+        },
+        {
+          "name": "NotebookLM Py",
+          "repo": "teng-lin/notebooklm-py",
+          "role": "Estudo",
+          "stars": 20640,
+          "what": "Acesso não oficial ao Gemini Notebook por código e por agente."
+        },
+        {
+          "name": "Skill Seekers",
+          "repo": "yusufkaraaslan/Skill_Seekers",
+          "role": "Criar skills",
+          "stars": 15541,
+          "what": "Transforma sites de documentação, repositórios e PDFs em skills."
+        }
+      ]
+    }
+  ],
+  "final": {
+    "title": "Salva pra montar [y:seu time de IA] depois",
+    "points": [
+      "Os 24 repositórios estão na legenda, por time.",
+      "Todo dia: novidades de Claude, ChatGPT e skills em alta.",
+      "Manda pra quem vive pedindo dica de IA."
+    ]
+  },
+  "caption": "24 skills e pacotes do Claude pra montar seu time de IA. Salva esse post pra não perder.\n\nSkill é um pacote de instruções que o Claude usa sozinho quando a tarefa pede. Separei 24 repositórios abertos no GitHub (alguns são pacotes com várias skills), em 4 times:\n\nTime de criação\n• Taste: github.com/Leonxlnx/taste-skill\n• Archify: github.com/tt-a1i/archify\n• Video Shotcraft: github.com/Vincentwei1021/video-shotcraft\n• Brag: github.com/latent-spaces/brag\n• Stickman Director: github.com/doorlessai/stickman-video-director\n• Cinetic: github.com/Leonxlnx/cinetic\n\nTime de marketing\n• Last 30 Days: github.com/mvanhorn/last30days-skill\n• Marketing Skills: github.com/coreyhaines31/marketingskills\n• Distilly: github.com/titanwings/distilly\n• Prompt Master: github.com/nidhinjs/prompt-master\n• Open SEO: github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills\n• Social Research: github.com/ScrapeCreators/social-media-research-skills\n\nTime de código\n• Superpowers: github.com/obra/superpowers\n• gstack: github.com/garrytan/gstack\n• Understand Anything: github.com/KnowifyLab/Understand-Anything\n• I Have ADHD: github.com/ayghri/i-have-adhd\n• Planning with Files: github.com/OthmanAdi/planning-with-files\n• Elephant-Goldfish: github.com/google/elephant-goldfish-model\n\nTime de produtividade\n• Document Skills: github.com/anthropics/skills\n• Claude Mem: github.com/thedotmack/claude-mem\n• Scientific Skills: github.com/K-Dense-AI/scientific-agent-skills\n• Obsidian Skills: github.com/obsidianmd/obsidian-skills\n• NotebookLM Py: github.com/teng-lin/notebooklm-py\n• Skill Seekers: github.com/yusufkaraaslan/Skill_Seekers\n\nEstrelas lidas no GitHub em 22/12/2026. São projetos de terceiros: confira o código antes de instalar. Open SEO e Social Research usam serviço pago (Ryze AI e ScrapeCreators).\n\nQual time você montaria primeiro? Conta aqui nos comentários.\n\nTodo dia tem novidade de Claude, Claude Code, ChatGPT e skills em alta. Site: cruznews.com.br (link na bio).\n\n#claude #claudecode #skills #inteligenciaartificial #ia #produtividade #ferramentasdeia"
+}

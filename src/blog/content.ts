@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { POST_CATEGORIES } from "../curate";
 import type { PostWithArticle, SkillRow } from "../db/types";
-import { AREAS, type Area } from "../config/areas";
+import { toArea, type Area } from "../config/areas";
 import type { Theme } from "../config/themes";
 import { resolveTheme } from "./theme";
 
@@ -193,7 +193,7 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[], now = new Date
       install: r.install_command ?? undefined,
       date,
       isNew: age(date) <= NEW_DAYS,
-      area: r.area ? (Object.hasOwn(AREAS, r.area) ? (r.area as Area) : "outros") : undefined,
+      area: r.area ? toArea(r.area) : undefined,
       post: fromPosts.find((p) => repoKey(p.repoUrl) === repoKey(r.repo_url))?.post,
       };
     });

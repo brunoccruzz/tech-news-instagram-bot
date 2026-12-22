@@ -60,20 +60,22 @@ export interface SkillRow {
   summary?: string | null;
   purpose?: string | null;
   description: string;
-  /** Área do filtro da aba Skills (src/config/areas.ts). */
-  area?: string | null;
   repo_url: string;
   stars: number;
   stars_checked_at: string;
   stars_growth_7d?: number | null;
   star_history: { at: string; stars: number }[];
   install_command?: string | null;
+  /** Área do filtro do site (src/config/areas.ts). */
+  area?: string | null;
+  /** Preenchido quando o repositório sai do ar: o site esconde, a linha fica. */
+  removed_at?: string | null;
+  /** Último post (diário ou carrossel) em que a skill apareceu. */
+  last_posted_at?: string | null;
   /** SPDX da licença (ex: "MIT"). Só entra skill com licença declarada. */
   license?: string | null;
   repo_created_at: string;
   first_seen_at?: string;
-  /** Saiu do ar: o site esconde. */
-  removed_at?: string | null;
   updated_at?: string;
 }
 
@@ -96,5 +98,9 @@ export interface Repo {
   getSkills(fullNames: string[]): Promise<SkillRow[]>;
   /** Catálogo inteiro (aba Skills do site), das mais estreladas pra menos. */
   skills(): Promise<SkillRow[]>;
+  /** Skills ativas com leitura de estrelas mais antiga, pra atualizar. */
+  staleSkills(limit: number): Promise<SkillRow[]>;
+  /** Atualiza só os campos dados (não mexe em first_seen_at). */
+  updateSkill(fullName: string, patch: Partial<SkillRow>): Promise<void>;
   upsertSkills(skills: SkillRow[]): Promise<void>;
 }

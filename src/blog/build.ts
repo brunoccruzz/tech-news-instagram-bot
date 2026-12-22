@@ -9,7 +9,8 @@ import { mostCovered, relatedPosts, skillCatalog, type BlogPost } from "./conten
 import { aboutPage, archivePage, feedXml, homePage, notFoundPage, postPage, postPath, sitemapXml, skillsPage, type Site } from "./html";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BRAND = join(HERE, "../../assets/brand");
+/** Os mesmos SVGs dos posts: a marca tem um lugar só. */
+const BRAND_SVG = join(HERE, "../render/assets");
 const require = createRequire(import.meta.url);
 
 /** Cores e fonte da marca, no começo do styles.css. */
@@ -58,10 +59,10 @@ export function buildSite(base: Site, posts: BlogPost[], outDir: string, skillRo
   write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
   write("styles.css", themeCss() + readFileSync(join(HERE, "styles.css"), "utf8"));
   copyFileSync(join(HERE, "app.js"), join(outDir, "app.js"));
-  copyFileSync(join(BRAND, "og.png"), join(outDir, "og.png"));
-  copyFileSync(join(BRAND, "blog/simbolo-pequeno.svg"), join(outDir, "favicon.svg"));
+  copyFileSync(join(HERE, "../../assets/brand/og.png"), join(outDir, "og.png"));
+  copyFileSync(join(BRAND_SVG, "simbolo-pequeno.svg"), join(outDir, "favicon.svg"));
   for (const file of ["logotipo.svg", "logotipo-escuro.svg", "grifo-amarelo.svg", "grifo-rosa.svg"]) {
-    copyFileSync(join(BRAND, "blog", file), join(outDir, file));
+    copyFileSync(join(BRAND_SVG, file), join(outDir, file));
   }
   copyFileSync(require.resolve(BLOG_THEME.font.file), join(outDir, "font.woff2"));
 }

@@ -23,7 +23,7 @@ export const BRAND_PAPER = "#f4f2ed";
 /**
  * Identidade do blog. Conceito: dois traços de marca-texto que se cruzam, porque a notícia ganha
  * destaque quando várias fontes a confirmam. Amarelo x rosa em "multiply" dá exatamente o laranja.
- * Logotipo, símbolo e traços ficam em assets/brand/blog/; imagem de compartilhamento em assets/brand/og.png.
+ * Regras de uso em DESIGN.md. Logotipo, símbolo e traços ficam em src/render/assets/; imagem de compartilhamento em assets/brand/og.png.
  */
 export const BLOG_THEME = {
   /** Nome no site. O "cruznews.ai" fica só como usuário do Instagram. */

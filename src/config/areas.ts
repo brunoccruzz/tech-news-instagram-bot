@@ -1,3 +1,4 @@
+// Áreas das skills (filtro da aba Skills do site). O blog (PR 1) lê o mesmo arquivo: manter igual.
 export const AREAS = {
   codigo: "Programação",
   design: "Design",
@@ -11,3 +12,7 @@ export const AREAS = {
 } as const;
 
 export type Area = keyof typeof AREAS;
+
+export function toArea(v: unknown): Area {
+  return typeof v === "string" && v in AREAS ? (v as Area) : "outros";
+}

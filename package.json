@@ -2,7 +2,7 @@
   "name": "cruztinfo-bot",
   "version": "0.1.0",
   "private": true,
-  "description": "Bot que transforma not\u00edcias de tecnologia em carross\u00e9is do Instagram",
+  "description": "Bot que transforma notícias de tecnologia em carrosséis do Instagram",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -29,6 +29,7 @@
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
     "playwright": "^1.66.1",
     "rss-parser": "^3.13.0",

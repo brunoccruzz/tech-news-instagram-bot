@@ -6,6 +6,10 @@
 
 Ver [SETUP.md](SETUP.md).
 
+## Identidade visual
+
+Antes de mexer em qualquer arte, página ou texto visível, ler [DESIGN.md](DESIGN.md): marca, cores, fontes, marca-texto, componentes, posts e tom de voz. Mudou o visual? Atualizar o DESIGN.md no mesmo commit.
+
 ## Comandos
 
 ```bash
@@ -237,7 +241,7 @@ Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-fe
 - `posts.theme` vazio (post antigo): o tema é deduzido pelo texto em `src/blog/theme.ts`.
 - Modo escuro: cores em `BLOG_THEME.dark`. Segue o aparelho até a pessoa escolher no botão ao lado de "Sobre".
 - Animação: tudo nasce no estado final e respeita `prefers-reduced-motion`. O `app.js` só segura o que está abaixo da tela.
-- Marca, cores e fonte do blog: `BLOG_THEME` em `src/config/brand.ts` e `assets/brand/blog/`. Busca, filtro e compartilhar: `src/blog/app.js`, sem framework.
+- Marca, cores e fonte do blog: `BLOG_THEME` em `src/config/brand.ts` e SVGs em `src/render/assets/`. Regras em [DESIGN.md](DESIGN.md). Busca, filtro e compartilhar: `src/blog/app.js`, sem framework.
 - Valem as regras da seção 7: resumo próprio, fonte com link, sem imagem da matéria. Só entram as editorias de `POST_CATEGORIES`.
 
 ## 11. Agendamento

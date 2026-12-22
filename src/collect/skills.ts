@@ -110,16 +110,16 @@ export function toArticle(repo: RepoInfo, now = new Date(), reasonOverride?: str
 }
 
 export function githubHeaders(): Record<string, string> {
-  const headers = githubHeaders();
+  const { GITHUB_TOKEN } = env();
+  const headers: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "tech-news-bot/0.1" };
+  if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
   return headers;
 }
 
 /** Busca as skills novas em alta. Erro na API do GitHub só gera aviso: a rodada segue com os feeds. */
 export async function fetchTrendingRepos(now = new Date()): Promise<RepoInfo[]> {
   const since = new Date(now.getTime() - MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
-  const { GITHUB_TOKEN } = env();
-  const headers: Record<string, string> = { Accept: "application/vnd.github+json", "User-Agent": "tech-news-bot/0.1" };
-  if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+  const headers = githubHeaders();
 
   const repos: RepoInfo[] = [];
   for (const q of QUERIES) {
