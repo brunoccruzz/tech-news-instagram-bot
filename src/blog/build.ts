@@ -3,8 +3,9 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BLOG_THEME } from "../config/brand";
-import { relatedPosts, type BlogPost } from "./content";
-import { aboutPage, archivePage, feedXml, homePage, notFoundPage, postPage, postPath, sitemapXml, type Site } from "./html";
+import type { SkillRow } from "../db/types";
+import { mostCovered, relatedPosts, skillCatalog, type BlogPost } from "./content";
+import { aboutPage, archivePage, feedXml, homePage, notFoundPage, postPage, postPath, sitemapXml, skillsPage, type Site } from "./html";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BRAND = join(HERE, "../../assets/brand");
@@ -12,16 +13,25 @@ const require = createRequire(import.meta.url);
 
 /** Cores e fonte da marca, no começo do styles.css. */
 function themeCss(): string {
-  const { colors, font } = BLOG_THEME;
-  const vars = Object.entries(colors).map(([name, value]) => `--${name}: ${value};`);
+  const { colors, dark, font } = BLOG_THEME;
+  const vars = (list: Record<string, string>) => Object.entries(list).map(([name, value]) => `--${name}: ${value};`).join(" ");
+  const darkVars = `color-scheme: dark; --is-dark: block; --is-light: none; ${vars(dark)}`;
   return (
     `@font-face { font-family: "${font.family}"; src: url("font.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }\n` +
-    `:root { ${vars.join(" ")} --font: "${font.family}", "Arial Narrow", system-ui, sans-serif; }\n`
+    `:root { color-scheme: light; --is-dark: none; --is-light: block; ${vars(colors)} --font: "${font.family}", "Arial Narrow", system-ui, sans-serif; }\n` +
+    // Sem escolha guardada vale o tema do aparelho; a escolha da pessoa ganha dos dois lados
+    `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${darkVars} } }\n` +
+    `:root[data-theme="dark"] { ${darkVars} }\n`
   );
 }
 
 /** Gera o site inteiro em outDir. Refaz tudo do zero: post removido do banco some do site. */
-export function buildSite(site: Site, posts: BlogPost[], outDir: string): void {
+export function buildSite(site: Site, posts: BlogPost[], outDir: string, skillRows: SkillRow[] = []): void {
+  // Só as recentes: "Mais comentadas" não pode ficar presa numa notícia velha
+  const news = posts.filter((p) => !p.skill);
+  const recent = news.slice(0, 30);
+  const catalog = skillCatalog(skillRows, posts);
+  const skillPosts = catalog.flatMap((s) => s.post ?? []);
   rmSync(outDir, { recursive: true, force: true });
   const write = (file: string, content: string) => {
     const target = join(outDir, file);
@@ -29,13 +39,15 @@ export function buildSite(site: Site, posts: BlogPost[], outDir: string): void {
     writeFileSync(target, content);
   };
 
-  write("index.html", homePage(site, posts));
-  write("noticias/index.html", archivePage(site, posts));
-  write("sobre/index.html", aboutPage(site));
+  write("index.html", homePage(site, news, catalog));
+  write("noticias/index.html", archivePage(site, news));
+  write("skills/index.html", skillsPage(site, catalog));
+  write("sobre/index.html", aboutPage(site, news));
   write("404.html", notFoundPage(site));
   for (const post of posts) {
-    const others = relatedPosts(post, posts);
-    write(join(postPath(post), "index.html"), postPage(site, post, others));
+    const others = post.skill ? skillPosts.filter((p) => p !== post).slice(0, 3) : relatedPosts(post, news);
+    const top = mostCovered(recent.filter((p) => p !== post && !others.includes(p)), 5);
+    write(join(postPath(post), "index.html"), postPage(site, post, others, top));
   }
   write("feed.xml", feedXml(site, posts));
   write("sitemap.xml", sitemapXml(site, posts));
@@ -44,7 +56,7 @@ export function buildSite(site: Site, posts: BlogPost[], outDir: string): void {
   copyFileSync(join(HERE, "app.js"), join(outDir, "app.js"));
   copyFileSync(join(BRAND, "og.png"), join(outDir, "og.png"));
   copyFileSync(join(BRAND, "blog/simbolo-pequeno.svg"), join(outDir, "favicon.svg"));
-  for (const file of ["logotipo.svg", "grifo-amarelo.svg", "grifo-rosa.svg"]) {
+  for (const file of ["logotipo.svg", "logotipo-escuro.svg", "grifo-amarelo.svg", "grifo-rosa.svg"]) {
     copyFileSync(join(BRAND, "blog", file), join(outDir, file));
   }
   copyFileSync(require.resolve(BLOG_THEME.font.file), join(outDir, "font.woff2"));

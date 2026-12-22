@@ -26,14 +26,33 @@ export const BRAND_PAPER = "#f4f2ed";
  * Logotipo, símbolo e traços ficam em assets/brand/blog/; imagem de compartilhamento em assets/brand/og.png.
  */
 export const BLOG_THEME = {
+  /** Nome no site. O "cruznews.ai" fica só como usuário do Instagram. */
+  name: "cruznews",
   colors: {
     paper: "#ffffff",
     ink: "#111111",
     muted: "#5a5a5a",
-    line: "#d4d4d4",
+    line: "#dcdee0",
+    soft: "#f3f4f5",
+    text: "#3b3d40",
+    edge: "#8a8d91",
+    skeleton: "#d5d7da",
+    "yellow-soft": "#fff6a3",
     yellow: "#ffe600",
     pink: "#ff4fa0",
     orange: "#ff4700",
+  },
+  /** O que muda no modo escuro. As três cores da marca continuam iguais. */
+  dark: {
+    paper: "#151617",
+    ink: "#f4f4f2",
+    muted: "#a9acb0",
+    line: "#34373a",
+    soft: "#212325",
+    text: "#cfd1d3",
+    edge: "#7d8186",
+    skeleton: "#4a4d51",
+    "yellow-soft": "#403a00",
   },
   /** Fonte variável com eixo de largura: condensada nas manchetes, normal no texto. */
   font: { family: "Archivo", file: "@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2" },

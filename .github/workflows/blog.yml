@@ -27,7 +27,7 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       BLOG_URL: ${{ vars.BLOG_URL }}
-      PROFILE_NAME: ${{ vars.PROFILE_NAME }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
       PROFILE_HANDLE: ${{ vars.PROFILE_HANDLE }}
     steps:
       - name: Sem Supabase não publica (deixaria o site vazio)

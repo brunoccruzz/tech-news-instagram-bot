@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { wasApproved, type Article, type Post, type PostWithArticle, type Repo } from "./types";
+import { wasApproved, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
 
 export type { SupabaseClient };
 
@@ -80,6 +80,13 @@ export class SupabaseRepo implements Repo {
       all.push(...rows.filter(wasApproved));
       if (rows.length < page) return all;
     }
+  }
+
+  async skills() {
+    return (check(
+      await this.db.from("skills").select("*").order("stars_growth_7d", { ascending: false, nullsFirst: false }).limit(200),
+      "skills",
+    ) ?? []) as SkillRow[];
   }
 
   async getSetting(key: string) {

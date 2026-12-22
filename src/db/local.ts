@@ -81,6 +81,10 @@ export class LocalRepo implements Repo {
       .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
   }
 
+  async skills() {
+    return []; // o catálogo só existe no Supabase
+  }
+
   async getSetting(key: string) {
     return this.load().settings?.[key];
   }

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { POST_CATEGORIES } from "../curate";
-import type { PostWithArticle } from "../db/types";
-import { findTopics } from "./topics";
+import type { PostWithArticle, SkillRow } from "../db/types";
+import type { Theme } from "../config/themes";
+import { resolveTheme } from "./theme";
 
 const webUrl = z.url({ protocol: /^https?$/ });
 
@@ -13,7 +14,32 @@ const storedSchema = z.object({
   source: z.object({ name: z.string().min(1), url: webUrl }),
   source_count: z.number().int().min(1).optional().catch(undefined),
   photo: z.object({ url: webUrl, credit: z.string() }).optional().catch(undefined),
+  /** Dados do repositório, em post de skill. O que faltar o site esconde. */
+  skill: z
+    .object({
+      name: z.string().min(1).optional().catch(undefined),
+      purpose: z.string().min(1).optional().catch(undefined),
+      stars: z.number().int().min(0).optional().catch(undefined),
+      stars_at: z.coerce.date().optional().catch(undefined),
+      stars_week: z.number().int().optional().catch(undefined),
+      install: z.string().min(1).optional().catch(undefined),
+    })
+    .default({})
+    .catch({}),
 });
+
+export interface Skill {
+  name: string;
+  purpose?: string;
+  repoUrl?: string;
+  /** Por que está em alta, ex: "+1.240 estrelas em 7 dias". */
+  trend?: string;
+  stars?: number;
+  starsAt?: Date;
+  starsWeek: number;
+  /** Comando de instalar, como está no repositório. */
+  install?: string;
+}
 
 export interface BlogPost {
   id: string;
@@ -28,7 +54,9 @@ export interface BlogPost {
   source: { name: string; url: string };
   /** Quantos sites deram o assunto, contando a própria fonte. Posts antigos não têm. */
   sourceCount?: number;
-  topics: string[];
+  theme?: Theme;
+  /** Só em skill: vai pro catálogo, não pra lista de notícias. */
+  skill?: Skill;
   photo?: { url: string; credit: string };
   date: Date;
 }
@@ -58,9 +86,10 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
   const parsed = storedSchema.safeParse(post.slides);
   if (!parsed.success || !post.id || !post.created_at) return undefined;
   if (!POST_CATEGORIES.includes(post.article.category)) return undefined;
-  const { headline, highlight_words, slides, source, photo, source_count } = parsed.data;
+  const { headline, highlight_words, slides, source, photo, source_count, skill } = parsed.data;
   const texts = (type: string) => slides.filter((s) => s.type === type).map((s) => s.text);
   const summary = summaryFromCaption(post.caption) || slides[0]!.text;
+  const theme = resolveTheme(post.theme, `${headline} ${summary}`);
   return {
     id: post.id,
     // O pedaço do id evita colisão entre manchetes iguais
@@ -73,7 +102,20 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
     protect: texts("protect"),
     source,
     sourceCount: source_count,
-    topics: findTopics(`${headline} ${summary}`),
+    theme,
+    skill:
+      theme === "skills"
+        ? {
+            name: skill.name ?? headline,
+            purpose: skill.purpose,
+            repoUrl: webUrl.safeParse(post.repo_url).data,
+            trend: post.trend_reason?.trim() || undefined,
+            stars: skill.stars,
+            starsAt: skill.stars_at,
+            starsWeek: skill.stars_week ?? 0,
+            install: skill.install?.trim(),
+          }
+        : undefined,
     photo,
     date: new Date(post.created_at),
   };
@@ -92,7 +134,7 @@ export function photoUrl(url: string, width: number, height: number): string {
 
 /** Notícias pra ler em seguida: primeiro as que têm tema em comum, depois as mais novas. */
 export function relatedPosts(post: BlogPost, posts: BlogPost[], max = 3): BlogPost[] {
-  const shares = (p: BlogPost) => p.topics.some((t) => post.topics.includes(t));
+  const shares = (p: BlogPost) => post.theme !== undefined && p.theme === post.theme;
   const others = posts.filter((p) => p !== post);
   return [...others.filter(shares), ...others.filter((p) => !shares(p))].slice(0, max);
 }
@@ -103,4 +145,38 @@ export function pickLead(posts: BlogPost[]): BlogPost | undefined {
   if (!newest) return undefined;
   const fresh = posts.filter((p) => newest.date.getTime() - p.date.getTime() <= 48 * 3600_000);
   return fresh.reduce((best, p) => ((p.sourceCount ?? 1) > (best.sourceCount ?? 1) ? p : best));
+}
+
+/** As notícias que saíram em mais sites; no empate, a mais nova. */
+export function mostCovered(posts: BlogPost[], max: number): BlogPost[] {
+  return [...posts].sort((a, b) => (b.sourceCount ?? 1) - (a.sourceCount ?? 1) || b.date.getTime() - a.date.getTime()).slice(0, max);
+}
+
+/** Item da aba Skills. A maioria só tem repositório; as que viraram post aprovado têm página própria. */
+export type CatalogSkill = Skill & { summary: string; date: Date; post?: BlogPost };
+
+const repoKey = (url: string | undefined) => url?.toLowerCase().replace(/(\.git)?\/*$/, "");
+
+/** Junta a tabela de skills com os posts de skill, sem repetir repositório. Em alta primeiro. */
+export function skillCatalog(rows: SkillRow[], posts: BlogPost[]): CatalogSkill[] {
+  const fromPosts = posts.filter((p) => p.skill).map((post) => ({ ...post.skill!, summary: post.summary, date: post.date, post }));
+  const fromTable = rows
+    .filter((r) => webUrl.safeParse(r.repo_url).success)
+    .map((r): CatalogSkill => ({
+      name: r.name,
+      summary: r.summary,
+      purpose: r.purpose ?? undefined,
+      repoUrl: r.repo_url,
+      trend: r.stars_growth_7d ? `+${r.stars_growth_7d.toLocaleString("pt-BR")} estrelas em 7 dias` : undefined,
+      stars: r.stars,
+      starsAt: new Date(r.stars_checked_at),
+      starsWeek: r.stars_growth_7d ?? 0,
+      install: r.install_command ?? undefined,
+      date: new Date(r.first_seen_at),
+      post: fromPosts.find((p) => repoKey(p.repoUrl) === repoKey(r.repo_url))?.post,
+    }));
+  const inTable = new Set(fromTable.map((s) => repoKey(s.repoUrl)));
+  return [...fromTable, ...fromPosts.filter((p) => !inTable.has(repoKey(p.repoUrl)))].sort(
+    (a, b) => b.starsWeek - a.starsWeek || b.date.getTime() - a.date.getTime(),
+  );
 }

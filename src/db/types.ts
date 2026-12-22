@@ -30,6 +30,11 @@ export interface Post {
   published_at?: string | null;
   error?: string | null;
   telegram_message_id?: number | null;
+  /** Tema do menu do blog (src/config/themes.ts). */
+  theme?: string | null;
+  /** Só em post de skill: link do repositório e por que está em alta. */
+  repo_url?: string | null;
+  trend_reason?: string | null;
 }
 
 /** Post com os dados da notícia de origem. */
@@ -44,6 +49,22 @@ export function wasApproved(post: Pick<Post, "status" | "telegram_message_id">):
   return post.status === "failed" && post.telegram_message_id != null;
 }
 
+/** Skill do catálogo, atualizada a cada rodada do bot. */
+export interface SkillRow {
+  /** "dono/repo" */
+  full_name: string;
+  name: string;
+  summary: string;
+  purpose?: string | null;
+  repo_url: string;
+  stars: number;
+  stars_checked_at: string;
+  stars_growth_7d?: number | null;
+  /** Só quando o README do repositório traz. */
+  install_command?: string | null;
+  first_seen_at: string;
+}
+
 /** Interface única de acesso a dados: Supabase em produção, arquivo local em dev. */
 export interface Repo {
   /** Títulos e URLs recentes para deduplicação. */
@@ -56,6 +77,7 @@ export interface Repo {
   getPost(id: string): Promise<PostWithArticle | undefined>;
   /** Posts aprovados, do mais novo pro mais antigo (alimenta o blog). */
   approvedPosts(): Promise<PostWithArticle[]>;
+  skills(): Promise<SkillRow[]>;
   getSetting(key: string): Promise<string | undefined>;
   setSetting(key: string, value: string): Promise<void>;
   /** Posts criados desde a data, com o país da notícia (para a regra "1 BR por dia"). */

@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildSite } from "../src/blog/build";
-import { photoUrl, pickLead, relatedPosts, slugify, summaryFromCaption, toBlogPost } from "../src/blog/content";
-import { archivePage, feedXml, homePage, markedHeadline, postPage, postPath, type Site } from "../src/blog/html";
-import { findTopics, popularTopics } from "../src/blog/topics";
-import { wasApproved, type PostWithArticle } from "../src/db";
+import { mostCovered, photoUrl, pickLead, relatedPosts, skillCatalog, slugify, summaryFromCaption, toBlogPost } from "../src/blog/content";
+import { aboutPage, archivePage, feedXml, homePage, markedHeadline, postPage, postPath, skillsPage, type Site } from "../src/blog/html";
+import { resolveTheme } from "../src/blog/theme";
+import { wasApproved, type PostWithArticle, type SkillRow } from "../src/db";
 import { buildCaption } from "../src/write/caption";
 
 const rows = JSON.parse(readFileSync("tests/fixtures/blog-posts.json", "utf8")) as PostWithArticle[];
-const site: Site = { url: "https://cruznews.com.br", name: "cruznews.ai", handle: "@cruznews.ai" };
+const site: Site = { url: "https://cruznews.com.br", name: "cruznews", handle: "@cruznews.ai" };
 const row = (patch: object = {}, slides: object = {}) =>
   ({ ...rows[0]!, ...patch, slides: { ...(rows[0]!.slides as object), ...slides } }) as PostWithArticle;
 
@@ -66,29 +66,84 @@ describe("destaque e temas", () => {
     expect(pickLead([])).toBeUndefined();
   });
 
-  it("alterna as cores do marca-texto", () => {
-    expect(markedHeadline(posts[0]!)).toContain("<mark>direto no celular</mark>");
-    expect(markedHeadline(posts[0]!)).toContain('<mark class="pink">dispensa internet</mark>');
+  it("marca só um trecho da manchete", () => {
+    const html = markedHeadline({ ...posts[0]!, highlightWords: ["tela inicial", "celular"] });
+    expect(html).toContain("<mark>tela inicial</mark>");
+    expect(html.match(/<mark/g)).toHaveLength(1);
   });
 
-  it("acha temas sem confundir palavras parecidas", () => {
-    expect(findTopics("Gemini chega ao Brasil")).toEqual(["Google", "Brasil"]);
-    expect(findTopics("A meta da equipe é outra")).toEqual([]);
-    expect(findTopics("Robô ajuda professora")).toEqual(["Robôs", "Educação"]);
-    expect(popularTopics([{ topics: ["A", "B"] }, { topics: ["B"] }])).toEqual(["B"]);
+  it("ordena os destaques por número de sites e desempata pela data", () => {
+    const at = (h: number, sourceCount?: number) => ({ ...posts[0]!, date: new Date(Date.UTC(2026, 11, 22) - h * 3600_000), sourceCount });
+    const list = [at(0), at(20, 3), at(10, 3), at(30, 5)];
+    expect(mostCovered(list, 3)).toEqual([list[3], list[2], list[1]]);
+  });
+
+  it("usa o tema do banco e só deduz pelo texto quando falta", () => {
+    expect(resolveTheme("skills", "Claude Code ganha atalhos")).toBe("skills");
+    expect(resolveTheme(null, "Claude Code ganha atalhos")).toBe("claude-code");
+    expect(resolveTheme(null, "Anthropic lança modelo")).toBe("claude");
+    expect(resolveTheme("inventado", "OpenAI atualiza o GPT-5")).toBe("chatgpt");
+    expect(resolveTheme("toString", "Robô dobra roupa")).toBeUndefined();
+  });
+
+  it("mostra repositório e motivo na skill, sem número de sites", () => {
+    const skill = posts.find((p) => p.theme === "skills")!;
+    const html = postPage(site, skill, []);
+    expect(html).toContain("Abrir o repositório");
+    expect(html).toContain("estrelas em 7 dias");
+    expect(html).not.toContain("Ler a matéria completa");
+    expect(html).not.toMatch(/Saiu em \d/);
+    expect(toBlogPost(row({ theme: "skills", repo_url: "javascript:alert(1)" }))!.skill!.repoUrl).toBeUndefined();
+  });
+
+  it("separa skills das notícias e põe as em alta primeiro", () => {
+    const out = mkdtempSync(join(tmpdir(), "blog-"));
+    buildSite(site, posts, out);
+    const skill = posts.find((p) => p.skill)!;
+    expect(postPath(skill)).toMatch(/^\/skills\//);
+    expect(readFileSync(join(out, "noticias/index.html"), "utf8")).not.toContain(skill.slug);
+    expect(readFileSync(join(out, "skills/index.html"), "utf8")).toContain(skill.slug);
+    const row: SkillRow = {
+      full_name: "dono/nova", name: "Nova", summary: "Faz algo.", repo_url: "https://github.com/dono/nova",
+      stars: 9000, stars_checked_at: "2026-12-22T00:00:00Z", stars_growth_7d: 99999, first_seen_at: "2026-12-20T00:00:00Z",
+    };
+    const same = { ...row, name: "Repetida", repo_url: `${skill.skill!.repoUrl}/`, stars_growth_7d: null };
+    const catalog = skillCatalog([same, row, { ...row, repo_url: "javascript:alert(1)" }], posts);
+    expect(catalog[0]!.name).toBe("Nova");
+    expect(catalog).toHaveLength(posts.filter((p) => p.skill).length + 1);
+    expect(catalog.find((s) => s.name === "Repetida")!.post).toBe(skill);
+  });
+
+  it("esconde da skill o que o bot não achou", () => {
+    const skill = toBlogPost(row({ theme: "skills", trend_reason: null }, { skill: { stars: "muitas", install: "" } }))!;
+    const html = skillsPage(site, skillCatalog([], [skill]));
+    expect(html).toContain(skill.headline);
+    expect(html).not.toMatch(/\d estrelas/);
+    expect(html).not.toContain("data-copy");
   });
 
   it("indica primeiro notícias do mesmo tema e mantém a contagem real de fontes", () => {
     const related = relatedPosts(posts[0]!, posts);
-    expect(related[0]!.topics).toContain("Celular");
+    expect(related[0]!.theme).toBe(posts[0]!.theme);
     expect(related).not.toContain(posts[0]);
-    expect(postPage(site, posts[0]!, related)).toContain("4 fontes deram");
+    expect(postPage(site, posts[0]!, related)).toContain("Saiu em 5 sites");
+  });
+
+  it("separa os dados da notícia no texto, sem grudar site e data", () => {
+    const text = postPage(site, posts[0]!, []).replace(/<[^>]+>/g, "");
+    expect(text).toMatch(/2026 · Fonte: Portal Exemplo · Saiu em 5 sites/);
+  });
+
+  it("só diz que uma pessoa confere quando existe aprovação", () => {
+    expect(aboutPage(site, posts)).toContain("Uma pessoa confere");
+    expect(aboutPage({ ...site, autoPublish: true }, posts)).not.toContain("Uma pessoa confere");
   });
 
   it("lista todas as notícias com os dados da busca", () => {
     const html = archivePage(site, posts);
-    expect(html.match(/data-item=/g)).toHaveLength(posts.length);
-    expect(html).toContain('data-topic="Celular"');
+    expect(html).toContain('data-sources="5"');
+    expect(html.match(/ data-item /g)).toHaveLength(posts.length);
+    expect(html).toContain('data-topic="claude-code"');
   });
 });
 
@@ -99,8 +154,8 @@ describe("páginas", () => {
     expect(html).toContain('href="https://example.com/noticia"');
     expect(html).toContain("Fonte: ");
     expect(html).not.toContain("<b>x</b>");
-    // só os dois scripts da própria página: app.js e o JSON-LD
-    expect(html.match(/<\/script>/g)).toHaveLength(2);
+    // só os três scripts da própria página: tema, app.js e o JSON-LD
+    expect(html.match(/<\/script>/g)).toHaveLength(3);
   });
 
   it("respeita subpasta no endereço", () => {

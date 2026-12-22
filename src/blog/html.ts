@@ -1,8 +1,8 @@
 import { BLOG_THEME } from "../config/brand";
+import { THEMES, type Theme } from "../config/themes";
 import { escapeHtml, truncate } from "../lib/text";
 import { highlight } from "../render/html";
-import { photoUrl, pickLead, type BlogPost } from "./content";
-import { popularTopics } from "./topics";
+import { mostCovered, photoUrl, pickLead, type BlogPost, type CatalogSkill, type Skill } from "./content";
 
 export interface Site {
   /** Endereço público, sem barra no fim. */
@@ -11,45 +11,57 @@ export interface Site {
   handle: string;
   /** Prévia com notícias inventadas: mostra um aviso no topo. */
   demo?: boolean;
+  /** O bot publica sem aprovação: a página Sobre deixa de dizer que uma pessoa confere. */
+  autoPublish?: boolean;
 }
 
-export const HOME_LIMIT = 19;
+export const HOME_LIMIT = 16;
+/** Quantas notícias a lista mostra antes do botão "Mostrar mais". */
+const LIST_PAGE = 24;
 const TAGLINE = "Inteligência artificial, resumida em português";
 const TZ = "America/Sao_Paulo";
 
 const longDate = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
 const shortDate = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "numeric", month: "short" });
-const monthName = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, month: "long", year: "numeric" });
 
 /** Caminho dentro do site, respeitando uma subpasta no endereço (ex: usuario.github.io/repo). */
 function path(site: Site, p: string): string {
   return `${new URL(site.url).pathname.replace(/\/$/, "")}${p}`;
 }
 
-export const postPath = (post: BlogPost) => `/noticias/${post.slug}/`;
+export const postPath = (post: BlogPost) => `/${post.skill ? "skills" : "noticias"}/${post.slug}/`;
 
 function time(date: Date, fmt = longDate): string {
   return `<time datetime="${date.toISOString()}">${fmt.format(date)}</time>`;
 }
 
-function photo(post: BlogPost, width: number, height: number, sizes: string, eager = false): string {
-  if (!post.photo) return "";
+/** Foto da notícia. Sem foto, entra o símbolo da marca num fundo liso, pra grade não ficar com buraco. */
+function media(site: Site, post: BlogPost, width: number, height: number, sizes: string, eager = false): string {
+  if (!post.photo) return `<div class="media empty-media"><img src="${path(site, "/favicon.svg")}" width="120" height="120" alt=""></div>`;
   const src = (w: number) => escapeHtml(photoUrl(post.photo!.url, w, Math.round((w * height) / width)));
   const loading = eager ? 'fetchpriority="high"' : 'loading="lazy"';
-  return `<img src="${src(width)}" srcset="${src(width / 2)} ${width / 2}w, ${src(width)} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" ${loading}>`;
+  return `<div class="media"><img src="${src(width)}" srcset="${src(width / 2)} ${width / 2}w, ${src(width)} ${width}w" sizes="${sizes}" width="${width}" height="${height}" alt="" ${loading}></div>`;
 }
 
-/** Manchete com o marca-texto da marca: as palavras de destaque alternam amarelo e rosa. */
-export function markedHeadline(post: BlogPost, max = 3): string {
-  let n = 0;
-  return highlight(post.headline, post.highlightWords.slice(0, max)).replace(/<mark>/g, () => (n++ % 2 ? '<mark class="pink">' : "<mark>"));
+/** Manchete com o marca-texto da marca em um só trecho. */
+export function markedHeadline(post: BlogPost): string {
+  return highlight(post.headline, post.highlightWords.slice(0, 1));
 }
 
-/** Um risco por site que deu a notícia, com o número por extenso ao lado. */
-function sources(post: BlogPost): string {
+/** Temas da aba Notícias. Skills tem aba própria. */
+const themeList = (Object.entries(THEMES) as [Theme, string][]).filter(([slug]) => slug !== "skills");
+const listUrl = (site: Site, theme?: Theme) => `${path(site, "/noticias/")}${theme ? `?tema=${theme}` : ""}`;
+
+/** Junta os dados com separador no próprio texto, pra não grudar em cópia nem em leitor de tela. */
+function meta(parts: string[]): string {
+  return `<p class="meta">${parts.filter(Boolean).join(' <span class="sep">·</span> ')}</p>`;
+}
+
+/** Por que a notícia está aqui: em quantos sites saiu ou, na skill, o que diz que está em alta. */
+function reason(post: BlogPost): string {
   const n = post.sourceCount ?? 1;
-  if (n < 2) return "";
-  return `<span class="count"><span class="ticks" aria-hidden="true">${"<i></i>".repeat(Math.min(n, 8))}</span>${n} fontes deram</span>`;
+  if (n > 1) return `<strong>Saiu em ${n} sites</strong>`;
+  return post.skill?.trend ? `<strong>${escapeHtml(post.skill.trend)}</strong>` : "";
 }
 
 interface PageOptions {
@@ -61,14 +73,42 @@ interface PageOptions {
   type?: "website" | "article";
   jsonLd?: unknown;
   noindex?: boolean;
+  tab?: "news" | "skills";
 }
 
+const SEARCH_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
+const FILTER_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="15" cy="7" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
+const CODE_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>`;
+const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
+
+const SUN_ICON = `<svg class="on-dark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
+const MOON_ICON = `<svg class="on-light" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+
+/** Roda antes de pintar a página, pra não piscar claro em quem escolheu escuro. */
+const THEME_SCRIPT = `try{const t=localStorage.getItem("tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}`;
+
 const current = (o: PageOptions, p: string) => (o.path === p ? ' aria-current="page"' : "");
+
+/** Barra de baixo na aba Notícias: temas e gaveta de filtros. */
+function newsBar(site: Site, current: string): string {
+  return `<div class="topic-bar">
+      <nav class="topic-nav" aria-label="Temas"><a href="${listUrl(site)}" data-topic=""${current === "/noticias/" ? ' aria-current="page"' : ""}>Todas</a>${themeList.map(([slug, label]) => `<a href="${listUrl(site, slug)}" data-topic="${slug}">${label}</a>`).join("")}</nav>
+      <a class="filter-link" href="${path(site, "/noticias/")}#filtros" data-open>${FILTER_ICON}<span>Filtros</span><span class="badge" data-badge hidden></span></a>
+    </div>`;
+}
+
+/** Barra de baixo na aba Skills: a ordem do catálogo. */
+function skillsBar(site: Site, current: string): string {
+  const url = path(site, "/skills/");
+  return `<div class="topic-bar"><nav class="topic-nav" aria-label="Ordem das skills"><a href="${url}" data-order=""${current === "/skills/" ? ' aria-current="page"' : ""}>Em alta</a><a href="${url}?ordem=novas" data-order="novas">Mais novas</a></nav></div>`;
+}
 
 function page(site: Site, o: PageOptions): string {
   const url = `${site.url}${o.path}`;
   const image = o.image ?? `${site.url}/og.png`;
   const e = escapeHtml;
+  const section = o.tab === "skills" ? "skills" : "noticias";
+  const searchLabel = o.tab === "skills" ? "Buscar skill" : "Buscar notícia";
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -85,7 +125,9 @@ ${o.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <meta property="og:url" content="${e(url)}">
 <meta property="og:image" content="${e(image)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="${BLOG_THEME.colors.paper}">
+<meta name="theme-color" content="${BLOG_THEME.colors.paper}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="${BLOG_THEME.dark.paper}" media="(prefers-color-scheme: dark)">
+<script>${THEME_SCRIPT}</script>
 <link rel="icon" href="${path(site, "/favicon.svg")}" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${e(site.name)}" href="${path(site, "/feed.xml")}">
 <link rel="preload" href="${path(site, "/font.woff2")}" as="font" type="font/woff2" crossorigin>
@@ -96,9 +138,16 @@ ${o.jsonLd ? `<script type="application/ld+json">${JSON.stringify(o.jsonLd).repl
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 ${site.demo ? '<p class="demo">Prévia com notícias inventadas, só pra ver o layout.</p>' : ""}
-<header class="site-header wrap">
-  <a class="brand" href="${path(site, "/")}"><img src="${path(site, "/logotipo.svg")}" width="3637" height="1661" alt="cruznews, página inicial"></a>
-  <nav aria-label="Principal"><a href="${path(site, "/noticias/")}"${current(o, "/noticias/")}>Notícias</a><a href="${path(site, "/sobre/")}"${current(o, "/sobre/")}>Sobre</a><a class="search-link" href="${path(site, "/noticias/")}#busca" aria-label="Buscar notícia"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></a></nav>
+<header class="site-header${o.path === "/noticias/" || o.path === "/skills/" ? " with-search" : ""}">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="${path(site, "/")}" aria-label="${e(site.name)}, página inicial"><img class="on-light" src="${path(site, "/logotipo.svg")}" width="3637" height="1661" alt=""><img class="on-dark" src="${path(site, "/logotipo-escuro.svg")}" width="3637" height="1661" alt=""></a>
+      <nav class="tabs" aria-label="Seções"><a href="${path(site, "/noticias/")}"${o.tab === "news" ? ' aria-current="true"' : ""}>Notícias</a><a href="${path(site, "/skills/")}"${o.tab === "skills" ? ' aria-current="true"' : ""}>Skills</a></nav>
+      <form class="search" role="search" action="${path(site, `/${section}/`)}"><label class="sr-only" for="busca">${searchLabel}</label>${SEARCH_ICON}<input id="busca" name="q" type="search" placeholder="${searchLabel}" autocomplete="off" enterkeyhint="search"></form>
+      <nav class="pages" aria-label="Páginas"><a class="icon search-link" href="${path(site, `/${section}/`)}#busca" aria-label="${searchLabel}">${SEARCH_ICON}</a><a href="${path(site, "/sobre/")}"${current(o, "/sobre/")}>Sobre</a><button class="icon" type="button" data-theme-toggle hidden>${SUN_ICON}${MOON_ICON}</button></nav>
+    </div>
+    ${o.tab === "skills" ? skillsBar(site, o.path) : newsBar(site, o.path)}
+  </div>
 </header>
 <main id="conteudo" class="wrap">
 ${o.body}
@@ -114,46 +163,52 @@ ${o.body}
 `;
 }
 
-function meta(post: BlogPost): string {
-  return `<p class="meta">${sources(post)}${time(post.date, shortDate)}<span>Fonte: ${escapeHtml(post.source.name)}</span></p>`;
+/** "dono/projeto" no lugar do endereço inteiro. */
+function repoName(url: string): string {
+  const { hostname, pathname } = new URL(url);
+  return pathname.split("/").filter(Boolean).slice(0, 2).join("/") || hostname;
 }
 
-/** Quanto mais sites deram a notícia, maior o título na lista. */
-function level(post: BlogPost): number {
-  return Math.min(4, post.sourceCount ?? 1);
+/** Card com foto, tema, título e resumo. "side" põe a foto ao lado. */
+function card(site: Site, post: BlogPost, opts: { side?: boolean; tag?: "h2" | "h3"; attrs?: string } = {}): string {
+  const tag = opts.tag ?? "h3";
+  const image = opts.side ? media(site, post, 400, 300, "(max-width: 700px) 112px, 190px") : media(site, post, 760, 475, "(max-width: 700px) 112px, 390px");
+  return `<li class="card${opts.side ? " side" : ""}"${opts.attrs ?? " data-reveal"}>${image}<div class="card-text">
+  ${post.theme ? `<p class="topic">${THEMES[post.theme]}</p>` : ""}
+  <${tag}><a href="${path(site, postPath(post))}">${escapeHtml(post.headline)}</a></${tag}>
+  <p class="excerpt">${escapeHtml(post.summary)}</p>
+  ${meta([time(post.date, shortDate), escapeHtml(post.source.name), reason(post)])}
+</div></li>`;
 }
 
-function row(site: Site, post: BlogPost, maxSize = 4): string {
-  const size = Math.min(level(post), maxSize);
-  const image = size >= 3 ? photo(post, 480, 320, "(max-width: 700px) 100vw, 240px") : "";
-  const title = size >= 4 ? markedHeadline(post, 1) : escapeHtml(post.headline);
-  return `<li class="row size-${size}${image ? " with-photo" : ""}"><div><h2><a href="${path(site, postPath(post))}">${title}</a></h2>${meta(post)}</div>${image}</li>`;
-}
-
-/** Título curto pode ser enorme; título longo diminui pra caber sem ocupar a tela toda. */
-function headlineClass(headline: string): string {
-  return headline.length <= 55 ? "short" : headline.length <= 80 ? "medium" : "long";
-}
-
-export function homePage(site: Site, posts: BlogPost[]): string {
+export function homePage(site: Site, posts: BlogPost[], catalog: CatalogSkill[] = []): string {
+  const skills = catalog.slice(0, 3);
   const lead = pickLead(posts);
   const rest = posts.filter((p) => p !== lead).slice(0, HOME_LIMIT - 1);
-  const topics = popularTopics(posts, 6);
-  const topicUrl = (t: string) => `${path(site, "/noticias/")}?tema=${encodeURIComponent(t)}`;
+  // Com poucas notícias, a seção de destaques deixaria a lista vazia
+  const top = rest.length >= 5 ? mostCovered(rest, 3) : [];
+  const latest = rest.filter((p) => !top.includes(p));
+  const skillsBlock =
+    skills.length > 0
+      ? `<section class="block"><div class="block-head"><h2>Skills em alta</h2><a href="${path(site, "/skills/")}">Ver todas as skills</a></div><ul class="skills three">${skills.map((s) => skillCard(site, s, "h3")).join("\n")}</ul></section>`
+      : "";
   const body = lead
     ? `<h1 class="sr-only">${escapeHtml(site.name)}: ${TAGLINE}</h1>
 <article class="lead">
-  <h2 class="${headlineClass(lead.headline)}"><a href="${path(site, postPath(lead))}">${markedHeadline(lead)}</a></h2>
-  <div class="lead-body${lead.photo ? " with-photo" : ""}">
-    <div><p>${escapeHtml(lead.summary)}</p>${meta(lead)}</div>
-    ${photo(lead, 1040, 660, "(max-width: 700px) 100vw, 520px", true)}
+  <div class="lead-text">
+    ${lead.theme ? `<p class="topic">${THEMES[lead.theme]}</p>` : ""}
+    <h2><a href="${path(site, postPath(lead))}">${markedHeadline(lead)}</a></h2>
+    <p class="summary">${escapeHtml(lead.summary)}</p>
+    ${meta([time(lead.date, shortDate), escapeHtml(lead.source.name), reason(lead)])}
   </div>
+  ${media(site, lead, 1360, 850, "(max-width: 900px) 100vw, 680px", true)}
 </article>
-${topics.length > 0 ? `<nav class="topics" aria-label="Temas">${topics.map((t) => `<a class="chip" href="${topicUrl(t)}">${escapeHtml(t)}</a>`).join("")}</nav>` : ""}
-${rest.length > 0 ? `<ul class="rows">\n${rest.map((p) => row(site, p)).join("\n")}\n</ul>` : ""}
-${posts.length > HOME_LIMIT ? `<p class="more"><a class="button" href="${path(site, "/noticias/")}">Ver todas as notícias</a></p>` : ""}`
-    : `<div class="empty"><h1>As primeiras notícias estão chegando</h1><p>Aqui vão ficar os lançamentos e as novidades de IA que mais repercutiram, em resumos curtos e com o link da fonte.</p></div>`;
+${top.length > 0 ? `<section class="block"><h2>Em destaque</h2><ul class="cards">\n${top.map((p) => card(site, p)).join("\n")}\n</ul></section>` : ""}
+${skillsBlock}
+${latest.length > 0 ? `<section class="block"><h2>Últimas notícias</h2><ul class="cards two">\n${latest.map((p) => card(site, p, { side: true })).join("\n")}\n</ul><p class="more"><a class="button" href="${listUrl(site)}">Ver todas as notícias</a></p></section>` : ""}`
+    : `<div class="reading"><h1>As primeiras notícias estão chegando</h1><p>Aqui vão ficar os lançamentos e as novidades de IA que mais repercutiram, em resumos curtos e com o link da fonte.</p></div>${skillsBlock}`;
   return page(site, {
+    tab: "news",
     title: `${site.name}: ${TAGLINE.toLowerCase()}`,
     description: "As notícias de inteligência artificial que mais repercutiram, em resumos curtos, com o que muda pra você e o link da fonte.",
     path: "/",
@@ -161,29 +216,34 @@ ${posts.length > HOME_LIMIT ? `<p class="more"><a class="button" href="${path(si
   });
 }
 
-export function postPage(site: Site, post: BlogPost, others: BlogPost[]): string {
+export function postPage(site: Site, post: BlogPost, others: BlogPost[], top: BlogPost[] = []): string {
   const paragraphs = (texts: string[]) => texts.map((t) => `<p>${escapeHtml(t)}</p>`).join("\n");
   const box = (title: string, texts: string[], kind = "") =>
     texts.length > 0 ? `<section class="box${kind}"><h2>${title}</h2>\n${paragraphs(texts)}\n</section>` : "";
   const image = post.photo && photoUrl(post.photo.url, 1200, 630);
   const url = `${site.url}${postPath(post)}`;
   const source = escapeHtml(post.source.name);
-  const body = `<article class="story">
-  <header>
-    <h1 class="${headlineClass(post.headline)}">${markedHeadline(post)}</h1>
-    <p class="summary">${escapeHtml(post.summary)}</p>
-    <p class="meta">${sources(post)}${time(post.date)}<span>Fonte: <a href="${escapeHtml(post.source.url)}" rel="noopener">${source}</a></span></p>
-  </header>
-  ${post.photo ? `<figure>${photo(post, 1120, 630, "(max-width: 760px) 100vw, 720px", true)}<figcaption>${escapeHtml(post.photo.credit)}. Imagem ilustrativa.</figcaption></figure>` : ""}
-  <div class="text">
+  const repo = post.skill?.repoUrl;
+  const body = `<div class="story-grid${top.length > 0 ? " with-aside" : ""}">
+<article class="story">
+  <nav class="crumbs" aria-label="Você está em">${post.skill ? `<a href="${path(site, "/skills/")}">Skills</a>` : `<a href="${listUrl(site)}">Notícias</a>`}${post.theme && !post.skill ? ` <span class="sep">/</span> <a href="${listUrl(site, post.theme)}">${THEMES[post.theme]}</a>` : ""}</nav>
+  <h1>${markedHeadline(post)}</h1>
+  <p class="summary">${escapeHtml(post.summary)}</p>
+  ${meta([time(post.date), `Fonte: <a href="${escapeHtml(post.source.url)}" rel="noopener">${source}</a>`, reason(post)])}
+  ${post.photo ? `<figure>${media(site, post, 1440, 810, "(max-width: 760px) 100vw, 720px", true)}<figcaption>${escapeHtml(post.photo.credit)}. Imagem ilustrativa.</figcaption></figure>` : ""}
+  <div class="text" data-reveal>
 ${paragraphs(post.context)}
 ${box("Por que isso importa", post.impact)}
 ${box("Como se proteger", post.protect, " protect")}
-    <p class="actions"><a class="button" href="${escapeHtml(post.source.url)}" rel="noopener">Ler a matéria completa em ${source}</a><button class="button quiet" type="button" data-share="${escapeHtml(post.headline)}" aria-live="polite" hidden>Compartilhar</button></p>
   </div>
+  ${post.skill ? skillFacts(post.skill) + SKILL_WARNING : ""}
+  <p class="actions">${repo ? `<a class="button" href="${escapeHtml(repo)}" rel="noopener">Abrir o repositório</a> ` : ""}${repo === post.source.url ? "" : `<a class="button${repo ? " quiet" : ""}" href="${escapeHtml(post.source.url)}" rel="noopener">Ler a matéria completa em ${source}</a>`} <button class="button quiet" type="button" data-share="${escapeHtml(post.headline)}" aria-live="polite" hidden>Compartilhar</button></p>
 </article>
-${others.length > 0 ? `<section class="others"><h2>Leia também</h2><ul class="rows">\n${others.map((p) => row(site, p, 2)).join("\n")}\n</ul></section>` : ""}`;
+${top.length > 0 ? `<aside class="aside" aria-labelledby="repercutiram"><h2 id="repercutiram">As que mais repercutiram</h2><ul>${top.map((p) => `<li><a href="${path(site, postPath(p))}">${escapeHtml(p.headline)}</a>${meta([time(p.date, shortDate), reason(p)])}</li>`).join("")}</ul></aside>` : ""}
+</div>
+${others.length > 0 ? `<section class="block others"><h2>${post.skill ? "Outras skills em alta" : "Leia também"}</h2><ul class="cards">\n${others.map((p) => card(site, p)).join("\n")}\n</ul></section>` : ""}`;
   return page(site, {
+    tab: post.skill ? "skills" : "news",
     title: `${post.headline} | ${site.name}`,
     description: truncate(post.summary, 160),
     path: postPath(post),
@@ -206,51 +266,134 @@ ${others.length > 0 ? `<section class="others"><h2>Leia também</h2><ul class="r
   });
 }
 
-/** Todas as notícias, com busca e filtro por tema (app.js). Sem JavaScript, vira uma lista por mês. */
-export function archivePage(site: Site, posts: BlogPost[]): string {
-  const e = escapeHtml;
-  const months = new Map<string, BlogPost[]>();
-  for (const p of posts) {
-    const key = monthName.format(p.date);
-    months.set(key, [...(months.get(key) ?? []), p]);
-  }
-  const item = (p: BlogPost) =>
-    `<li data-item="${e(p.summary)}" data-topics="${e(p.topics.join("|"))}">${time(p.date, shortDate)}<div><a href="${path(site, postPath(p))}">${e(p.headline)}</a><span class="from">${e(p.source.name)}</span></div></li>`;
-  const sections = [...months].map(
-    ([month, list]) => `<section data-group><h2>${month}</h2><ul>\n${list.map(item).join("\n")}\n</ul></section>`,
-  );
-  const chips = popularTopics(posts).map((t) => `<button class="chip" type="button" data-topic="${e(t)}" aria-pressed="false">${e(t)}</button>`);
-  const finder = `<form class="finder" id="busca" role="search" data-finder hidden>
-  <label for="q">Buscar notícia</label>
-  <input id="q" name="q" type="search" placeholder="Ex: ChatGPT, celular, escola" autocomplete="off" enterkeyhint="search">
-  ${chips.length > 0 ? `<div class="topics" role="group" aria-label="Filtrar por tema">${chips.join("")}</div>` : ""}
-  <p class="status" data-status role="status"></p>
-</form>
-<div class="none" data-none hidden><p>Nenhuma notícia com essa busca. Tenta outra palavra ou volta pra lista completa.</p><button class="button" type="button" data-clear>Limpar busca</button></div>`;
+const SKILL_WARNING = `<p class="warning">Skills são feitas por outras pessoas. Leia o que ela faz no repositório antes de instalar.</p>`;
+const thousands = new Intl.NumberFormat("pt-BR");
+
+/** Estrelas com a data da leitura, motivo de estar em alta e comando de instalar com botão de copiar. */
+function skillFacts(s: Skill): string {
+  const stars = s.stars === undefined ? "" : `${thousands.format(s.stars)} estrelas no GitHub${s.starsAt ? ` em ${time(s.starsAt, shortDate)}` : ""}`;
+  const facts = [stars, s.trend ? `<strong>${escapeHtml(s.trend)}</strong>` : ""];
+  return `${facts.some(Boolean) ? meta(facts) : ""}
+${s.install ? `<div class="install"><code>${escapeHtml(s.install)}</code><button class="button quiet" type="button" data-copy aria-label="Copiar o comando de instalar" hidden>Copiar</button></div>` : ""}`;
+}
+
+function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3" = "h2"): string {
+  const href = s.post ? path(site, postPath(s.post)) : s.repoUrl;
+  const name = escapeHtml(s.name);
+  return `<li class="skill" data-skill data-date="${s.date.getTime()}" data-reveal>
+  <div class="skill-head"><span class="tile" aria-hidden="true">${escapeHtml([...s.name][0]!.toUpperCase())}</span><div><${tag}>${href ? `<a href="${escapeHtml(href)}"${s.post ? "" : ' rel="noopener"'}>${name}</a>` : name}</${tag}>
+  ${s.repoUrl ? `<p class="repo"><a href="${escapeHtml(s.repoUrl)}" rel="noopener">${CODE_ICON}<span>${escapeHtml(repoName(s.repoUrl))}</span></a></p>` : ""}</div></div>
+  <p>${escapeHtml(s.summary)}</p>
+  ${s.purpose ? `<p><strong>Pra que serve:</strong> ${escapeHtml(s.purpose)}</p>` : ""}
+  ${skillFacts(s)}
+</li>`;
+}
+
+/** Catálogo de skills. Já sai ordenado pelas que estão em alta. */
+export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
   return page(site, {
-    title: `Todas as notícias | ${site.name}`,
-    description: `Todas as notícias publicadas no ${site.name}, com busca por palavra e por tema.`,
-    path: "/noticias/",
-    body: `<div class="archive"><h1>Todas as notícias</h1>\n${posts.length > 0 ? finder + sections.join("\n") : "<p>Nenhuma notícia publicada ainda.</p>"}</div>`,
+    tab: "skills",
+    title: `Skills de IA em alta | ${site.name}`,
+    description: "Catálogo de skills de IA em alta: o que cada uma faz, pra que serve, estrelas no GitHub e como instalar.",
+    path: "/skills/",
+    body: `<h1 class="page-title">Skills em alta</h1>
+<p class="summary">Skill é um pacote de instruções que ensina a IA a fazer uma tarefa do jeito certo. Aqui ficam as que estão ganhando mais gente.</p>
+${SKILL_WARNING}
+${
+  catalog.length > 0
+    ? `<p class="skill-count" data-status role="status" hidden></p><ul class="skills" data-skills>\n${catalog.map((s) => skillCard(site, s)).join("\n")}\n</ul>
+<div class="none" data-none hidden><h2>Nenhuma skill encontrada</h2><p>Tenta outra palavra.</p><button class="button" type="button" data-clear>Limpar busca</button></div>`
+    : "<p>As primeiras skills estão chegando.</p>"
+}`,
   });
 }
 
-export function aboutPage(site: Site): string {
+/** Todas as notícias, com busca e filtros (app.js). Sem JavaScript, vira a lista completa. */
+export function archivePage(site: Site, posts: BlogPost[]): string {
+  const e = escapeHtml;
+  const item = (p: BlogPost) =>
+    card(site, p, {
+      tag: "h2",
+      attrs: ` data-item data-topic="${p.theme ?? ""}" data-date="${p.date.getTime()}" data-sources="${p.sourceCount ?? 1}"`,
+    });
+  const option = (name: string, value: string, label: string, count = false) =>
+    `<label class="option"><input type="radio" name="${name}" value="${e(value)}"${value === "" ? " checked" : ""}><span>${e(label)}</span>${count ? '<span class="n" data-n></span>' : ""}</label>`;
+  const finder = `<div class="result-bar" data-finder data-page="${LIST_PAGE}" hidden><p data-status role="status"></p><div class="active" data-active></div></div>
+<dialog class="drawer" id="filtros" aria-labelledby="filtros-titulo">
+  <form method="dialog">
+    <header><h2 id="filtros-titulo">Filtros</h2><button class="icon" type="button" data-close aria-label="Fechar filtros">${CLOSE_ICON}</button></header>
+    <div class="drawer-body">
+      <fieldset><legend>Tema</legend>${option("tema", "", "Todas", true)}${themeList.map(([slug, label]) => option("tema", slug, label, true)).join("")}</fieldset>
+      <fieldset><legend>Período</legend>${option("periodo", "", "Qualquer data")}${option("periodo", "1", "Últimas 24 horas")}${option("periodo", "7", "Últimos 7 dias")}${option("periodo", "30", "Últimos 30 dias")}</fieldset>
+      <fieldset><legend>Ordem</legend>${option("ordem", "", "Mais recentes primeiro")}${option("ordem", "sites", "Em mais sites primeiro")}</fieldset>
+    </div>
+    <footer><button class="button quiet" type="button" data-clear>Limpar</button><button class="button" type="submit" data-apply>Ver notícias</button></footer>
+  </form>
+</dialog>
+<div class="none" data-none hidden><h2>Nenhuma notícia encontrada</h2><p>Tenta outra palavra ou tira algum filtro.</p><button class="button" type="button" data-clear>Limpar busca e filtros</button></div>`;
+  return page(site, {
+    tab: "news",
+    title: `Todas as notícias | ${site.name}`,
+    description: `Todas as notícias publicadas no ${site.name}, com busca por palavra e por tema.`,
+    path: "/noticias/",
+    body: `<h1 class="page-title" data-title>Todas as notícias</h1>\n${posts.length > 0 ? `${finder}\n<ul class="cards results" data-results>\n${posts.map(item).join("\n")}\n</ul><p class="more" data-more hidden><button class="button quiet" type="button">Mostrar mais</button></p>` : "<p>Nenhuma notícia publicada ainda.</p>"}`,
+  });
+}
+
+/** Os dois traços da marca, separados pra animar: rosa e amarelo se cruzam e o laranja aparece no encontro. */
+const CROSS = `<svg class="cross" viewBox="-30 -22 170 144" aria-hidden="true">
+<path class="c-yellow" d="M-7.9 54.6 14.8 80.6 117.2 54.9 94.4 29.2Z"/>
+<path class="c-pink" d="M12.2 80.1 34.3 105.1 81.3 17.9 58.7-6.8Z"/>
+<path class="c-orange" d="M14.8 80.6 52.7 71.7 72.8 33.9 31.3 44.3 12.4 79Z"/>
+</svg>`;
+
+/** Desenhos dos passos: mesma caixa, mesmo traço, cores da marca. */
+const STEP_ART = {
+  portals: `<g class="d1"><rect x="14" y="20" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M24 34h40M24 46h56M24 58h48"/></g><g class="d2"><rect x="62" y="42" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M72 56h40M72 68h56M72 80h48"/></g><g class="d3"><rect x="110" y="64" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M120 78h40M120 90h56M120 102h48"/></g>`,
+  crossing: `<rect x="24" y="16" width="152" height="108" rx="4" class="sheet"/><path class="hl y d1" d="M38 44h92"/><path class="ln" d="M38 44h84M38 70h112M38 96h70"/><path class="hl p d2" d="M38 70h122"/><path class="hl y d3" d="M38 96h80"/>`,
+  summary: `<rect x="12" y="16" width="74" height="108" rx="4" class="sheet"/><path class="ln" d="M24 34h50M24 46h50M24 58h38M24 70h50M24 82h44M24 94h50M24 106h30"/><path class="arrow d1" d="M96 70h20m-8-8 8 8-8 8"/><g class="d2"><rect x="126" y="38" width="62" height="64" rx="4" class="sheet"/><path class="hl y" d="M136 58h40"/><path class="ln" d="M136 58h36M136 72h42M136 84h28"/></g>`,
+  approval: `<rect x="58" y="10" width="84" height="120" rx="10" class="sheet"/><path class="ln" d="M72 34h56M72 46h40"/><rect x="72" y="62" width="56" height="22" rx="4" class="ok d1"/><path class="tick d2" d="m91 73 6 6 12-12"/><rect x="72" y="92" width="56" height="22" rx="4" class="sheet"/>`,
+  publishing: `<rect x="12" y="20" width="118" height="84" rx="4" class="sheet"/><rect x="22" y="32" width="46" height="38" class="pic d1"/><path class="ln" d="M78 38h40M78 50h40M78 62h26M22 84h96"/><g class="d2"><rect x="136" y="44" width="52" height="82" rx="8" class="sheet"/><rect x="144" y="56" width="36" height="36" class="pic p"/><path class="ln" d="M144 104h36M144 114h20"/></g>`,
+};
+
+export function aboutPage(site: Site, posts: BlogPost[] = []): string {
   const name = escapeHtml(site.name);
+  const lead = pickLead(posts);
+  const n = lead?.sourceCount ?? 1;
+  const recent = posts.filter((p) => p !== lead).slice(0, 3);
+  const instagram = `https://www.instagram.com/${encodeURIComponent(site.handle.replace(/^@/, ""))}/`;
+  const steps: [keyof typeof STEP_ART, string, string][] = [
+    ["portals", "Lemos os portais", "Sites de tecnologia do Brasil e de fora e os blogs das empresas de IA, várias vezes por dia."],
+    ["crossing", "Cruzamos os assuntos", "O que sai em vários sites sobe na fila. Skill entra quando está em alta."],
+    ["summary", "Escrevemos o resumo", "Texto próprio, curto e em português, com ajuda de IA."],
+    ...(site.autoPublish ? [] : [["approval", "Uma pessoa confere", "Nenhuma notícia entra no site sem alguém ler e aprovar antes."] as [keyof typeof STEP_ART, string, string]]),
+    ["publishing", "Publicamos com a fonte", "Sai aqui e no Instagram, com o nome de quem apurou e o link."],
+  ];
+  const example =
+    lead && n > 1
+      ? `<section class="block example"><div class="example-text" data-reveal><h2>Quanto mais sites, mais destaque</h2>
+<p>Em cada notícia você vê em quantos dos sites que acompanhamos ela saiu. Essa aqui apareceu em ${n}.</p></div>
+<div class="example-art"><ul class="papers" data-reveal aria-hidden="true">${Array.from({ length: Math.min(n, 5) }, (_, i) => `<li style="--i:${i}"><span></span><span></span></li>`).join("")}</ul>
+<ul class="cards one">${card(site, lead)}</ul></div></section>`
+      : "";
   return page(site, {
     title: `Sobre | ${site.name}`,
     description: `Como o ${site.name} escolhe e resume as notícias de inteligência artificial.`,
     path: "/sobre/",
-    body: `<div class="text about"><h1>Sobre o ${name}</h1>
-<p>O ${name} acompanha portais de tecnologia e os blogs oficiais das empresas de inteligência artificial, escolhe as notícias que mais repercutiram e publica um resumo curto em português.</p>
-<h2>De onde vêm as notícias</h2>
-<p>Nós não apuramos notícias. Cada texto é um resumo próprio do que outra fonte publicou, com o nome dela e o link pra matéria original. Pra saber tudo, leia a fonte.</p>
-<h2>Uso de IA</h2>
-<p>A seleção e os resumos são feitos com ajuda de inteligência artificial, então podem ter erros. Se algo aqui estiver diferente da matéria original, vale o que está na fonte.</p>
-<h2>Os risquinhos ao lado da notícia</h2>
-<p>Cada um é um site que deu o mesmo assunto. Quanto mais sites, maior o título na página inicial.</p>
-<h2>Imagens</h2>
-<p>As fotos são ilustrativas e vêm de bancos de imagens, com o crédito ao lado. Não usamos as fotos das matérias.</p></div>`,
+    body: `<section class="about-hero"><div><h1>Quando vários sites dão a <mark>mesma notícia</mark>, a gente resume.</h1>
+<p class="summary">O ${name} acompanha as novidades de Claude, ChatGPT e skills de IA, separa o que mais repercutiu e conta em um minuto de leitura.</p>
+<p class="actions"><a class="button" href="${listUrl(site)}">Ver as notícias</a></p></div>
+<figure class="hero-art">${CROSS}<figcaption><span class="k-yellow">Um site deu</span> <span class="k-pink">Outro também</span> <span class="k-orange">Virou destaque</span></figcaption></figure></section>
+<section class="block"><h2>Do portal até aqui</h2><ol class="steps">${steps
+      .map(([art, title, text]) => `<li data-reveal><svg viewBox="0 0 200 140" aria-hidden="true">${STEP_ART[art]}</svg><h3>${title}</h3><p>${text}</p></li>`)
+      .join("")}</ol></section>
+${example}
+<section class="block"><h2>O que você precisa saber</h2><div class="notes">
+<div data-reveal><h3>As fontes</h3><p>Nós não apuramos notícias. Cada texto resume o que outro site publicou, com o nome dele e o link. Pra saber tudo, leia a matéria original.</p></div>
+<div data-reveal><h3>O uso de IA</h3><p>A seleção e os resumos são feitos com ajuda de inteligência artificial e podem ter erros. Se algo estiver diferente, vale o que está na fonte.</p></div>
+<div data-reveal><h3>As fotos</h3><p>São ilustrativas e vêm de bancos de imagens, com o crédito na página da notícia. Não usamos as fotos das matérias.</p></div></div></section>
+${recent.length > 0 ? `<section class="block"><h2>Acabou de sair</h2><ul class="cards">${recent.map((p) => card(site, p)).join("\n")}</ul></section>` : ""}
+<section class="block follow" data-reveal><div><h2>Também no Instagram</h2><p>As mesmas notícias em carrossel, no ${escapeHtml(site.handle)}.</p></div><a class="button" href="${instagram}">Abrir o Instagram</a></section>`,
   });
 }
 
@@ -260,7 +403,7 @@ export function notFoundPage(site: Site): string {
     description: "Página não encontrada.",
     path: "/404.html",
     noindex: true,
-    body: `<div class="empty"><h1>Essa página não existe</h1><p>O link pode estar errado ou a notícia saiu do ar. <a href="${path(site, "/")}">Ver as últimas notícias</a></p></div>`,
+    body: `<div class="reading"><h1>Essa página não existe</h1><p>O link pode estar errado ou a notícia saiu do ar. <a href="${path(site, "/")}">Ver as últimas notícias</a></p></div>`,
   });
 }
 
