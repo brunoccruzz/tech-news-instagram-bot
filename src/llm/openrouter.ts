@@ -105,6 +105,8 @@ export async function chat(
     }
     // Só vale esperar se o problema foi limite; erro de outro tipo não melhora com o tempo
     if (!errors.every((e) => /\b429\b/.test(e))) break;
+    // Limite do dia não volta em um minuto: não adianta esperar
+    if (errors.some((e) => /per-day/i.test(e))) break;
   }
   throw new Error(`nenhum modelo respondeu. ${errors.join(" | ")}`);
 }

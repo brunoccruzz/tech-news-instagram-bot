@@ -21,7 +21,9 @@ export async function fetchWithRetry(
     try {
       const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
       if (res.status === 429 || res.status >= 500) {
-        throw new Error(`HTTP ${res.status}`);
+        // O corpo diz se o limite é por minuto ou por dia (OpenRouter: "free-models-per-day")
+        const detail = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 160);
+        throw new Error(`HTTP ${res.status}${detail ? ` ${detail}` : ""}`);
       }
       return res;
     } catch (err) {
