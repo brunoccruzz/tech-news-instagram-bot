@@ -31,6 +31,7 @@ const rows = await updateCatalog(repo, infos);
 const postedAt = new Date(`${carousel.stars_at}T12:00:00-03:00`).toISOString();
 for (const r of rows) {
   const a = area.get(r.full_name);
-  await repo.updateSkill(r.full_name, { area: a ?? r.area ?? null, last_posted_at: postedAt });
+  const spotlight = carousel.spotlight?.includes(r.full_name);
+  await repo.updateSkill(r.full_name, { area: a ?? r.area ?? null, ...(spotlight ? {} : { last_posted_at: postedAt }) });
 }
 log.info(`${rows.length} skills do carrossel no catálogo (${file})`);

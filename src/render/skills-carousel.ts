@@ -30,6 +30,8 @@ export const skillsCarouselSchema = z.object({
     .max(5),
   final: z.object({ title: z.string(), points: z.array(z.string()).min(1).max(3) }),
   caption: z.string().max(2200).optional(),
+  /** Repositórios que ainda merecem um post só deles: não contam como já postados. */
+  spotlight: z.array(z.string()).optional(),
 });
 
 export type SkillsCarousel = z.infer<typeof skillsCarouselSchema>;
@@ -52,10 +54,10 @@ body { background: #fff; }
 .page { position: relative; height: 100%; padding: 64px 64px 56px; display: flex; flex-direction: column; }
 .top { display: flex; align-items: center; justify-content: space-between; }
 .top .logo svg { height: 54px; width: auto; display: block; }
-.top .count { font-size: 22px; color: #6b665d; }
+.top .count { font-size: 22px; color: #5a5a5a; }
 .deco { position: absolute; z-index: 0; pointer-events: none; }
 .deco svg { width: 100%; height: 100%; display: block; }
-.kicker { font-size: 22px; color: #6b665d; margin-top: 44px; }
+.kicker { font-size: 22px; color: #5a5a5a; margin-top: 44px; }
 h1 { font-size: 84px; margin-top: 14px; position: relative; z-index: 1; }
 .tagline { font-size: 31px; font-weight: 700; margin-top: 22px; max-width: 760px; line-height: 1.15; position: relative; z-index: 1; }
 .grid { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; position: relative; z-index: 1; }
@@ -65,20 +67,20 @@ h1 { font-size: 84px; margin-top: 14px; position: relative; z-index: 1; }
 .icon.dark { color: #fff; }
 .name { font-size: 30px; font-weight: 850; font-stretch: 85%; line-height: 1.02; }
 .meta { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
-.role { font-size: 15px; background: var(--yellow); padding: 4px 8px; border-radius: 6px; font-weight: 700; }
+.role { font-size: 20px; background: var(--yellow); padding: 4px 8px; border-radius: 6px; font-weight: 700; }
 .stars { font-size: 20px; font-weight: 800; white-space: nowrap; }
 .stars b { color: var(--orange); }
-.what { font-size: 21px; line-height: 1.24; margin-top: 12px; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.repo { font-size: 14px; color: #6b665d; text-transform: none; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bottom { margin-top: auto; display: flex; align-items: center; gap: 18px; font-size: 17px; position: relative; z-index: 1; }
+.what { font-size: 22px; line-height: 1.22; margin-top: 10px; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.repo { font-size: 20px; color: #5a5a5a; text-transform: none; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom { margin-top: auto; display: flex; align-items: center; gap: 18px; font-size: 20px; position: relative; z-index: 1; }
 .battery { display: flex; gap: 6px; border: 3px solid var(--ink); border-radius: 8px; padding: 4px; }
 .battery i { width: 26px; height: 22px; border-radius: 3px; background: #ddd8cc; display: block; }
 .battery i.on:nth-child(4n+1) { background: var(--yellow); } .battery i.on:nth-child(4n+2) { background: var(--pink); }
 .battery i.on:nth-child(4n+3) { background: var(--orange); } .battery i.on:nth-child(4n+4) { background: var(--ink); }
-.bottom .note { color: #6b665d; flex: 1; }
+.bottom .note { color: #5a5a5a; flex: 1; }
 .next { width: 64px; height: 64px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 34px; font-weight: 900; }
 /* capa */
-.cover h1 { font-size: 148px; margin-top: 50px; max-width: 900px; }
+.cover h1 { font-size: 148px; line-height: 1.08; margin-top: 50px; max-width: 900px; }
 .cover .sub { font-size: 38px; font-weight: 700; line-height: 1.15; margin-top: 34px; max-width: 760px; }
 .chips { display: flex; flex-wrap: nowrap; gap: 12px; margin-top: 36px; }
 .chip { border: 3px solid var(--ink); border-radius: 999px; padding: 10px 22px; font-size: 22px; background: #fff; font-weight: 700; }
@@ -114,7 +116,7 @@ function card(s: SkillsCarousel["teams"][number]["skills"][number], i: number): 
   <div class="name">${escapeHtml(s.name)}</div></div>
   <div class="meta"><span class="mono role">${escapeHtml(s.role)}</span><span class="stars"><b>★</b> ${formatStars(s.stars)}</span></div>
   <p class="what">${escapeHtml(s.what)}</p>
-  <div class="mono repo">github.com/${escapeHtml(s.repo)}</div>
+  <div class="mono repo">${escapeHtml(s.repo)}</div>
 </div>`;
 }
 
