@@ -88,6 +88,7 @@ h1 { font-size: 84px; margin-top: 14px; position: relative; z-index: 1; }
 .points li { list-style: none; font-size: 44px; font-weight: 600; line-height: 1.2; padding-left: 58px; position: relative; max-width: 900px; }
 .points li::before { content: ""; position: absolute; left: 0; top: 10px; width: 34px; height: 26px; background: var(--pink); transform: skewX(-18deg); border: 3px solid var(--ink); }
 .warn { margin-top: 56px; font-size: 26px; font-weight: 700; border: 3px solid var(--ink); border-radius: 18px; padding: 20px 26px; background: var(--yellow); max-width: 900px; position: relative; z-index: 1; }
+.site { text-transform: none; margin-top: 28px; font-size: 34px; letter-spacing: 0.04em; position: relative; z-index: 1; }
 .follow { margin-top: 80px; font-size: 72px; font-weight: 900; font-stretch: 80%; position: relative; z-index: 1; }
 `;
 
@@ -134,7 +135,7 @@ export function buildSkillsCarouselHtml(c: SkillsCarousel): string[] {
 <div class="bottom">${battery(0, teams)}<span class="mono note">carregando seu time</span><span class="next">→</span></div>`, "cover", n++, total));
 
   if (c.intro) {
-    pages.push(page(`${deco(260, -30, 1010, -10)}
+    pages.push(page(`
 <h1 class="display">${marks(c.intro.title)}</h1>
 <ul class="points">${c.intro.points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
 <div class="warn">${escapeHtml(c.intro.warning)}</div>
@@ -154,6 +155,7 @@ export function buildSkillsCarouselHtml(c: SkillsCarousel): string[] {
 <h1 class="display">${marks(c.final.title)}</h1>
 <ul class="points">${c.final.points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
 <div class="follow">Siga <span class="hl hl-p">@cruznews.ai</span></div>
+<div class="mono site">cruznews.com.br</div>
 <div class="bottom">${battery(teams, teams)}<span class="mono note">skill de terceiro: confira o código antes de instalar</span></div>`, "text", n++, total));
 
   return pages;

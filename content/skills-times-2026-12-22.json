@@ -3,8 +3,8 @@
   "stars_at": "2026-12-22",
   "cover": {
     "kicker": "Guia cruznews · 24 repositórios",
-    "title": "Monte seu [y:time de IA] com [p:24 skills] e pacotes do Claude",
-    "subtitle": "4 times de 6. Código aberto no GitHub. Duas pedem serviço pago (avisado no card)."
+    "title": "Monte seu [y:time de IA] com [p:skills] do Claude",
+    "subtitle": "24 repositórios em 4 times. Código aberto no GitHub."
   },
   "intro": {
     "title": "Skill é um [y:manual] que o Claude lê na hora certa",
@@ -110,7 +110,7 @@
           "repo": "ScrapeCreators/social-media-research-skills",
           "role": "Concorrência",
           "stars": 9973,
-          "what": "Acha posts fora da curva e analisa concorrentes. Pede chave paga da ScrapeCreators."
+          "what": "Acha posts fora da curva. Pede chave paga da ScrapeCreators."
         }
       ]
     },
@@ -217,9 +217,9 @@
     "title": "Salva pra montar [y:seu time de IA] depois",
     "points": [
       "Os 24 repositórios estão na legenda, por time.",
-      "Todo dia tem skill nova em alta por aqui.",
+      "Todo dia: novidades de Claude, ChatGPT e skills em alta.",
       "Manda pra quem vive pedindo dica de IA."
     ]
   },
-  "caption": "24 skills e pacotes do Claude pra montar seu time de IA. Salva esse post pra não perder.\n\nSkill é um pacote de instruções que o Claude usa sozinho quando a tarefa pede. Separei 24 repositórios abertos no GitHub (alguns são pacotes com várias skills), em 4 times:\n\nTime de criação\n• Taste: github.com/Leonxlnx/taste-skill\n• Archify: github.com/tt-a1i/archify\n• Video Shotcraft: github.com/Vincentwei1021/video-shotcraft\n• Brag: github.com/latent-spaces/brag\n• Stickman Director: github.com/doorlessai/stickman-video-director\n• Cinetic: github.com/Leonxlnx/cinetic\n\nTime de marketing\n• Last 30 Days: github.com/mvanhorn/last30days-skill\n• Marketing Skills: github.com/coreyhaines31/marketingskills\n• Distilly: github.com/titanwings/distilly\n• Prompt Master: github.com/nidhinjs/prompt-master\n• Open SEO: github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills\n• Social Research: github.com/ScrapeCreators/social-media-research-skills\n\nTime de código\n• Superpowers: github.com/obra/superpowers\n• gstack: github.com/garrytan/gstack\n• Understand Anything: github.com/KnowifyLab/Understand-Anything\n• I Have ADHD: github.com/ayghri/i-have-adhd\n• Planning with Files: github.com/OthmanAdi/planning-with-files\n• Elephant-Goldfish: github.com/google/elephant-goldfish-model\n\nTime de produtividade\n• Document Skills: github.com/anthropics/skills\n• Claude Mem: github.com/thedotmack/claude-mem\n• Scientific Skills: github.com/K-Dense-AI/scientific-agent-skills\n• Obsidian Skills: github.com/obsidianmd/obsidian-skills\n• NotebookLM Py: github.com/teng-lin/notebooklm-py\n• Skill Seekers: github.com/yusufkaraaslan/Skill_Seekers\n\nEstrelas lidas no GitHub em 22/12/2026. São projetos de terceiros: confira o código antes de instalar. Open SEO e Social Research usam serviço pago (Ryze AI e ScrapeCreators).\n\nQual time você montaria primeiro? Conta aqui nos comentários.\n\n#claude #claudecode #skills #inteligenciaartificial #ia #produtividade #ferramentasdeia"
+  "caption": "24 skills e pacotes do Claude pra montar seu time de IA. Salva esse post pra não perder.\n\nSkill é um pacote de instruções que o Claude usa sozinho quando a tarefa pede. Separei 24 repositórios abertos no GitHub (alguns são pacotes com várias skills), em 4 times:\n\nTime de criação\n• Taste: github.com/Leonxlnx/taste-skill\n• Archify: github.com/tt-a1i/archify\n• Video Shotcraft: github.com/Vincentwei1021/video-shotcraft\n• Brag: github.com/latent-spaces/brag\n• Stickman Director: github.com/doorlessai/stickman-video-director\n• Cinetic: github.com/Leonxlnx/cinetic\n\nTime de marketing\n• Last 30 Days: github.com/mvanhorn/last30days-skill\n• Marketing Skills: github.com/coreyhaines31/marketingskills\n• Distilly: github.com/titanwings/distilly\n• Prompt Master: github.com/nidhinjs/prompt-master\n• Open SEO: github.com/Ryze-AI-Adgent/open-seo-mcp-claude-skills\n• Social Research: github.com/ScrapeCreators/social-media-research-skills\n\nTime de código\n• Superpowers: github.com/obra/superpowers\n• gstack: github.com/garrytan/gstack\n• Understand Anything: github.com/KnowifyLab/Understand-Anything\n• I Have ADHD: github.com/ayghri/i-have-adhd\n• Planning with Files: github.com/OthmanAdi/planning-with-files\n• Elephant-Goldfish: github.com/google/elephant-goldfish-model\n\nTime de produtividade\n• Document Skills: github.com/anthropics/skills\n• Claude Mem: github.com/thedotmack/claude-mem\n• Scientific Skills: github.com/K-Dense-AI/scientific-agent-skills\n• Obsidian Skills: github.com/obsidianmd/obsidian-skills\n• NotebookLM Py: github.com/teng-lin/notebooklm-py\n• Skill Seekers: github.com/yusufkaraaslan/Skill_Seekers\n\nEstrelas lidas no GitHub em 22/12/2026. São projetos de terceiros: confira o código antes de instalar. Open SEO e Social Research usam serviço pago (Ryze AI e ScrapeCreators).\n\nQual time você montaria primeiro? Conta aqui nos comentários.\n\nTodo dia tem novidade de Claude, Claude Code, ChatGPT e skills em alta. Site: cruznews.com.br (link na bio).\n\n#claude #claudecode #skills #inteligenciaartificial #ia #produtividade #ferramentasdeia"
 }
