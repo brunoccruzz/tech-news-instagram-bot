@@ -10,7 +10,7 @@ import { renderCarousel } from "../render/render";
 import { uploadImages } from "../storage";
 import { alert, formatPreview, sendAlbum, sendApproval, sendMessage } from "../telegram";
 import { buildCaption } from "../write/caption";
-import { writePost } from "../write";
+import { repoName, writePost } from "../write";
 
 const log = logger("generate");
 
@@ -30,13 +30,31 @@ async function main(): Promise<void> {
   try {
     const content = await writePost(article);
     const caption = buildCaption(content);
+    const skill = article.theme === "skills" ? (await repo.getSkills([repoName(article.url)]))[0] : undefined;
     postId = await repo.insertPost({
       article_id: article.id,
       headline: content.headline,
-      slides: { ...content, caption: undefined },
+      slides: {
+        ...content,
+        caption: undefined,
+        // Dados da skill pro site (aba Skills); install só se veio do README
+        skill: skill
+          ? {
+              name: skill.name,
+              purpose: skill.purpose ?? undefined,
+              stars: skill.stars,
+              stars_at: skill.stars_checked_at,
+              stars_week: skill.stars_growth_7d ?? undefined,
+              install: skill.install_command ?? undefined,
+            }
+          : undefined,
+      },
       caption,
       image_urls: [],
       status: "draft",
+      theme: article.theme ?? null,
+      repo_url: article.theme === "skills" ? article.url.replace(/^http:/, "https:") : null,
+      trend_reason: article.trend_reason ?? null,
     });
 
     // Passo 4: render

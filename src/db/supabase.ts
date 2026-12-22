@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Article, Post, Repo } from "./types";
+import type { Article, Post, Repo, SkillRow } from "./types";
 
 export type { SupabaseClient };
 
@@ -91,5 +91,20 @@ export class SupabaseRepo implements Repo {
       source_country: p.articles?.source_country ?? "INT",
       title: p.articles?.title ?? p.headline,
     }));
+  }
+
+  async getSkills(fullNames: string[]) {
+    if (fullNames.length === 0) return [];
+    return (check(await this.db.from("skills").select("*").in("full_name", fullNames), "getSkills") ?? []) as SkillRow[];
+  }
+
+  async skills() {
+    return (check(await this.db.from("skills").select("*").order("stars", { ascending: false }), "skills") ?? []) as SkillRow[];
+  }
+
+  async upsertSkills(skills: SkillRow[]) {
+    if (skills.length === 0) return;
+    const rows = skills.map((s) => ({ ...s, updated_at: new Date().toISOString() }));
+    check(await this.db.from("skills").upsert(rows, { onConflict: "full_name" }), "upsertSkills");
   }
 }

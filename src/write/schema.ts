@@ -38,6 +38,9 @@ export const postContentSchema = z
     // Cena conceitual para gerar a foto de fundo por IA (opcional para não quebrar posts antigos)
     image_prompt: z.string().min(10).max(400).optional(),
     source: z.object({ name: z.string().min(1), url: z.url() }),
+    // Definidos pelo código (nunca pelo LLM): tema do perfil e, em skills, o repositório
+    theme: z.enum(["skills", "claude", "claude-code", "chatgpt"]).nullish(),
+    repo: z.object({ full_name: z.string(), trend_reason: z.string() }).nullish(),
   })
   .superRefine((post, ctx) => {
     const headline = post.headline.toLowerCase();

@@ -8,6 +8,10 @@ export interface Source {
   /** Editoria padrão; a curadoria pode reclassificar. */
   category: Category;
   enabled?: boolean;
+  /** Fonte oficial da empresa (Anthropic, OpenAI): novidade dela vale mesmo sem repercussão. */
+  official?: boolean;
+  /** Prefixo no título, pra feeds cujo título sozinho não diz nada (ex: "v2.3.1"). */
+  titlePrefix?: string;
 }
 
 // Validar com `npm run dev:collect` de vez em quando: feeds mudam de endereço.
@@ -33,20 +37,26 @@ export const SOURCES: Source[] = [
   { name: "TechCrunch IA", url: "https://techcrunch.com/category/artificial-intelligence/feed/", country: "INT", category: "ia" },
   { name: "The Verge IA", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", country: "INT", category: "ia" },
   { name: "MIT Technology Review IA", url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", country: "INT", category: "ia" },
-  { name: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", country: "INT", category: "ia" },
+  // Labs fora dos temas do perfil: desligados desde o foco em Claude/ChatGPT/skills
+  { name: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", country: "INT", category: "ia", enabled: false },
   // Anthropic não tem RSS oficial: feed gerado pela comunidade a partir de anthropic.com/news
-  { name: "Anthropic", url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", country: "INT", category: "ia" },
-  { name: "Google Gemini", url: "https://blog.google/products/gemini/rss/", country: "INT", category: "ia" },
-  { name: "Mistral AI", url: "https://mistral.ai/rss.xml", country: "INT", category: "ia" },
-  { name: "Microsoft AI", url: "https://www.microsoft.com/en-us/ai/blog/feed/", country: "INT", category: "ia" },
-  { name: "OpenAI", url: "https://openai.com/news/rss.xml", country: "INT", category: "ia" },
-  { name: "Google AI", url: "https://blog.google/technology/ai/rss/", country: "INT", category: "ia" },
-  { name: "NVIDIA", url: "https://blogs.nvidia.com/feed/", country: "INT", category: "hardware" },
+  { name: "Anthropic", url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", country: "INT", category: "ia", official: true },
+  // Blog e changelog do Claude (claude.com), também via feeds da comunidade
+  { name: "Claude", url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_claude.xml", country: "INT", category: "ia", official: true },
+  { name: "Claude Changelog", url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_claude_changelog.xml", country: "INT", category: "ia", official: true },
+  // Versões do Claude Code (GitHub releases): a curadoria só aproveita as que trazem recurso novo
+  { name: "Claude Code", url: "https://github.com/anthropics/claude-code/releases.atom", country: "INT", category: "ia", official: true, titlePrefix: "Claude Code " },
+  { name: "Google Gemini", url: "https://blog.google/products/gemini/rss/", country: "INT", category: "ia", enabled: false },
+  { name: "Mistral AI", url: "https://mistral.ai/rss.xml", country: "INT", category: "ia", enabled: false },
+  { name: "Microsoft AI", url: "https://www.microsoft.com/en-us/ai/blog/feed/", country: "INT", category: "ia", enabled: false },
+  { name: "OpenAI", url: "https://openai.com/news/rss.xml", country: "INT", category: "ia", official: true },
+  { name: "Google AI", url: "https://blog.google/technology/ai/rss/", country: "INT", category: "ia", enabled: false },
+  { name: "NVIDIA", url: "https://blogs.nvidia.com/feed/", country: "INT", category: "hardware", enabled: false },
 
-  // Mundo: cyber
-  { name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", country: "INT", category: "cyber" },
-  { name: "The Hacker News", url: "https://feeds.feedburner.com/TheHackersNews", country: "INT", category: "cyber" },
-  { name: "CISA", url: "https://www.cisa.gov/cybersecurity-advisories/all.xml", country: "INT", category: "cyber" },
+  // Mundo: cyber (desligado: o foco agora é Claude, Claude Code, ChatGPT e skills)
+  { name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", country: "INT", category: "cyber", enabled: false },
+  { name: "The Hacker News", url: "https://feeds.feedburner.com/TheHackersNews", country: "INT", category: "cyber", enabled: false },
+  { name: "CISA", url: "https://www.cisa.gov/cybersecurity-advisories/all.xml", country: "INT", category: "cyber", enabled: false },
 ];
 
 export const CATEGORY_LABEL: Record<Category, string> = {

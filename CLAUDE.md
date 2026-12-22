@@ -210,7 +210,7 @@ Se o JSON vier inválido, tentar de novo até 2 vezes. Se falhar, marcar `failed
 
 Validar cada URL na Fase 1 (algumas podem ter mudado).
 
-Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-feeds`. Foco: **só IA** (`POST_CATEGORIES` em `src/curate/index.ts`), priorizando as notícias com mais repercussão (quantas fontes deram o mesmo assunto, `src/curate/coverage.ts`).
+Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-feeds`. **Foco desde 22/12: só ferramentas de IA, em 4 temas** (`src/config/themes.ts`): Skills, Claude, Claude Code e ChatGPT. Cada post sai com `posts.theme`. Fontes oficiais (blog e changelog do Claude via feeds da comunidade, releases do Claude Code, OpenAI) valem como 3 fontes de repercussão. Skills vêm da busca do GitHub (`src/collect/skills.ts`: repositórios de até 30 dias, 300+ estrelas, com licença, ordenados por estrelas/dia) e alimentam a tabela `skills` (aba Skills do site, `src/skills/catalog.ts`). Para ver o que o bot escolheria agora sem gerar post: workflow `check-curation`.
 
 - **Brasil:** Tecnoblog, Canaltech, Olhar Digital (geral e IA), InfoMoney IA, g1 Tecnologia, Not Journal (geral, a curadoria filtra). TecMundo e CISO Advisor desativados (feed vazio / bloqueio 403)
 - **Mundo, tech e IA:** The Verge (geral e IA), TechCrunch (geral e IA), MIT Technology Review IA, Ars Technica, blogs oficiais (OpenAI, Google AI, Gemini, Google DeepMind, Mistral, Microsoft AI, NVIDIA). Anthropic via feed da comunidade (sem RSS oficial). **Lançamentos dos labs de IA têm prioridade máxima** (prompt + `src/curate/labs.ts`)

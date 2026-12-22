@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { CATEGORY_COLOR, logoSvg, wordmark } from "../config/brand";
 import { CATEGORY_LABEL } from "../config/sources";
+import { THEMES } from "../config/themes";
 import { escapeHtml } from "../lib/text";
 import type { BackgroundPhoto } from "../images";
 import type { PostContent } from "../write/schema";
@@ -66,7 +67,7 @@ export function buildSlidesHtml(post: PostContent, brand: Brand, photo?: Backgro
   const base = {
     CSS: css(),
     ACCENT: CATEGORY_COLOR[post.category],
-    CATEGORY: escapeHtml(CATEGORY_LABEL[post.category]),
+    CATEGORY: escapeHtml(post.theme ? THEMES[post.theme] : CATEGORY_LABEL[post.category]),
     NOME_PERFIL: wordmark(brand.name),
     HANDLE: escapeHtml(brand.handle),
     LOGO: logoSvg(),
@@ -101,7 +102,12 @@ export function buildSlidesHtml(post: PostContent, brand: Brand, photo?: Backgro
     ...base,
     INDEX: String(total).padStart(2, "0"),
     TOTAL: String(total).padStart(2, "0"),
-    SOURCE: escapeHtml(post.source.name),
+    SOURCE_LABEL: post.repo ? "Repositório" : "Fonte",
+    SOURCE: escapeHtml(post.repo ? post.repo.full_name : post.source.name),
+    SOURCE_NOTE: post.repo
+      ? "Skill de terceiro em alta no GitHub. Confira o código antes de instalar. Link na bio."
+      : "Notícia repassada a partir da reportagem original. Link completo na bio.",
+    SOURCE_SIZE: (post.repo ? post.repo.full_name : post.source.name).length > 18 ? 64 : 96,
   });
 
   return [cover, ...inner, final];
