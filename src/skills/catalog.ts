@@ -113,7 +113,8 @@ export async function updateCatalog(repo: Repo, repos: RepoInfo[], now = new Dat
       summary: old?.summary ?? sum?.summary ?? null,
       purpose: old?.purpose ?? sum?.purpose ?? null,
       area: old?.area ?? sum?.area ?? null,
-      removed_at: null,
+      // Quem foi tirado (revisão manual ou repositório sumido) continua fora mesmo voltando na busca
+      removed_at: old?.removed_at ?? null,
       description: r.description ?? "",
       repo_url: r.html_url.replace(/^http:/, "https:"),
       stars: r.stargazers_count,

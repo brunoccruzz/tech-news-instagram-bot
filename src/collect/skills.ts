@@ -126,6 +126,9 @@ export const DENIED_REPOS = new Set(
     "artemnovitckii/claude-animation-skills",
     "browser-act/skills",
     "arjun988/blender-skills",
+    // Revisão de 22/12: lê o X por Tor e espelhos; app de vídeo, não skill
+    "jonnyhlkw/muse-xkit",
+    "nexu-io/opentv",
   ].map((r) => r.toLowerCase()),
 );
 const DENIED_PATTERN = /(bypass|anti-?bot|captcha|undetect|cloudflare.?solver|recreate the visual styles)/i;

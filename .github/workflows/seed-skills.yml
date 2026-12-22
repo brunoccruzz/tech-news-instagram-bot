@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "seed:skills (carrossel) ou seed:sweep (varredura)"
+        description: "seed:skills (carrossel), seed:sweep (varredura) ou seed:review (revisão manual)"
         type: choice
-        options: [seed:skills, seed:sweep]
+        options: [seed:skills, seed:sweep, seed:review]
         default: seed:skills
       carousel:
         description: "JSON do carrossel em content/"

@@ -26,6 +26,7 @@
     "check:curation": "tsx src/jobs/check-curation.ts",
     "seed:skills": "tsx src/jobs/seed-skills.ts",
     "seed:sweep": "tsx src/jobs/seed-sweep.ts",
+    "seed:review": "tsx src/jobs/seed-review.ts",
     "quality:test": "tsx src/jobs/quality-test.ts",
     "site:takedown": "tsx src/jobs/takedown.ts"
   },

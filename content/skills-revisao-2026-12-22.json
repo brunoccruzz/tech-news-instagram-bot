@@ -1,0 +1,140 @@
+{
+  "reviewed_at": "2026-12-22",
+  "criterio": "Mesmo da varredura: precisa ser skill de verdade, ter licença e documentação, e não pode burlar proteção, imitar marca ou existir só pra vender um serviço.",
+  "keep": [
+    {
+      "full_name": "deadinternetstudios/unslop-godot",
+      "area": "codigo",
+      "summary": "Acha erros de GDScript e de conexões de cena em jogos Godot 4 e testa as correções numa cópia do jogo, sem você colar log no chat.",
+      "purpose": "Pra quem faz jogo em Godot com agente e quer que ele confira a correção antes de dizer que está pronto.",
+      "when_to_use": ["Quando o agente diz que corrigiu um bug do jogo e você quer prova", "Antes de exportar o jogo, pra pegar erros que só aparecem no build", "Pra revisar cenas e scripts de um projeto Godot 4 herdado"],
+      "example": "Use o unslop-godot pra checar por que o menu de pausa para de responder.",
+      "cautions": ["Só Godot 4", "Precisa de Node.js pra rodar os comandos"],
+      "works_with": ["Claude Code", "Codex", "Cursor"]
+    },
+    {
+      "full_name": "ndragun92/gamedev-craft",
+      "area": "codigo",
+      "summary": "20 skills de desenvolvimento de jogos e 60 lições de quem lançou dois jogos de navegador: do conceito ao demo, diagnóstico e revisão antes de lançar.",
+      "purpose": "Pra quem está fazendo um jogo com agente e quer um roteiro de etapas em vez de pedir tudo de uma vez.",
+      "when_to_use": ["Pra escrever o conceito e fechar o escopo do primeiro demo jogável", "Quando algo no jogo parece errado e você não sabe o porquê", "Pra uma auditoria do jogo antes de mostrar em público"],
+      "example": "Use o gamedev-craft-audit e me diga o que falta pro demo público, com um teste pra cada item.",
+      "cautions": [],
+      "works_with": ["Claude Code", "Codex"]
+    },
+    {
+      "full_name": "o2eg/prompt-and-agent-engineering",
+      "area": "codigo",
+      "summary": "Livro prático de engenharia de prompt e desenvolvimento com agentes, com 16 skills tiradas dele, como auditoria de testes e entrada em projeto novo.",
+      "purpose": "Pra times que já usam agente no código e querem menos retrabalho: escopo, revisão e testes confiáveis.",
+      "when_to_use": ["Ao entrar num projeto novo e querer que o agente monte o mapa do código", "Pra conferir se os testes escritos pelo agente pegam erro de verdade", "Pra organizar regras de projeto num AGENTS.md"],
+      "example": "Use o test-audit e me diga qual teste falharia se o login começasse a aceitar senha vazia.",
+      "cautions": ["O livro tem versão em inglês, mas o README abre em russo"],
+      "works_with": ["Claude Code", "Codex"]
+    },
+    {
+      "full_name": "nexu-io/opengame",
+      "area": "codigo",
+      "summary": "Skill de entrada de uma plataforma aberta pra criar jogos com agente, com 25 modelos jogáveis, testes automáticos e trailers.",
+      "purpose": "Pra quem quer prototipar um jogo a partir de um modelo pronto e trocar arte e mecânicas por prompt.",
+      "when_to_use": ["Pra começar um jogo a partir de um modelo jogável", "Pra gerar capa e trailer de gameplay", "Pra testar balanceamento sem jogar à mão"],
+      "example": "Use o opengame pra criar um jogo de plataforma em pixel art a partir de um modelo.",
+      "cautions": ["A skill é a porta de uma plataforma maior; a versão na nuvem e alguns recursos são pagos", "A configuração local passa por um servidor MCP e várias dependências"],
+      "works_with": ["Claude Code", "Codex", "Gemini CLI"]
+    },
+    {
+      "full_name": "jaksenc/icon-design",
+      "area": "design",
+      "summary": "Desenha ícones no estilo dos que seu app já usa, corrige ícone torto e audita uma pasta de SVGs, conferindo em tamanho real no claro e no escuro.",
+      "purpose": "Pra quem faz interface e precisa de ícones coerentes sem abrir um programa de design.",
+      "when_to_use": ["Quando falta um ícone e ele precisa combinar com os existentes", "Pra corrigir ícone fora do centro na barra de ferramentas", "Pra revisar uma pasta inteira de SVGs"],
+      "example": "Use o icon-design e desenhe um ícone de exportar no mesmo estilo dos outros da pasta icons/.",
+      "cautions": [],
+      "works_with": ["Claude Code", "Codex", "Cursor"]
+    },
+    {
+      "full_name": "jamesdimachkie/make-the-film",
+      "area": "design",
+      "summary": "Skill curta (57 linhas) que guia o agente a fazer filmes curtos e animações do zero em código, com som sincronizado e sem modelos prontos.",
+      "purpose": "Pra quem quer um vídeo animado feito em código e prefere deixar as escolhas criativas com você.",
+      "when_to_use": ["Pra um vídeo curto de anúncio ou abertura feito em código", "Quando você quer animação com som no mesmo compasso", "Pra testar estilos visuais diferentes sem ferramenta de vídeo"],
+      "example": "Use o make-the-film e faça um filme de 20 segundos de uma gota caindo e virando onda, com som.",
+      "cautions": ["Render de vídeo pode levar tempo e usar bastante a máquina"],
+      "works_with": ["Claude Code", "Codex", "Cursor", "Gemini CLI", "GitHub Copilot"]
+    },
+    {
+      "full_name": "moh4696/inkworks-skill",
+      "area": "design",
+      "summary": "Cria páginas 3D interativas que explicam como uma máquina funciona, no visual de desenho técnico, tudo em código (three.js).",
+      "purpose": "Pra professores, estudantes e quem explica produto e quer mostrar o mecanismo funcionando.",
+      "when_to_use": ["Pra explicar como um motor, uma bomba ou um mecanismo funciona", "Pra material de aula interativo", "Pra uma página de produto que mostra o funcionamento"],
+      "example": "Use o inkworks e faça uma página 3D interativa mostrando como funciona um motor de 4 tempos.",
+      "cautions": [],
+      "works_with": ["Claude Code", "Codex", "Cursor", "Gemini CLI"]
+    },
+    {
+      "full_name": "tielixir/blender-anything",
+      "area": "design",
+      "summary": "Você grava um lugar com o celular e o agente reconstrói no Blender em tamanho real, com câmera, luz e uma lista do que foi medido e do que foi estimado.",
+      "purpose": "Pra arquitetura, interiores e efeitos visuais que precisam de uma cena real dentro do Blender.",
+      "when_to_use": ["Pra levar um cômodo real pro Blender em escala", "Pra encaixar um objeto 3D num vídeo gravado", "Pra medir um ambiente a partir de um vídeo"],
+      "example": "Reconstrua esta sala no Blender a partir do vídeo sala.mp4; os pisos têm 60 cm.",
+      "cautions": ["Precisa de Blender 5, ffmpeg e Python 3.10+", "Os quadros do vídeo vão pro provedor do agente"],
+      "works_with": ["Claude Code"]
+    },
+    {
+      "full_name": "prithvi-web/cinematic-city-blender",
+      "area": "design",
+      "summary": "Um filme 8K de Manhattan feito só com código no Blender, com o guia de 15 capítulos e uma skill pra fazer o mesmo na sua cena.",
+      "purpose": "Pra quem quer aprender a montar uma cena cinematográfica em código no Blender, passo a passo.",
+      "when_to_use": ["Pra estudar como montar câmera, luz e detalhes de uma cena 3D", "Pra criar uma cena de cidade sem baixar modelos prontos", "Como referência de render em computador comum"],
+      "example": "Use a skill do cinematic-city e monte um plano aéreo de uma rua com prédios e carros.",
+      "cautions": ["Render em alta resolução leva horas"],
+      "works_with": ["Claude Code"]
+    },
+    {
+      "full_name": "charliedreemur/anyone3d",
+      "area": "design",
+      "summary": "Transforma um retrato numa cabeça 3D editável no Blender, com expressões contínuas como sorrir, abrir a boca e piscar.",
+      "purpose": "Pra quem faz personagens 3D e quer partir de uma foto em vez de modelar do zero.",
+      "when_to_use": ["Pra criar uma cabeça 3D com expressões a partir de um retrato", "Pra testar rig facial no Blender", "Pra personagens de jogo ou animação"],
+      "example": "Use o anyone3d com a foto retrato.jpg e gere a cabeça com sorriso leve.",
+      "cautions": ["Use só foto sua ou com autorização da pessoa", "Usa a geração de imagem da OpenAI (paga) e, opcional, o Tripo"],
+      "works_with": ["Codex"]
+    },
+    {
+      "full_name": "maobao-ai/banana3-25d-parallax",
+      "area": "design",
+      "summary": "Transforma uma imagem parada num vídeo curto com efeito de profundidade (2.5D), separando a imagem em camadas e movendo a câmera.",
+      "purpose": "Pra quem faz post e vídeo curto e quer movimento a partir de uma imagem só.",
+      "when_to_use": ["Pra animar uma ilustração ou foto pra redes sociais", "Pra um fundo animado com efeito de profundidade", "Pra testar movimentos de câmera numa imagem"],
+      "example": "Use o banana3-25d-parallax e faça um vídeo de 8 segundos desta ilustração com câmera em oito.",
+      "cautions": ["Feita pro gerador de imagem do Google Antigravity (Nano Banana 3)", "README em chinês, com versão em inglês"],
+      "works_with": ["Google Antigravity"]
+    },
+    {
+      "full_name": "intelfy-co/virality-skills",
+      "area": "design",
+      "summary": "Quatro skills pra jogos de Roblox: miniaturas e ícones com base nos jogos mais jogados do nicho, interface no Figma, efeitos visuais e ajuste de progressão.",
+      "purpose": "Pra quem cria jogo no Roblox e quer capa e interface que chamem clique.",
+      "when_to_use": ["Pra fazer a miniatura e o ícone de um jogo de Roblox", "Pra montar a interface do jogo no Figma", "Pra colocar efeitos visuais prontos no Roblox Studio"],
+      "example": "Use o roblox-thumbnails e faça três miniaturas pro meu jogo de corrida.",
+      "cautions": ["Depende da API e do catálogo da NAAG Studio, de uma empresa", "Confere se há versão nova a cada tarefa e pede antes de atualizar"],
+      "works_with": ["Claude Code"]
+    },
+    {
+      "full_name": "mikutyan4/p-accept",
+      "area": "pesquisa",
+      "summary": "Compara seu artigo com artigos aceitos na conferência que você quer e dá uma estimativa de aceitação e uma revisão pra melhorar o texto.",
+      "purpose": "Pra quem vai submeter artigo de IA (ICLR, NeurIPS, ICML) e quer um parecer antes de esperar meses.",
+      "when_to_use": ["Antes de submeter um artigo a uma conferência de IA", "Pra ver se o problema é a ideia ou as evidências", "Pra comparar seu rascunho com artigos aceitos da área"],
+      "example": "Use o p-accept com rascunho.pdf e compare com os aceitos no ICLR do ano passado.",
+      "cautions": ["Estimativa de IA, não substitui a revisão de verdade", "Consome bastante token por análise"],
+      "works_with": ["Claude Code", "Codex", "Cursor", "Gemini CLI"]
+    }
+  ],
+  "remove": [
+    { "full_name": "jonnyhlkw/muse-xkit", "reason": "Lê o X sem API passando por Tor, espelhos e buscadores: contorna as regras e proteções da plataforma." },
+    { "full_name": "nexu-io/opentv", "reason": "É um aplicativo de vídeo com MCP, não uma skill pra instalar; as skills só funcionam dentro do app." }
+  ]
+}
