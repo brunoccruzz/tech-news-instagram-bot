@@ -16,7 +16,11 @@ export const HEIGHT = 1350;
 
 /** Gera um JPEG 1080x1350 por slide (o Instagram só aceita JPEG). Devolve os caminhos. */
 export async function renderCarousel(post: PostContent, outDir: string, photo?: BackgroundPhoto): Promise<string[]> {
-  const pages = buildSlidesHtml(post, brand(), photo);
+  return renderPages(buildSlidesHtml(post, brand(), photo), outDir);
+}
+
+/** Renderiza páginas HTML prontas em JPEGs 1080x1350, na ordem. */
+export async function renderPages(pages: string[], outDir: string): Promise<string[]> {
   const tmp = mkdtempSync(join(tmpdir(), "carrossel-"));
   mkdirSync(outDir, { recursive: true });
 

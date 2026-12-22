@@ -104,10 +104,26 @@ export class LocalRepo implements Repo {
     return [...(this.load().skills ?? [])].sort((a, b) => b.stars - a.stars);
   }
 
+  async staleSkills(limit: number) {
+    return (this.load().skills ?? [])
+      .filter((s) => !s.removed_at)
+      .sort((a, b) => a.stars_checked_at.localeCompare(b.stars_checked_at))
+      .slice(0, limit);
+  }
+
+  async updateSkill(fullName: string, patch: Partial<SkillRow>) {
+    const data = this.load();
+    data.skills = (data.skills ?? []).map((s) => (s.full_name === fullName ? { ...s, ...patch, updated_at: new Date().toISOString() } : s));
+    this.save(data);
+  }
+
   async upsertSkills(skills: SkillRow[]) {
     const data = this.load();
     const map = new Map((data.skills ?? []).map((s) => [s.full_name, s]));
-    for (const s of skills) map.set(s.full_name, { ...map.get(s.full_name), ...s, updated_at: new Date().toISOString() });
+    for (const s of skills) {
+      const old = map.get(s.full_name);
+      map.set(s.full_name, { ...old, ...s, first_seen_at: old?.first_seen_at ?? new Date().toISOString(), updated_at: new Date().toISOString() });
+    }
     data.skills = [...map.values()];
     this.save(data);
   }
