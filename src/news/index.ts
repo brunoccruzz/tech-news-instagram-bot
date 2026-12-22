@@ -1,3 +1,4 @@
+import { publisherName } from "../config/publisher";
 // Monta uma notícia pro blog: lê a fonte, escreve, checa contra a fonte e escolhe a foto.
 // Usado pela rodada normal (generate) e pelo teste de qualidade (quality-test).
 import { hoursAgo } from "../collect";
@@ -38,7 +39,7 @@ async function otherSources(repo: Repo, article: Article): Promise<{ name: strin
   for (const r of recent) {
     if (seen.has(r.source_name) || !/^https:\/\//.test(r.url) || !sameStory(article.title, r.title)) continue;
     seen.add(r.source_name);
-    out.push({ name: r.source_name, url: r.url });
+    out.push({ name: publisherName(r.source_name), url: r.url });
   }
   return out.slice(0, 4);
 }
@@ -53,7 +54,7 @@ export async function draftNews(repo: Repo, article: Article): Promise<NewsDraft
   Object.assign(report, { verdict: checked.verdict, rounds: checked.rounds, issues: checked.issues, history: checked.history });
 
   const post = checked.post;
-  if (post.article) post.article.sources = [{ name: article.source_name, url: article.url }, ...(await otherSources(repo, article))];
+  if (post.article) post.article.sources = [{ name: publisherName(article.source_name), url: article.url }, ...(await otherSources(repo, article))];
   const photo = await newsPhoto(article, source.image, post.image_query, post.category);
 
   if (checked.verdict !== "pass") return { ok: false, blocked: `checagem reprovou: ${checked.issues.join(" | ")}`, post, photo, report, sourceText: source.text };

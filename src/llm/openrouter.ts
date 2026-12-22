@@ -70,25 +70,41 @@ async function callModel(
   return content;
 }
 
+/** Rodadas extras quando todos os modelos grátis devolvem 429 (limite por minuto): espera e tenta a lista de novo. */
+export const RATE_LIMIT_WAITS_MS = [30_000, 60_000];
+
 /** Chamada ao OpenRouter. Tenta os modelos de LLM_MODEL em ordem até um responder. */
-export async function chat(messages: ChatMessage[], opts: { temperature?: number; maxTokens?: number } = {}): Promise<string> {
+export async function chat(
+  messages: ChatMessage[],
+  opts: { temperature?: number; maxTokens?: number } = {},
+  waits: number[] = RATE_LIMIT_WAITS_MS,
+): Promise<string> {
   const models = parseModels(env().LLM_MODEL);
-  const errors: string[] = [];
-  for (const model of models) {
-    try {
-      return await callModel(model, messages, opts, REASONING_OFF);
-    } catch (err) {
-      let msg = err instanceof Error ? err.message : String(err);
-      if (/reasoning is mandatory/i.test(msg)) {
-        try {
-          return await callModel(model, messages, opts, REASONING_LOW);
-        } catch (err2) {
-          msg = err2 instanceof Error ? err2.message : String(err2);
-        }
-      }
-      log.warn(`${model} falhou (${msg}), tentando o próximo`);
-      errors.push(`${model}: ${msg}`);
+  let errors: string[] = [];
+  for (let round = 0; round <= waits.length; round++) {
+    if (round > 0) {
+      log.warn(`todos os modelos com limite (429), esperando ${waits[round - 1]! / 1000}s`);
+      await new Promise((r) => setTimeout(r, waits[round - 1]));
     }
+    errors = [];
+    for (const model of models) {
+      try {
+        return await callModel(model, messages, opts, REASONING_OFF);
+      } catch (err) {
+        let msg = err instanceof Error ? err.message : String(err);
+        if (/reasoning is mandatory/i.test(msg)) {
+          try {
+            return await callModel(model, messages, opts, REASONING_LOW);
+          } catch (err2) {
+            msg = err2 instanceof Error ? err2.message : String(err2);
+          }
+        }
+        log.warn(`${model} falhou (${msg}), tentando o próximo`);
+        errors.push(`${model}: ${msg}`);
+      }
+    }
+    // Só vale esperar se o problema foi limite; erro de outro tipo não melhora com o tempo
+    if (!errors.every((e) => /\b429\b/.test(e))) break;
   }
   throw new Error(`nenhum modelo respondeu. ${errors.join(" | ")}`);
 }

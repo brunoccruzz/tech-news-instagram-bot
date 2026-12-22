@@ -1,5 +1,6 @@
 import { CATEGORY_LABEL } from "../config/sources";
 import { THEMES } from "../config/themes";
+import { accordingTo, publisherName } from "../config/publisher";
 import type { Article } from "../db/types";
 import { chat, extractJson, type ChatMessage } from "../llm/openrouter";
 import { logger } from "../lib/log";
@@ -32,7 +33,8 @@ export async function writePost(article: Article, sourceText?: string): Promise<
   const prompt = loadPrompt("write", {
     titulo: article.title,
     texto: sourceText || article.summary || "(sem texto)",
-    fonte: article.source_name,
+    fonte: publisherName(article.source_name),
+    segundo: accordingTo(article.source_name),
     url: article.url,
     pais: article.source_country === "BR" ? "Brasil" : "internacional",
     editoria: `${article.category} (${CATEGORY_LABEL[article.category]})`,
@@ -74,7 +76,7 @@ async function runWriter(messages: ChatMessage[], article: Article, needArticle:
       // A fonte vem da notícia, nunca do LLM
       if (typeof data === "object" && data !== null) {
         const d = data as Record<string, unknown>;
-        d.source = { name: article.source_name, url: article.url };
+        d.source = { name: publisherName(article.source_name), url: article.url };
         d.theme = article.theme ?? null;
         d.repo = article.theme === "skills" ? { full_name: repoName(article.url), trend_reason: article.trend_reason ?? "" } : null;
       }

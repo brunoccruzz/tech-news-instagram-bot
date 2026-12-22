@@ -1,6 +1,7 @@
 // Checagem separada da escrita: tudo que o post afirma precisa estar no texto da fonte.
 // Duas camadas: números e datas conferidos por código (sem LLM) e afirmações conferidas por um LLM
 // que só recebe a fonte e as frases, sem ver o prompt do redator.
+import { accordingTo } from "../config/publisher";
 import { z } from "zod";
 import type { Article } from "../db/types";
 import { chat, extractJson } from "../llm/openrouter";
@@ -72,7 +73,7 @@ const verdictSchema = z.object({
 });
 
 /** Pede ao checador a lista de afirmações sem respaldo. Volta só as que falharam. */
-async function llmCheck(post: PostContent, sourceText: string): Promise<string[]> {
+async function llmCheck(post: PostContent, sourceText: string, sourceName = "a fonte"): Promise<string[]> {
   const sentences = postSentences(post).map((s, i) => `${i + 1}. [${s.where}] ${s.text}`).join("\n");
   const prompt =
     "Você é checador de fatos. Compare cada frase com o TEXTO DA FONTE. Para cada frase com fato verificável " +
@@ -80,7 +81,10 @@ async function llmCheck(post: PostContent, sourceText: string): Promise<string[]
     '- "ok": a fonte diz isso (pode estar com outras palavras);\n' +
     '- "unsupported": a fonte não diz isso (mesmo que pareça verdade);\n' +
     '- "wrong": a fonte diz outra coisa.\n' +
-    "Frases de opinião ou de transição sem fato podem ficar de fora. Seja rigoroso: conhecimento seu não conta.\n\n" +
+    "Frases de transição sem fato podem ficar de fora. Seja rigoroso: conhecimento seu não conta.\n" +
+    `- Atribuição à fonte ("segundo ${sourceName}", "a empresa afirma") é ok: o texto abaixo é dessa fonte.\n` +
+    '- Frase que diz que a fonte NÃO informa algo ("não há informação sobre preço") é "ok" se a fonte de fato não fala disso.\n' +
+    '- Conclusão ou conselho que a fonte não dá ("isso sugere que...", "não insira senhas") é "unsupported".\n\n' +
     `TEXTO DA FONTE:\n<<<\n${sourceText}\n>>>\n\nFRASES:\n${sentences}\n\n` +
     'Responda só com JSON: {"claims":[{"text":"trecho exato da frase","status":"ok|unsupported|wrong","note":"o que a fonte diz, se for o caso"}]}';
   const raw = await chat([{ role: "user", content: prompt }], { temperature: 0, maxTokens: 5000 });
@@ -106,7 +110,7 @@ export async function verifyPost(article: Article, sourceText: string, post: Pos
     let issues: string[];
     try {
       const nums = unsupportedNumbers(current, sourceText, article.title).map((n) => `NÚMERO FORA DA FONTE: ${n}`);
-      issues = [...nums, ...(await llmCheck(current, sourceText))];
+      issues = [...nums, ...(await llmCheck(current, sourceText, accordingTo(article.source_name).replace(/^segundo /, "")))];
     } catch (err) {
       const msg = `checagem não rodou: ${err instanceof Error ? err.message : err}`;
       log.warn(msg);

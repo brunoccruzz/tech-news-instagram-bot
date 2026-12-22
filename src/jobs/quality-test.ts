@@ -5,6 +5,8 @@
 import { randomUUID } from "node:crypto";
 import { hoursAgo } from "../collect";
 import { sameStory } from "../curate/coverage";
+import { withSlug } from "../curate";
+import { isDenied } from "../collect/skills";
 import { getRepo } from "../db";
 import type { Article } from "../db/types";
 import { logger } from "../lib/log";
@@ -20,7 +22,9 @@ const repo = getRepo();
 const pool = await repo.themedArticles(hoursAgo(Number(process.env.TEST_SINCE_HOURS ?? 96)), 200);
 const picked: Article[] = [];
 for (const a of pool) {
-  if (SKIP.has(a.url) || picked.some((p) => sameStory(p.title, a.title))) continue;
+  const repoName = a.theme === "skills" ? a.url.replace(/^https:\/\/github\.com\//, "") : "";
+  if (repoName && isDenied({ full_name: repoName, description: a.summary ?? null })) continue;
+  if (SKIP.has(a.url) || picked.some((p) => sameStory(p.title, a.title) || sameStory(withSlug(p), withSlug(a)))) continue;
   picked.push(a);
   if (picked.length >= LIMIT) break;
 }

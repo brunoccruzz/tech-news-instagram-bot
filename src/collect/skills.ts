@@ -116,6 +116,24 @@ export function githubHeaders(): Record<string, string> {
   return headers;
 }
 
+/**
+ * Fora do site e dos posts mesmo em alta: imitam marcas e canais de terceiros, burlam proteção anti-bot
+ * ou não têm documentação. Mesma lista da varredura do catálogo.
+ */
+export const DENIED_REPOS = new Set(
+  [
+    "doorlessai/explainer-video",
+    "artemnovitckii/claude-animation-skills",
+    "browser-act/skills",
+    "arjun988/blender-skills",
+  ].map((r) => r.toLowerCase()),
+);
+const DENIED_PATTERN = /(bypass|anti-?bot|captcha|undetect|cloudflare.?solver|recreate the visual styles)/i;
+
+export function isDenied(r: Pick<RepoInfo, "full_name" | "description">): boolean {
+  return DENIED_REPOS.has(r.full_name.toLowerCase()) || DENIED_PATTERN.test(`${r.full_name} ${r.description ?? ""}`);
+}
+
 /** Busca as skills novas em alta. Erro na API do GitHub só gera aviso: a rodada segue com os feeds. */
 export async function fetchTrendingRepos(now = new Date()): Promise<RepoInfo[]> {
   const since = new Date(now.getTime() - MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
@@ -132,7 +150,7 @@ export async function fetchTrendingRepos(now = new Date()): Promise<RepoInfo[]> 
       log.warn(`busca "${q}" falhou: ${err instanceof Error ? err.message : err}`);
     }
   }
-  const top = rankSkills(repos, now);
+  const top = rankSkills(repos.filter((r) => !isDenied(r)), now);
   log.info(`${repos.length} repositórios lidos, ${top.length} skills em alta: ${top.map((r) => r.full_name).join(", ")}`);
   return top;
 }
