@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { THEME_SLUGS } from "../config/themes";
 
 export const MAX_WORDS_PER_SLIDE = 45;
 export const MAX_HEADLINE_WORDS = 12;
@@ -54,7 +55,7 @@ export const postContentSchema = z
     source: z.object({ name: z.string().min(1), url: z.url() }),
     article: articleSchema.optional(),
     // Definidos pelo código (nunca pelo LLM): tema do perfil e, em skills, o repositório
-    theme: z.enum(["skills", "claude", "claude-code", "chatgpt"]).nullish(),
+    theme: z.enum(THEME_SLUGS).nullish(),
     repo: z.object({ full_name: z.string(), trend_reason: z.string() }).nullish(),
   })
   .superRefine((post, ctx) => {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SOURCES, type Category } from "../config/sources";
-import { THEMES, type Theme } from "../config/themes";
+import { THEMES, THEME_SLUGS, type Theme } from "../config/themes";
 import type { Article, Repo } from "../db/types";
 import { hoursAgo, MAX_AGE_HOURS } from "../collect";
 import { chat, extractJson } from "../llm/openrouter";
@@ -40,6 +40,20 @@ export function finalBonus(a: Pick<Article, "source_name" | "theme">, otherSourc
 
 /** No máximo 1 post de skill por dia: o resto do dia fica pras novidades. */
 export const MAX_SKILL_POSTS_PER_DAY = 1;
+/** Nenhum tema domina o dia: no máximo 2 notícias do mesmo tema. */
+export const MAX_POSTS_PER_THEME_PER_DAY = 2;
+/** "Outras" (NotebookLM, Perplexity, imagem e vídeo) só entra com novidade grande. */
+export const MIN_SCORE_OUTRAS = 8;
+
+/** Tira da disputa os temas que já bateram o limite do dia e as "outras" sem nota de novidade grande. */
+export function balanceThemes(articles: Article[], todayThemes: (Theme | null | undefined)[]): Article[] {
+  const count = new Map<string, number>();
+  for (const t of todayThemes) if (t) count.set(t, (count.get(t) ?? 0) + 1);
+  const cap = (t: Theme) => (t === "skills" ? MAX_SKILL_POSTS_PER_DAY : MAX_POSTS_PER_THEME_PER_DAY);
+  return articles.filter(
+    (a) => !a.theme || ((count.get(a.theme) ?? 0) < cap(a.theme) && (a.theme !== "outras" || (a.score ?? 0) >= MIN_SCORE_OUTRAS)),
+  );
+}
 
 const scoresSchema = z.object({
   scores: z.array(
@@ -47,7 +61,7 @@ const scoresSchema = z.object({
       i: z.number().int(),
       score: z.number().min(0).max(10),
       category: z.enum(["ia", "cyber", "hardware", "geral"]),
-      theme: z.enum(["skills", "claude", "claude-code", "chatgpt", "outro"]).catch("outro"),
+      theme: z.enum([...THEME_SLUGS, "fora"]).catch("fora"),
     }),
   ),
 });
@@ -61,7 +75,7 @@ export function pickCandidates(articles: Article[], max = MAX_CANDIDATES, perSou
   // Notícias que citam labs de IA (OpenAI, Anthropic...) entram primeiro, depois as outras de IA, depois as mais novas
   const rank = (a: Article) => {
     const t = `${a.title} ${a.summary}`;
-    if (OFFICIAL.has(a.source_name) || /claude|chatgpt|openai|anthropic|codex|\bgpt-?\d/i.test(t)) return 3;
+    if (OFFICIAL.has(a.source_name) || /claude|chatgpt|openai|anthropic|codex|gemini|deepmind|cursor|copilot|notebooklm|perplexity|\bgpt-?\d/i.test(t)) return 3;
     return mentionsAiLab(t) ? 2 : mentionsAi(t) ? 1 : 0;
   };
   const sorted = [...articles]
@@ -90,7 +104,7 @@ async function scoreWithLlm(
   articles: Article[],
   cover: (a: Article) => number,
   postedTitles: string[] = [],
-): Promise<Map<number, { score: number; category: Category; theme: Theme | "outro" }>> {
+): Promise<Map<number, { score: number; category: Category; theme: Theme | "fora" }>> {
   const prompt = loadPrompt("curate", {
     lista: formatList(articles, cover),
     postados: postedTitles.length > 0 ? postedTitles.map((t) => `- ${t}`).join("\n") : "(nenhum)",
@@ -157,7 +171,7 @@ export async function scorePool(repo: Repo, now = new Date()) {
       if (!article?.id) continue;
       // Bônus de 1 ponto pra lançamento de lab de IA, além do que o prompt já pede
       const score = isAiLabLaunch(`${article.title} ${article.summary}`) ? Math.min(10, s.score + 1) : s.score;
-      // Skill vem com tema do coletor; o resto, da curadoria. "outro" não vira post.
+      // Skill vem com tema do coletor; o resto, da curadoria. "fora" não vira post.
       const theme: Theme | null = article.theme ?? (s.theme in THEMES ? (s.theme as Theme) : null);
       const category: Category = theme ? "ia" : s.category;
       article.score = score;
@@ -195,8 +209,7 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
   const { scored, cover, bonus } = await scorePool(repo, now);
   const today = (await repo.postsSince(startOfDayBrt(now))).filter((p) => p.status !== "rejected" && p.status !== "failed");
   const hadBrToday = today.some((p) => p.source_country === "BR");
-  const skillsToday = today.filter((p) => p.theme === "skills").length;
-  const pool = skillsToday >= MAX_SKILL_POSTS_PER_DAY ? scored.filter((a) => a.theme !== "skills") : scored;
+  const pool = balanceThemes(scored, today.map((p) => p.theme));
   const chosen = pickArticle(pool, { hadBrToday, bonus });
 
   if (!chosen?.id) {

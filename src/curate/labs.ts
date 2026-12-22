@@ -1,7 +1,7 @@
 // Empresas de IA cujos lançamentos têm prioridade máxima no perfil
 export const AI_LABS = [
   "openai", "chatgpt", "gpt-", "sora", "anthropic", "claude", "google deepmind", "deepmind", "gemini",
-  "meta ai", "llama", "xai", "grok", "mistral", "deepseek", "qwen", "nvidia", "copilot", "perplexity",
+  "meta ai", "llama", "xai", "grok", "mistral", "deepseek", "qwen", "nvidia", "copilot", "perplexity", "cursor", "notebooklm",
 ];
 
 const LAUNCH_WORDS = [
