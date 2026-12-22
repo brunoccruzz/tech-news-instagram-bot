@@ -6,7 +6,7 @@ import { chat, extractJson } from "../llm/openrouter";
 import { logger } from "../lib/log";
 import { loadPrompt } from "../lib/prompts";
 import { truncate } from "../lib/text";
-import { coverage, coverageBonus } from "./coverage";
+import { coverage, coverageBonus, sameStory } from "./coverage";
 import { isAiLabLaunch, mentionsAi, mentionsAiLab } from "./labs";
 
 const log = logger("curate");
@@ -135,7 +135,11 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
     }
   }
 
-  const scored = pool.filter((a) => a.score != null && a.score >= DISCARD_BELOW);
+  // Não repete assunto que já virou post nas últimas 48h (mesma notícia vinda de outro site)
+  const posted = (await repo.postsSince(hoursAgo(48, now))).filter((p) => p.status !== "failed");
+  const scored = pool.filter(
+    (a) => a.score != null && a.score >= DISCARD_BELOW && !posted.some((p) => sameStory(a.title, p.title)),
+  );
   const today = await repo.postsSince(startOfDayBrt(now));
   const hadBrToday = today.some((p) => p.source_country === "BR" && p.status !== "rejected" && p.status !== "failed");
   const chosen = pickArticle(scored, { hadBrToday, bonus: (a) => coverageBonus(cover(a)) });

@@ -53,3 +53,12 @@ describe("fotos", () => {
     expect(looksTech("a laptop on a wooden desk")).toBe(true);
   });
 });
+
+import { sameStory } from "../src/curate/coverage";
+
+describe("sameStory", () => {
+  it("reconhece o mesmo assunto vindo de sites diferentes", () => {
+    expect(sameStory("Anthropic turbina Claude com modelos que entendem melhor imagens", "Anthropic lança Claude Opus 5.6 e Sonnet 5.6 com IA 3D")).toBe(true);
+    expect(sameStory("Anthropic lança Claude Opus 5.6", "OpenAI vende acesso antecipado a modelos")).toBe(false);
+  });
+});

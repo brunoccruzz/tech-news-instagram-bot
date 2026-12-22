@@ -45,5 +45,5 @@ export interface Repo {
   getSetting(key: string): Promise<string | undefined>;
   setSetting(key: string, value: string): Promise<void>;
   /** Posts criados desde a data, com o país da notícia (para a regra "1 BR por dia"). */
-  postsSince(sinceIso: string): Promise<{ status: PostStatus; source_country: Country }[]>;
+  postsSince(sinceIso: string): Promise<{ status: PostStatus; source_country: Country; title: string }[]>;
 }

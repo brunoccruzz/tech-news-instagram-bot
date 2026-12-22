@@ -90,6 +90,7 @@ export class LocalRepo implements Repo {
       .map((p) => ({
         status: p.status,
         source_country: data.articles.find((a) => a.id === p.article_id)?.source_country ?? "INT",
+        title: data.articles.find((a) => a.id === p.article_id)?.title ?? p.headline,
       }));
   }
 }

@@ -22,16 +22,21 @@ function keyTokens(title: string): Set<string> {
 
 interface Item { id?: string; title: string; source_name: string }
 
+/** true se os dois títulos parecem o mesmo assunto. */
+export function sameStory(a: string, b: string): boolean {
+  const ta = keyTokens(a);
+  const tb = keyTokens(b);
+  let shared = 0;
+  for (const w of ta) if (tb.has(w)) shared += w.startsWith("v:") ? 2 : 1;
+  return shared >= 2 || titleSimilarity(a, b) >= 0.35;
+}
+
 /** Número de OUTRAS fontes com título parecido (2+ palavras-chave em comum ou similaridade >= 0.35). */
 export function coverage(article: Item, recent: Item[]): number {
-  const mine = keyTokens(article.title);
   const sources = new Set<string>();
   for (const other of recent) {
     if (other.source_name === article.source_name || (other.id && other.id === article.id)) continue;
-    const theirs = keyTokens(other.title);
-    let shared = 0;
-    for (const w of mine) if (theirs.has(w)) shared += w.startsWith("v:") ? 2 : 1;
-    if (shared >= 2 || titleSimilarity(article.title, other.title) >= 0.35) sources.add(other.source_name);
+    if (sameStory(article.title, other.title)) sources.add(other.source_name);
   }
   return sources.size;
 }
