@@ -131,6 +131,7 @@ describe("destaque e temas", () => {
     const old = { ...base, name: "B", repo_url: "https://github.com/d/b", area: "design", stars_checked_at: "2026-12-01T00:00:00Z", first_seen_at: "2026-11-02T00:00:00Z" };
     const gone = { ...base, name: "C", repo_url: "https://github.com/d/c", removed_at: "2026-12-20T00:00:00Z" };
     const [a, b, c] = skillCatalog([old, gone, { ...base, area: "culinaria" }], [], now);
+    expect(skillCatalog([{ ...base, full_name: "doorlessai/explainer-video" }], [], now)).toEqual([]);
     // Tudo novo: o selo some. Nome genérico ganha o dono
     expect(skillCatalog([{ ...base, name: "skills", full_name: "fulano/skills" }], [], now)[0]).toMatchObject({ name: "Skills de fulano", isNew: false });
     expect(a).toMatchObject({ name: "A", isNew: true, area: "outros", trend: "+50 estrelas em 7 dias" });
