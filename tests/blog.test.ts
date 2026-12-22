@@ -158,9 +158,40 @@ describe("destaque e temas", () => {
     expect(text).toMatch(/2026 · Fonte: Portal Exemplo · Saiu em 5 sites/);
   });
 
-  it("só diz que uma pessoa confere quando existe aprovação", () => {
-    expect(aboutPage(site, posts)).toContain("Uma pessoa confere");
-    expect(aboutPage({ ...site, autoPublish: true }, posts)).not.toContain("Uma pessoa confere");
+  it("a página Sobre avisa que a publicação é automática", () => {
+    const html = aboutPage(site, posts);
+    expect(html).toContain("sem revisão de uma pessoa");
+    expect(html).not.toContain("Uma pessoa confere");
+  });
+
+  it("monta a matéria com resumo rápido, seções, prática e todas as fontes", () => {
+    const article = {
+      quick: ["Ponto um."], sections: [{ title: "O que <mudou>", paragraphs: ["Texto."] }], practical: ["Faça isso."],
+      sources: [{ name: "Outro site", url: "https://outro.com/a" }, { name: "Ruim", url: "https://ok.com/b" }],
+    };
+    const html = postPage(site, toBlogPost(row({ theme: "claude" }, { article }))!, []);
+    for (const piece of ["Resumo rápido", "O que &lt;mudou&gt;", "O que muda na prática", "https://outro.com/a", ">Fontes<"]) expect(html).toContain(piece);
+    expect(html).not.toContain("Por que isso importa");
+    // Matéria quebrada não derruba o post: volta pros slides
+    expect(toBlogPost(row({ theme: "claude" }, { article: { sections: "x" } }))!.sections).toEqual([]);
+  });
+
+  it("cria uma página por skill e o guia de instalação", () => {
+    const out = mkdtempSync(join(tmpdir(), "blog-"));
+    const base: SkillRow = {
+      full_name: "Dono/Minha_Skill", name: "Minha", summary: "Faz algo.", description: "", star_history: [], repo_url: "https://github.com/Dono/Minha_Skill",
+      stars: 500, stars_checked_at: "2026-12-22T00:00:00Z", repo_created_at: "2026-11-01T00:00:00Z",
+      when_to_use: ["Quando <precisar>."], evidence: "Passou em 9 de 10 testes.", evidence_by_author: true, evidence_url: "javascript:alert(1)",
+    };
+    buildSite(site, [], out, [base]);
+    const html = readFileSync(join(out, "skills/dono-minha-skill/index.html"), "utf8");
+    expect(html).toContain("Quando &lt;precisar&gt;.");
+    expect(html).toContain("Segundo o próprio autor");
+    expect(html).not.toContain("javascript:alert");
+    expect(html).not.toContain("Instalações");
+    expect(html).toContain("/skills/como-instalar/");
+    expect(readFileSync(join(out, "skills/como-instalar/index.html"), "utf8")).toContain("22 de dezembro de 2026");
+    expect(readFileSync(join(out, "sitemap.xml"), "utf8")).toContain("/skills/dono-minha-skill/");
   });
 
   it("lista todas as notícias com os dados da busca", () => {

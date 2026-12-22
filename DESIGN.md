@@ -35,7 +35,7 @@ Versões em preto de uma cor: `/mnt/project-files/marca-previa/svg/`. Imagem de 
 
 **Não pode:** trocar as cores, esticar, pôr sombra ou contorno, redigitar o nome em outra fonte, usar o logotipo claro em fundo escuro, encostar texto nele. Deixe em volta um espaço livre de pelo menos a altura da letra "c".
 
-**Tamanhos:** 168 px de largura no computador (120 px com a página rolada), 132 px no celular, 54 px de altura nos posts.
+**Tamanhos:** 116 px de largura no computador, 100 px no celular, 54 px de altura nos posts.
 
 **Foto de perfil:** `simbolo-pequeno.svg` centralizado em fundo branco, 1080 x 1080, ocupando cerca de 65% da largura para não ser cortado pelo círculo. Pronta em `/mnt/project-files/instagram/foto-de-perfil.jpg`.
 
@@ -45,7 +45,7 @@ Versões em preto de uma cor: `/mnt/project-files/marca-previa/svg/`. Imagem de 
 
 | Cor | Hex | Uso |
 |---|---|---|
-| Amarelo | `#ffe600` | Marca-texto principal, item ativo, selos, avisos |
+| Amarelo | `#ffe600` | Marca-texto principal, risco do item ativo, selos, marcadores de lista |
 | Rosa | `#ff4fa0` | Segundo traço, apoio |
 | Laranja | `#ff4700` | O cruzamento dos dois traços. Nos posts, também em detalhe pequeno (estrela, ícone). Nunca em fundo grande, título ou botão |
 
@@ -60,7 +60,7 @@ Amarelo e rosa em `multiply` sobre branco dão exatamente o laranja. Texto sobre
 | Texto de resumo | `#3b3d40` | `#cfd1d3` |
 | Texto de apoio (data, fonte) | `#5a5a5a` | `#a9acb0` |
 | Linhas | `#dcdee0` | `#34373a` |
-| Fundo suave (barra, caixas) | `#f3f4f5` | `#212325` |
+| Fundo suave (caixas, comandos) | `#f3f4f5` | `#212325` |
 | Borda de campo e botão | `#8a8d91` | `#7d8186` |
 | Desenho neutro | `#d5d7da` | `#4a4d51` |
 | Amarelo suave (opção marcada, aviso) | `#fff6a3` | `#403a00` |
@@ -121,21 +121,21 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 
 ## 8. Componentes do site
 
-- **Cantos:** 4 px em tudo. Exceções: o trilho da barra de escolha tem 8 px, pra acompanhar a pílula de dentro, a gaveta tem 12 px em cima no celular e a etiqueta de filtro ativo é redonda.
-- **Cabeçalho:** duas faixas. Em cima, logotipo, abas Notícias e Skills, busca, Sobre e sol/lua. Embaixo, a barra de temas ou áreas com o botão Filtros na ponta. Fixo e mais baixo ao rolar.
-- **Aba ativa:** linha amarela de 4 px embaixo.
-- **Barra de escolha** (temas, áreas e ordem da lista): um componente só.
-  - Trilho de 48 px de altura, fundo suave, borda fina e canto de 8 px.
-  - Opção ativa é uma pílula amarela de canto 4 px, com 4 px de respiro em todos os lados e texto `#111111`. Nunca bloco amarelo encostado na borda.
-  - Texto de 17 px, peso 600, com 18 a 20 px de cada lado no computador. A área de toque é a altura toda do trilho.
-  - Ao passar o mouse, a opção inativa ganha uma pílula cinza. A ativa continua amarela.
-  - Ao trocar na mesma página, a pílula desliza até a nova opção em 0,24 s.
-  - A ordem fica à direita da contagem e leva ícone de 18 px. No celular ocupa a largura toda, sem ícone.
+- **Cantos:** 4 px em tudo. Exceções: a gaveta tem 12 px em cima no celular e a etiqueta de filtro ativo é redonda.
+- **Cabeçalho:** uma faixa só, de 64 px, fixa ao rolar. Logotipo à esquerda; Notícias, Skills, Sobre, sol/lua e lupa à direita, em texto simples. No celular, Sobre vai pro rodapé.
+- **Busca:** recolhida na lupa. Abre no mesmo lugar e fecha com X ou Esc.
+- **Linha de temas** (temas na aba Notícias, áreas na aba Skills): texto solto junto do título da lista, com "Filtros" na ponta e uma linha fina embaixo. Nas páginas de lista, fica presa sob o cabeçalho ao rolar. Nunca vai no cabeçalho nem dentro de caixa.
+- **Ordem da lista:** mesmo estilo, em 15 px, à direita da contagem.
+- **Item ativo** (cabeçalho, temas e ordem): texto na cor principal, peso 600, e um risco amarelo de 3 px embaixo. Inativo é cinza de apoio, peso 500. Nunca bloco amarelo, pílula ou fundo. Ao trocar na mesma página, o risco desliza em 0,24 s.
 - **Card de notícia:** foto, tema, título, resumo e dados. Sem borda. Ao passar o mouse, a foto aproxima e um traço amarelo passa sob o título.
-- **Card de skill:** borda fina, letra inicial em traço amarelo ou rosa, nome, repositório, o que faz, pra que serve, estrelas com data e comando. Selo "Nova" por 3 dias.
+- **Card de skill:** borda fina, letra inicial em traço amarelo ou rosa, nome, repositório, o que faz e estrelas com data. Sem comando de instalar: ele fica na página da skill. Selo "Nova" por 3 dias.
 - **Botão principal:** fundo preto e texto branco (invertido no escuro), 48 px de altura. **Secundário:** só borda.
 - **Filtros:** gaveta pela direita no computador e de baixo para cima no celular. Mostra a contagem em cada opção, o número de filtros ativos no botão e "Limpar".
-- **Aviso:** fundo amarelo suave, sem ícone.
+- **Aviso:** fundo amarelo suave, sem ícone. Na aba Skills não entra aviso, só o link discreto pro guia.
+- **Lista de pontos:** marcador em traço inclinado, amarelo; rosa nos pontos de atenção.
+- **Página de skill:** letra e nome, o que faz, pra que serve, quando usar, como instalar, exemplo, medição e pontos de atenção. Ao lado, a ficha com os dados. Campo sem informação não aparece. Medição feita pelo autor leva "Segundo o próprio autor".
+- **Guia de instalação** (`/skills/como-instalar/`): cinco passos numerados em traço amarelo e rosa, alternados. A pessoa escolhe o app e vê só o caminho dela. Usa desenho da etapa, nunca uma captura de tela inventada. Tem data de conferência e links oficiais no fim: mudou um passo, conferir de novo e trocar a data.
+- **Página de notícia:** título, abertura, foto com crédito, resumo rápido, seções com subtítulo, o que muda na prática e fontes no fim.
 - Área de toque de pelo menos 44 px nos controles principais e foco de teclado visível, com contorno de 3 px.
 
 ## 9. Animação
@@ -148,7 +148,7 @@ Rápida e com função: mostrar que algo chegou, mudou ou responde.
 | Bloco subindo ao entrar na tela | 0,55 s |
 | Foto aproximando no mouse | 0,5 s |
 | Gaveta | 0,28 s |
-| Pílula deslizando na barra de escolha | 0,24 s |
+| Risco deslizando de um item pro outro | 0,24 s |
 | Troca de página e de modo | cerca de 0,2 s |
 | Traços se cruzando na Sobre | 1,6 s, uma vez |
 
@@ -183,6 +183,7 @@ Português do Brasil, direto, como quem explica para um amigo. Pode "pra" e "dá
 - **Título diz o fato:** "ChatGPT passa a lembrar de projetos antigos". Não: "Você não vai acreditar no que o ChatGPT faz".
 - Sem "revolucionário", "chocante", "o fim de". Sem número ou promessa que a fonte não traz.
 - Texto próprio, nunca copiado da matéria.
+- Dizer que a seleção, o resumo e a publicação das notícias são automáticos e podem ter erro. Nunca dizer que uma pessoa aprovou.
 - Botão diz o que faz: "Ver todas as notícias", "Abrir o repositório".
 
 ## 13. O que ainda está diferente

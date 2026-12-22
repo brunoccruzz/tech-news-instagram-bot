@@ -12,8 +12,6 @@ export interface Site {
   handle: string;
   /** Prévia com notícias inventadas: mostra um aviso no topo. */
   demo?: boolean;
-  /** O bot publica sem aprovação: a página Sobre deixa de dizer que uma pessoa confere. */
-  autoPublish?: boolean;
   /** Áreas que têm skill, na ordem do menu. */
   areas?: Area[];
   /** Data de referência dos selos. Sem ela, vale agora. */
@@ -27,16 +25,19 @@ const TAGLINE = "Inteligência artificial, resumida em português";
 const TZ = "America/Sao_Paulo";
 
 const longDate = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
-const shortDate = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "numeric", month: "short" });
+export const shortDate = new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, day: "numeric", month: "short" });
 
 /** Caminho dentro do site, respeitando uma subpasta no endereço (ex: usuario.github.io/repo). */
-function path(site: Site, p: string): string {
+export function path(site: Site, p: string): string {
   return `${new URL(site.url).pathname.replace(/\/$/, "")}${p}`;
 }
 
+export const GUIDE_PATH = "/skills/como-instalar/";
+/** Página de estudo da skill; a que só existe como post leva pro post. */
+export const skillPath = (s: CatalogSkill) => (s.slug ? `/skills/${s.slug}/` : s.post ? postPath(s.post) : "/skills/");
 export const postPath = (post: BlogPost) => `/${post.skill ? "skills" : "noticias"}/${post.slug}/`;
 
-function time(date: Date, fmt = longDate): string {
+export function time(date: Date, fmt = longDate): string {
   return `<time datetime="${date.toISOString()}">${fmt.format(date)}</time>`;
 }
 
@@ -58,7 +59,7 @@ const themeList = (Object.entries(THEMES) as [Theme, string][]).filter(([slug]) 
 const listUrl = (site: Site, theme?: Theme) => `${path(site, "/noticias/")}${theme ? `?tema=${theme}` : ""}`;
 
 /** Junta os dados com separador no próprio texto, pra não grudar em cópia nem em leitor de tela. */
-function meta(parts: string[]): string {
+export function meta(parts: string[]): string {
   return `<p class="meta">${parts.filter(Boolean).join(' <span class="sep">·</span> ')}</p>`;
 }
 
@@ -83,7 +84,6 @@ interface PageOptions {
 
 const SEARCH_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
 const FILTER_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="15" cy="7" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
-const CODE_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>`;
 const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
 
 const SUN_ICON = `<svg class="on-dark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
@@ -108,7 +108,7 @@ function listBar(site: Site, tab: "news" | "skills", o: { here?: boolean } = {})
 </div>`;
 }
 
-function page(site: Site, o: PageOptions): string {
+export function page(site: Site, o: PageOptions): string {
   const url = `${site.url}${o.path}`;
   const image = o.image ?? `${site.url}/og.png`;
   const e = escapeHtml;
@@ -157,7 +157,7 @@ ${o.body}
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p>Resumos feitos com ajuda de IA a partir de fontes públicas. O link da matéria original está em toda notícia.</p>
+    <p>Resumos automáticos, feitos por IA a partir de fontes públicas. O link da matéria original está em toda notícia.</p>
     <nav aria-label="Rodapé"><a href="${path(site, "/sobre/")}">Sobre</a><a href="https://www.instagram.com/${encodeURIComponent(site.handle.replace(/^@/, ""))}/">Instagram</a><a href="${path(site, "/feed.xml")}">RSS</a></nav>
   </div>
 </footer>
@@ -167,7 +167,7 @@ ${o.body}
 }
 
 /** "dono/projeto" no lugar do endereço inteiro. */
-function repoName(url: string): string {
+export function repoName(url: string): string {
   const { hostname, pathname } = new URL(url);
   return pathname.split("/").filter(Boolean).slice(0, 2).join("/") || hostname;
 }
@@ -223,6 +223,7 @@ export function postPage(site: Site, post: BlogPost, others: BlogPost[], top: Bl
   const paragraphs = (texts: string[]) => texts.map((t) => `<p>${escapeHtml(t)}</p>`).join("\n");
   const box = (title: string, texts: string[], kind = "") =>
     texts.length > 0 ? `<section class="box${kind}"><h2>${title}</h2>\n${paragraphs(texts)}\n</section>` : "";
+  const points = (texts: string[]) => `<ul class="points">${texts.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`;
   const image = post.photo && photoUrl(post.photo.url, 1200, 630);
   const url = `${site.url}${postPath(post)}`;
   const source = escapeHtml(post.source.name);
@@ -234,13 +235,19 @@ export function postPage(site: Site, post: BlogPost, others: BlogPost[], top: Bl
   <p class="summary">${escapeHtml(post.summary)}</p>
   ${meta([time(post.date), `Fonte: <a href="${escapeHtml(post.source.url)}" rel="noopener">${source}</a>`, reason(post)])}
   ${post.photo ? `<figure>${media(site, post, 1440, 810, "(max-width: 760px) 100vw, 720px", true)}<figcaption>${escapeHtml(post.photo.credit)}. Imagem ilustrativa.</figcaption></figure>` : ""}
+  ${post.quick.length > 0 ? `<section class="box quick"><h2>Resumo rápido</h2>${points(post.quick)}</section>` : ""}
   <div class="text" data-reveal>
-${paragraphs(post.context)}
-${box("Por que isso importa", post.impact)}
+${
+  post.sections.length > 0
+    ? post.sections.map((s) => `<h2>${escapeHtml(s.title)}</h2>\n${paragraphs(s.paragraphs)}`).join("\n")
+    : `${paragraphs(post.context)}\n${box("Por que isso importa", post.impact)}`
+}
+${post.practical.length > 0 ? `<h2>O que muda na prática</h2>${points(post.practical)}` : ""}
 ${box("Como se proteger", post.protect, " protect")}
   </div>
-  ${post.skill ? skillFacts(post.skill) + SKILL_WARNING : ""}
+  ${post.skill ? `${skillFacts(post.skill)}<p class="how"><a href="${path(site, GUIDE_PATH)}">Como instalar uma skill</a></p>${SKILL_WARNING}` : ""}
   <p class="actions">${repo ? `<a class="button" href="${escapeHtml(repo)}" rel="noopener">Abrir o repositório</a> ` : ""}${repo === post.source.url ? "" : `<a class="button${repo ? " quiet" : ""}" href="${escapeHtml(post.source.url)}" rel="noopener">Ler a matéria completa em ${source}</a>`} <button class="button quiet" type="button" data-share="${escapeHtml(post.headline)}" aria-live="polite" hidden>Compartilhar</button></p>
+  ${post.skill ? "" : `<section class="sources"><h2>${post.sources.length > 1 ? "Fontes" : "Fonte"}</h2><ul>${post.sources.map((s) => `<li><a href="${escapeHtml(s.url)}" rel="noopener">${escapeHtml(s.name)}</a></li>`).join("")}</ul></section>`}
 </article>
 ${top.length > 0 ? `<aside class="aside" aria-labelledby="repercutiram"><h2 id="repercutiram">As que mais repercutiram</h2><ul>${top.map((p) => `<li><a href="${path(site, postPath(p))}">${escapeHtml(p.headline)}</a>${meta([time(p.date, shortDate), reason(p)])}</li>`).join("")}</ul></aside>` : ""}
 </div>
@@ -269,26 +276,35 @@ ${others.length > 0 ? `<section class="block others"><h2>${post.skill ? "Outras 
   });
 }
 
-const SKILL_WARNING = `<p class="warning">Skills são feitas por outras pessoas. Leia o que ela faz no repositório antes de instalar.</p>`;
-const thousands = new Intl.NumberFormat("pt-BR");
+export const AI_NOTICE_SKILL = "Skills são feitas por outras pessoas. Leia o que ela faz no repositório antes de instalar.";
+const SKILL_WARNING = `<p class="warning">${AI_NOTICE_SKILL}</p>`;
+export const thousands = new Intl.NumberFormat("pt-BR");
 
-/** Estrelas com a data da leitura, motivo de estar em alta e comando de instalar com botão de copiar. */
-function skillFacts(s: Skill): string {
-  const stars = s.stars === undefined ? "" : `${thousands.format(s.stars)} estrelas no GitHub${s.starsAt ? ` em ${time(s.starsAt, shortDate)}` : ""}`;
-  const facts = [stars, s.trend ? `<strong>${escapeHtml(s.trend)}</strong>` : ""];
-  return `${facts.some(Boolean) ? meta(facts) : ""}
-${s.install ? `<div class="install"><code>${escapeHtml(s.install)}</code><button class="button quiet" type="button" data-copy aria-label="Copiar o comando de instalar" hidden>Copiar</button></div>` : ""}`;
+/** Texto pra copiar: comando em letra de código ou, com `prose`, um pedido que quebra linha. */
+export function copyBox(text: string, label: string, prose = false): string {
+  return `<div class="install${prose ? " prose" : ""}"><code>${escapeHtml(text)}</code><button class="button quiet" type="button" data-copy aria-label="${escapeHtml(label)}" hidden>Copiar</button></div>`;
 }
 
-function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3", attrs = " data-reveal"): string {
-  const href = s.post ? path(site, postPath(s.post)) : s.repoUrl;
-  const name = escapeHtml(s.name);
+/** Letra inicial num traço da marca. */
+export const tile = (name: string) => `<span class="tile${name.length % 2 ? " pink" : ""}" aria-hidden="true">${escapeHtml([...name][0]!.toUpperCase())}</span>`;
+
+/** Estrelas com a data da leitura e motivo de estar em alta. */
+function starFacts(s: Skill): string {
+  const stars = s.stars === undefined ? "" : `${thousands.format(s.stars)} estrelas no GitHub${s.starsAt ? ` em ${time(s.starsAt, shortDate)}` : ""}`;
+  const facts = [stars, s.trend ? `<strong>${escapeHtml(s.trend)}</strong>` : ""];
+  return facts.some(Boolean) ? meta(facts) : "";
+}
+
+function skillFacts(s: Skill): string {
+  return `${starFacts(s)}\n${s.install ? copyBox(s.install, "Copiar o comando de instalar") : ""}`;
+}
+
+export function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3", attrs = " data-reveal"): string {
   return `<li class="skill"${attrs}>
-  <div class="skill-head"><span class="tile${s.name.length % 2 ? " pink" : ""}" aria-hidden="true">${escapeHtml([...s.name][0]!.toUpperCase())}</span><div><${tag}>${href ? `<a href="${escapeHtml(href)}"${s.post ? "" : ' rel="noopener"'}>${name}</a>` : name}</${tag}>${s.isNew ? '<span class="new">Nova</span>' : ""}
-  ${s.repoUrl ? `<p class="repo"><a href="${escapeHtml(s.repoUrl)}" rel="noopener">${CODE_ICON}<span>${escapeHtml(repoName(s.repoUrl))}</span></a></p>` : ""}</div></div>
+  <div class="skill-head">${tile(s.name)}<div><${tag}><a href="${path(site, skillPath(s))}">${escapeHtml(s.name)}</a></${tag}>${s.isNew ? '<span class="new">Nova</span>' : ""}
+  ${s.repoUrl ? `<p class="repo">${escapeHtml(repoName(s.repoUrl))}</p>` : ""}</div></div>
   <p>${escapeHtml(s.summary)}</p>
-  ${s.purpose ? `<p><strong>Pra que serve:</strong> ${escapeHtml(s.purpose)}</p>` : ""}
-  ${skillFacts(s)}
+  ${starFacts(s)}
 </li>`;
 }
 
@@ -340,8 +356,7 @@ export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
     description: "Catálogo de skills de IA: o que cada uma faz, pra que serve, estrelas no GitHub e como instalar.",
     path: "/skills/",
     body: `<h1 class="page-title" data-title="Skills: ">Skills de IA</h1>
-<p class="summary">Skill é um pacote de instruções que ensina a IA a fazer uma tarefa do jeito certo. Toda semana entram novas, e as antigas continuam aqui.</p>
-${SKILL_WARNING}
+<p class="summary">Instruções prontas que ensinam a IA a fazer uma tarefa. Nunca instalou uma? <a href="${path(site, GUIDE_PATH)}">Veja como</a>.</p>
 ${catalog.length > 0 ? `${listBar(site, "skills", { here: true })}\n${finder}\n<ul class="skills" data-results>\n${catalog.map(item).join("\n")}\n</ul>${SHOW_MORE}` : "<p>As primeiras skills estão chegando.</p>"}`,
   });
 }
@@ -380,7 +395,6 @@ const STEP_ART = {
   portals: `<g class="d1"><rect x="14" y="20" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M24 34h40M24 46h56M24 58h48"/></g><g class="d2"><rect x="62" y="42" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M72 56h40M72 68h56M72 80h48"/></g><g class="d3"><rect x="110" y="64" width="76" height="56" rx="4" class="sheet"/><path class="ln" d="M120 78h40M120 90h56M120 102h48"/></g>`,
   crossing: `<rect x="24" y="16" width="152" height="108" rx="4" class="sheet"/><path class="hl y d1" d="M38 44h92"/><path class="ln" d="M38 44h84M38 70h112M38 96h70"/><path class="hl p d2" d="M38 70h122"/><path class="hl y d3" d="M38 96h80"/>`,
   summary: `<rect x="12" y="16" width="74" height="108" rx="4" class="sheet"/><path class="ln" d="M24 34h50M24 46h50M24 58h38M24 70h50M24 82h44M24 94h50M24 106h30"/><path class="arrow d1" d="M96 70h20m-8-8 8 8-8 8"/><g class="d2"><rect x="126" y="38" width="62" height="64" rx="4" class="sheet"/><path class="hl y" d="M136 58h40"/><path class="ln" d="M136 58h36M136 72h42M136 84h28"/></g>`,
-  approval: `<rect x="58" y="10" width="84" height="120" rx="10" class="sheet"/><path class="ln" d="M72 34h56M72 46h40"/><rect x="72" y="62" width="56" height="22" rx="4" class="ok d1"/><path class="tick d2" d="m91 73 6 6 12-12"/><rect x="72" y="92" width="56" height="22" rx="4" class="sheet"/>`,
   publishing: `<rect x="12" y="20" width="118" height="84" rx="4" class="sheet"/><rect x="22" y="32" width="46" height="38" class="pic d1"/><path class="ln" d="M78 38h40M78 50h40M78 62h26M22 84h96"/><g class="d2"><rect x="136" y="44" width="52" height="82" rx="8" class="sheet"/><rect x="144" y="56" width="36" height="36" class="pic p"/><path class="ln" d="M144 104h36M144 114h20"/></g>`,
 };
 
@@ -393,9 +407,8 @@ export function aboutPage(site: Site, posts: BlogPost[] = []): string {
   const steps: [keyof typeof STEP_ART, string, string][] = [
     ["portals", "Lemos os portais", "Sites de tecnologia do Brasil e de fora e os blogs das empresas de IA, várias vezes por dia."],
     ["crossing", "Cruzamos os assuntos", "O que sai em vários sites sobe na fila. Skill entra quando está em alta."],
-    ["summary", "Escrevemos o resumo", "Texto próprio, curto e em português, com ajuda de IA."],
-    ...(site.autoPublish ? [] : [["approval", "Uma pessoa confere", "Nenhuma notícia entra no site sem alguém ler e aprovar antes."] as [keyof typeof STEP_ART, string, string]]),
-    ["publishing", "Publicamos com a fonte", "Sai aqui e no Instagram, com o nome de quem apurou e o link."],
+    ["summary", "Escrevemos o resumo", "Texto próprio, curto e em português, escrito por IA."],
+    ["publishing", "Publicamos com a fonte", "Sai aqui com o nome de quem apurou e o link da matéria original."],
   ];
   const example =
     lead && n > 1
@@ -418,10 +431,11 @@ export function aboutPage(site: Site, posts: BlogPost[] = []): string {
 ${example}
 <section class="block"><h2>O que você precisa saber</h2><div class="notes">
 <div data-reveal><h3>As fontes</h3><p>Nós não apuramos notícias. Cada texto resume o que outro site publicou, com o nome dele e o link. Pra saber tudo, leia a matéria original.</p></div>
-<div data-reveal><h3>O uso de IA</h3><p>A seleção e os resumos são feitos com ajuda de inteligência artificial e podem ter erros. Se algo estiver diferente, vale o que está na fonte.</p></div>
+<div data-reveal><h3>O uso de IA</h3><p>A seleção, os resumos e a publicação são automáticos, sem revisão de uma pessoa, e podem ter erros. Se algo estiver diferente, vale o que está na fonte.</p></div>
+<div data-reveal><h3>Achou um erro?</h3><p>Mande uma mensagem no <a href="${instagram}">Instagram ${escapeHtml(site.handle)}</a> com o link da notícia.</p></div>
 <div data-reveal><h3>As fotos</h3><p>São ilustrativas e vêm de bancos de imagens, com o crédito na página da notícia. Não usamos as fotos das matérias.</p></div></div></section>
 ${recent.length > 0 ? `<section class="block"><h2>Acabou de sair</h2><ul class="cards">${recent.map((p) => card(site, p)).join("\n")}</ul></section>` : ""}
-<section class="block follow" data-reveal><div><h2>Também no Instagram</h2><p>As mesmas notícias em carrossel, no ${escapeHtml(site.handle)}.</p></div><a class="button" href="${instagram}">Abrir o Instagram</a></section>`,
+<section class="block follow" data-reveal><div><h2>Também no Instagram</h2><p>Novidades de IA e skills em carrossel, no ${escapeHtml(site.handle)}.</p></div><a class="button" href="${instagram}">Abrir o Instagram</a></section>`,
   });
 }
 
@@ -450,9 +464,9 @@ ${items.join("\n")}
 `;
 }
 
-export function sitemapXml(site: Site, posts: BlogPost[]): string {
+export function sitemapXml(site: Site, posts: BlogPost[], skills: CatalogSkill[] = []): string {
   const urls = [
-    ...["/", "/noticias/", "/sobre/"].map((p) => `<url><loc>${escapeHtml(site.url + p)}</loc></url>`),
+    ...["/", "/noticias/", "/skills/", GUIDE_PATH, "/sobre/", ...skills.filter((s) => s.slug).map(skillPath)].map((p) => `<url><loc>${escapeHtml(site.url + p)}</loc></url>`),
     ...posts.map((p) => `<url><loc>${escapeHtml(site.url + postPath(p))}</loc><lastmod>${p.date.toISOString()}</lastmod></url>`),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;

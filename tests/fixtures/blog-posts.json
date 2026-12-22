@@ -42,6 +42,43 @@
       "photo": {
         "url": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-4.0&q=80&w=1080&fit=crop",
         "credit": "Foto: Unsplash"
+      },
+      "article": {
+        "quick": [
+          "O Claude agora cria widgets pra tela inicial.",
+          "Você descreve em texto o que quer ver.",
+          "Agenda, tarefas e lembretes já funcionam."
+        ],
+        "sections": [
+          {
+            "title": "Como funciona",
+            "paragraphs": [
+              "Segundo o Portal Exemplo, a pessoa abre o app, descreve o widget e escolhe o tamanho. O Claude monta uma prévia, que dá pra ajustar antes de fixar.",
+              "O conteúdo é atualizado ao longo do dia. A empresa afirma que o usuário escolhe quais dados cada widget pode ler."
+            ]
+          },
+          {
+            "title": "Quem já pode usar",
+            "paragraphs": [
+              "De acordo com a fonte, a novidade chega aos poucos. Nem toda conta vai ver a opção no primeiro dia."
+            ]
+          }
+        ],
+        "practical": [
+          "Dá pra ver a agenda sem abrir o app.",
+          "Vale revisar as permissões antes de fixar o widget.",
+          "Se a opção não aparecer, espere a liberação na sua conta."
+        ],
+        "sources": [
+          {
+            "name": "Portal Exemplo",
+            "url": "https://example.com/noticia"
+          },
+          {
+            "name": "Outro Portal Exemplo",
+            "url": "https://example.com/outro"
+          }
+        ]
       }
     },
     "article": {

@@ -20,7 +20,6 @@ async function main(): Promise<void> {
     url: env().BLOG_URL.replace(/\/$/, ""),
     name: BLOG_THEME.name,
     handle: brand().handle,
-    autoPublish: env().AUTO_PUBLISH,
     demo,
     // Na prévia o "hoje" é o dia dos exemplos, senão os selos somem com o tempo
     now: demo ? posts[0]?.date : undefined,

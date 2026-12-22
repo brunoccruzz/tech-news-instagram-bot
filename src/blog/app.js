@@ -103,6 +103,23 @@ function reveal() {
   }
 }
 
+installGuide();
+
+/** Guia de instalação: o endereço guarda o app escolhido (#claude-code), pra poder mandar o link certo. */
+function installGuide() {
+  const apps = [...document.querySelectorAll('.apps input')];
+  if (!apps.length) return;
+  const pick = () => {
+    const app = apps.find((i) => `#${i.value}` === location.hash);
+    if (!app) return;
+    app.checked = true;
+    document.querySelector("#passo-3").scrollIntoView();
+  };
+  for (const i of apps) i.addEventListener("change", () => history.replaceState(null, "", `#${i.value}`));
+  addEventListener("hashchange", pick);
+  pick();
+}
+
 const finder = document.querySelector("[data-finder]");
 if (finder) startFinder();
 

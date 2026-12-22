@@ -6,7 +6,8 @@ import { AREAS, type Area } from "../config/areas";
 import { BLOG_THEME } from "../config/brand";
 import type { SkillRow } from "../db/types";
 import { mostCovered, relatedPosts, skillCatalog, type BlogPost } from "./content";
-import { aboutPage, archivePage, feedXml, homePage, notFoundPage, postPage, postPath, sitemapXml, skillsPage, type Site } from "./html";
+import { aboutPage, archivePage, feedXml, GUIDE_PATH, homePage, notFoundPage, postPage, postPath, sitemapXml, skillPath, skillsPage, type Site } from "./html";
+import { installGuidePage, skillPage } from "./skill-pages";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** Os mesmos SVGs dos posts: a marca tem um lugar só. */
@@ -54,8 +55,13 @@ export function buildSite(base: Site, posts: BlogPost[], outDir: string, skillRo
     const top = mostCovered(recent.filter((p) => p !== post && !others.includes(p)), 5);
     write(join(postPath(post), "index.html"), postPage(site, post, others, top));
   }
+  for (const skill of catalog.filter((s) => s.slug)) {
+    const others = catalog.filter((s) => s !== skill && s.area === skill.area).slice(0, 3);
+    write(join(skillPath(skill), "index.html"), skillPage(site, skill, others));
+  }
+  write(join(GUIDE_PATH, "index.html"), installGuidePage(site));
   write("feed.xml", feedXml(site, posts));
-  write("sitemap.xml", sitemapXml(site, posts));
+  write("sitemap.xml", sitemapXml(site, posts, catalog));
   write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
   write("styles.css", themeCss() + readFileSync(join(HERE, "styles.css"), "utf8"));
   copyFileSync(join(HERE, "app.js"), join(outDir, "app.js"));

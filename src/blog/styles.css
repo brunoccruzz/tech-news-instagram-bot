@@ -146,6 +146,17 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .box { margin-top: 2rem; padding: 1.5rem; background: var(--soft); border-radius: 4px; }
 .box h2 { font-size: 1.25rem; margin-bottom: .5rem; }
 .box.protect { background: var(--yellow-soft); }
+.text h2 { margin-top: 2.5rem; margin-bottom: .6rem; font-size: 1.625rem; line-height: 1.25; }
+.text .box h2 { margin-top: 0; font-size: 1.25rem; }
+.points { list-style: none; }
+.points li { position: relative; padding-left: 1.6rem; font-size: 1.125rem; line-height: 1.55; }
+.points li + li { margin-top: .6rem; }
+.points li::before { content: ""; position: absolute; left: 0; top: .6em; width: .85rem; height: .45rem; background: var(--yellow); transform: skewX(-20deg); }
+.quick { margin-top: 1.75rem; }
+.sources { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.sources h2 { font-size: 1.125rem; }
+.sources ul { list-style: none; margin-top: .35rem; }
+.sources a { display: inline-block; padding-block: .35rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .aside { margin-top: 3.5rem; }
 .aside h2 { font-size: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
@@ -171,7 +182,7 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .warning { margin-top: 1.25rem; padding: .8rem 1rem; background: var(--yellow-soft); border-radius: 4px; width: fit-content; font-size: 1rem; }
 .skills { display: grid; gap: 1.5rem; margin-top: 1rem; }
 /* O navegador só desenha os cards perto da tela */
-[data-results] > .skill { content-visibility: auto; contain-intrinsic-size: auto 280px; }
+[data-results] > .skill { content-visibility: auto; contain-intrinsic-size: auto 180px; }
 .skill { display: flex; flex-direction: column; gap: .75rem; min-width: 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: 4px; font-size: 1rem; }
 .skill-head { display: flex; gap: 1rem; align-items: center; }
 .tile { flex: none; display: grid; place-items: center; width: 64px; height: 64px; background: var(--yellow); color: #111; font-size: 2rem; font-weight: 750; font-stretch: 86%; clip-path: polygon(0 14%, 88% 0, 100% 84%, 12% 100%); }
@@ -182,15 +193,82 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .skill h2, .skill h3 { font-size: 1.375rem; }
 .skill h2 a, .skill h3 a { text-decoration: none; }
 .skill h2 a:hover, .skill h3 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--yellow); }
-.repo a { display: inline-flex; align-items: center; gap: .45rem; min-height: 36px; max-width: 100%; font-weight: 500; }
-.repo span { overflow-wrap: anywhere; }
-.repo svg { flex: none; }
+.repo { color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere; }
 .install { display: flex; align-items: center; gap: .5rem; padding: .4rem .4rem .4rem 1rem; background: var(--soft); border-radius: 4px; }
-.skill .install { margin-top: auto; }
+.install.prose { align-items: flex-start; }
+.install.prose code { white-space: normal; font: inherit; font-size: 1.0625rem; line-height: 1.5; }
+.skill .meta { margin-top: auto; }
 .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding-block: .5rem; font: 500 .9375rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .install .button { min-height: 44px; padding-inline: .9rem; flex: none; }
 .story .install { margin-top: 1.25rem; }
 .story .text + .meta { margin-top: 1.75rem; }
+
+/* ---------- página da skill ---------- */
+.skill-title { display: flex; align-items: center; gap: 1.1rem; margin-top: .75rem; }
+.story .skill-title h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.skill-page section { margin-top: 2.25rem; font-size: 1.125rem; line-height: 1.65; }
+.skill-page section h2 { margin-bottom: .5rem; font-size: 1.375rem; }
+.skill-page section p + p, .skill-page .install + p, .skill-page section ul + p { margin-top: .75rem; }
+.skill-page .install { margin-top: .75rem; }
+.skill-page section li, .checks li, .app-path ol li { list-style: none; position: relative; padding-left: 1.6rem; }
+.skill-page section li + li { margin-top: .4rem; }
+.skill-page section li::before, .checks li::before { content: ""; position: absolute; left: 0; top: .62em; width: .85rem; height: .45rem; background: var(--yellow); transform: skewX(-20deg); }
+.skill-page .protect li::before { background: var(--pink); }
+.facts dl > div { padding-block: .7rem; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: .9375rem; }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.facts dd a { display: inline; text-decoration: underline; }
+.facts .button { display: flex; margin-top: 1.25rem; }
+.facts p { margin-top: 1rem; }
+.how { margin-top: 1rem; font-weight: 600; }
+
+/* ---------- guia de instalação ---------- */
+.g-hero svg { display: block; width: 100%; }
+.guide { list-style: none; margin-top: 3.5rem; }
+.g-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding-block: 2.5rem; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+.g-num { display: grid; place-items: center; width: 60px; height: 60px; background: var(--yellow); color: #111; font-size: 2rem; font-weight: 750; font-stretch: 86%; clip-path: polygon(0 14%, 88% 0, 100% 84%, 12% 100%); }
+.g-num.pink { background: var(--pink); }
+.g-step h2 { padding-top: .6rem; font-size: clamp(1.5rem, 2.6vw, 2.125rem); font-stretch: 88%; line-height: 1.2; }
+.g-step svg { grid-column: 1 / -1; width: 100%; max-width: 420px; background: var(--soft); border-radius: 4px; }
+.g-body { font-size: 1.125rem; line-height: 1.6; min-width: 0; }
+.g-body > :not(h2):not(.sr-only), .app-path > :not(.sr-only) { margin-top: 1rem; }
+.g-body h3 { font-size: 1.1875rem; margin-top: 1.75rem !important; }
+.g-body b { font-weight: 650; }
+.g-body li + li { margin-top: .8rem; }
+.app-path ol { counter-reset: passo; }
+.app-path ol li { counter-increment: passo; padding-left: 2.1rem; }
+.app-path ol li::before { content: counter(passo) "."; position: absolute; left: 0; font-weight: 700; }
+.plan { padding-left: .9rem; border-left: 3px solid var(--yellow); }
+.tip { padding: .9rem 1.1rem; background: var(--soft); border-radius: 4px; font-size: 1rem; }
+.apps { border: 0; }
+.apps > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.apps legend { margin-bottom: .6rem; font-weight: 600; }
+.apps label { display: block; cursor: pointer; }
+.apps input { position: absolute; opacity: 0; }
+.apps span { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 64px; padding: .6rem 1rem; border: 1px solid var(--edge); border-radius: 4px; line-height: 1.3; }
+.apps small { color: var(--muted); font-size: .9375rem; }
+.apps label:hover span { background: var(--soft); }
+.apps :checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), inset 0 -5px 0 var(--yellow); }
+.apps :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.g-body:has([value="claude"]:checked) .app-path:not([data-app="claude"]),
+.g-body:has([value="claude-code"]:checked) .app-path:not([data-app="claude-code"]),
+.g-body:has([value="chatgpt"]:checked) .app-path:not([data-app="chatgpt"]) { display: none; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding-block: .6rem; font-weight: 600; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+" / ""; font-size: 1.6rem; font-weight: 400; line-height: 1; }
+.faq [open] summary::after { content: "\2212" / ""; }
+.faq details p { padding-bottom: 1.1rem; max-width: 40em; }
+.g-sources { margin-top: 3rem; color: var(--muted); font-size: 1rem; }
+.g-sources h2 { font-size: 1.125rem; color: var(--ink); }
+.g-sources ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .5rem; list-style: none; }
+.g-sources li a { display: inline-block; padding-block: .35rem; }
+.hl-box { fill: var(--yellow); }
+.hl-box.pk { fill: var(--pink); }
+.hl-box + .ln { stroke: #111; }
+.tick.ink { stroke: var(--ink); stroke-width: 6; }
+.lens { fill: color-mix(in srgb, var(--yellow) 45%, transparent); stroke: var(--ink); stroke-width: 5; }
+.handle { stroke: var(--ink); stroke-width: 9; }
 
 /* ---------- gaveta de filtros: de baixo no celular, da direita no computador ---------- */
 .drawer { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 88dvh; margin: 0; border: 0; background: var(--paper); color: var(--ink); border-radius: 12px 12px 0 0; }
@@ -267,6 +345,8 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .site-footer nav a { display: inline-grid; align-items: center; min-height: 44px; color: var(--ink); }
 
 @media (max-width: 700px) {
+  .g-step { grid-template-columns: minmax(0, 1fr); }
+  .apps > div { grid-template-columns: 1fr; }
   .result-bar > .active { order: 1; }
   .result-bar > .active:empty { display: none; }
   .order { gap: 1rem; }
@@ -275,7 +355,7 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 }
 @media (min-width: 701px) {
   .steps { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-  .notes { grid-template-columns: repeat(3, 1fr); gap: 2.25rem; }
+  .notes { grid-template-columns: repeat(2, 1fr); gap: 2.25rem; }
   .example-art { grid-template-columns: 5fr 6fr; gap: 2.25rem; }
   .cards { grid-template-columns: repeat(2, 1fr); gap: 2.5rem 2rem; }
   .card { display: flex; flex-direction: column; gap: 1rem; }
@@ -290,6 +370,9 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
   .drawer form { height: 100%; }
 }
 @media (min-width: 901px) {
+  .g-step { grid-template-columns: 88px minmax(0, 720px) minmax(0, 1fr); gap: 1.5rem; padding-block: 3.5rem; }
+  .g-step svg { grid-column: auto; justify-self: end; align-self: start; max-width: 340px; }
+  .g-num { width: 72px; height: 72px; font-size: 2.5rem; }
   .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; }
   .skills.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   main { padding-top: 2.5rem; }

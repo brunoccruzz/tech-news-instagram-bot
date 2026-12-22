@@ -14,6 +14,17 @@ const storedSchema = z.object({
   slides: z.array(z.object({ type: z.enum(["context", "impact", "protect"]), text: z.string().min(1) })).min(1),
   source: z.object({ name: z.string().min(1), url: webUrl }),
   source_count: z.number().int().min(1).optional().catch(undefined),
+  /** Matéria completa pro site. Sem ela, a página usa os textos dos slides. */
+  article: z
+    .object({
+      summary: z.string().trim().min(1).optional().catch(undefined),
+      quick: z.array(z.string().trim().min(1)).default([]).catch([]),
+      sections: z.array(z.object({ title: z.string().trim().min(1), paragraphs: z.array(z.string().trim().min(1)).min(1) })).default([]).catch([]),
+      practical: z.array(z.string().trim().min(1)).default([]).catch([]),
+      sources: z.array(z.object({ name: z.string().min(1), url: webUrl })).default([]).catch([]),
+    })
+    .optional()
+    .catch(undefined),
   photo: z.object({ url: webUrl, credit: z.string() }).optional().catch(undefined),
   /** Dados do repositório, em post de skill. O que faltar o site esconde. */
   skill: z
@@ -53,6 +64,12 @@ export interface BlogPost {
   impact: string[];
   protect: string[];
   source: { name: string; url: string };
+  /** Resumo rápido, seções com subtítulo e o que muda na prática. Vazios em post antigo. */
+  quick: string[];
+  sections: { title: string; paragraphs: string[] }[];
+  practical: string[];
+  /** Todas as fontes lidas, a principal primeiro. */
+  sources: { name: string; url: string }[];
   /** Quantos sites deram o assunto, contando a própria fonte. Posts antigos não têm. */
   sourceCount?: number;
   theme?: Theme;
@@ -87,9 +104,9 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
   const parsed = storedSchema.safeParse(post.slides);
   if (!parsed.success || !post.id || !post.created_at) return undefined;
   if (!POST_CATEGORIES.includes(post.article.category)) return undefined;
-  const { headline, highlight_words, slides, source, photo, source_count, skill } = parsed.data;
+  const { headline, highlight_words, slides, source, photo, source_count, skill, article } = parsed.data;
   const texts = (type: string) => slides.filter((s) => s.type === type).map((s) => s.text);
-  const summary = summaryFromCaption(post.caption) || slides[0]!.text;
+  const summary = article?.summary || summaryFromCaption(post.caption) || slides[0]!.text;
   const theme = resolveTheme(post.theme, `${headline} ${summary}`);
   return {
     id: post.id,
@@ -102,6 +119,10 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
     impact: texts("impact"),
     protect: texts("protect"),
     source,
+    quick: article?.quick ?? [],
+    sections: article?.sections ?? [],
+    practical: article?.practical ?? [],
+    sources: [source, ...(article?.sources ?? []).filter((s) => s.url !== source.url)],
     sourceCount: source_count,
     theme,
     skill:
@@ -153,14 +174,41 @@ export function mostCovered(posts: BlogPost[], max: number): BlogPost[] {
   return [...posts].sort((a, b) => (b.sourceCount ?? 1) - (a.sourceCount ?? 1) || b.date.getTime() - a.date.getTime()).slice(0, max);
 }
 
-/** Item da aba Skills. A maioria só tem repositório; as que viraram post aprovado têm página própria. */
-export type CatalogSkill = Skill & { summary: string; date: Date; area?: Area; isNew: boolean; post?: BlogPost };
+/** Item da aba Skills. As da tabela têm página de estudo; as que viraram post aprovado apontam pra ele também. */
+export interface CatalogSkill extends Skill {
+  summary: string;
+  date: Date;
+  area?: Area;
+  isNew: boolean;
+  post?: BlogPost;
+  /** Endereço da página própria. Sem ele, a skill só existe como post. */
+  slug?: string;
+  whenToUse: string[];
+  example?: string;
+  cautions: string[];
+  worksWith: string[];
+  author?: string;
+  license?: string;
+  installs?: number;
+  installsSource?: string;
+  installsUrl?: string;
+  installsAt?: Date;
+  repoUpdatedAt?: Date;
+  evidence?: string;
+  evidenceUrl?: string;
+  evidenceByAuthor: boolean;
+  skillCount?: number;
+}
 
 const DAY = 86_400_000;
 /** Por quantos dias a skill leva o selo "Nova". */
 const NEW_DAYS = 3;
 /** Medição mais velha que isso não diz nada sobre esta semana. */
 const FRESH_DAYS = 8;
+
+const text = (v: string | null | undefined) => v?.trim() || undefined;
+const texts = (v: string[] | null | undefined) => (v ?? []).map((t) => t.trim()).filter(Boolean);
+const day = (v: string | null | undefined) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v) : undefined);
 
 const repoKey = (url: string | undefined) => url?.toLowerCase().replace(/(\.git)?\/*$/, "");
 
@@ -174,6 +222,10 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[], now = new Date
     date: post.date,
     isNew: age(post.date) <= NEW_DAYS,
     post,
+    whenToUse: [],
+    cautions: [],
+    worksWith: [],
+    evidenceByAuthor: false,
   }));
   const fromTable = rows
     .filter((r) => !r.removed_at && webUrl.safeParse(r.repo_url).success)
@@ -195,6 +247,22 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[], now = new Date
       isNew: age(date) <= NEW_DAYS,
       area: r.area ? toArea(r.area) : undefined,
       post: fromPosts.find((p) => repoKey(p.repoUrl) === repoKey(r.repo_url))?.post,
+      slug: slugify(r.full_name.replace("/", "-"), 100),
+      whenToUse: texts(r.when_to_use),
+      example: text(r.example),
+      cautions: texts(r.cautions),
+      worksWith: texts(r.works_with),
+      author: text(r.author),
+      license: text(r.license),
+      installs: r.installs ?? undefined,
+      installsSource: text(r.installs_source),
+      installsUrl: webUrl.safeParse(r.installs_url).data,
+      installsAt: day(r.installs_at),
+      repoUpdatedAt: day(r.repo_updated_at),
+      evidence: text(r.evidence),
+      evidenceUrl: webUrl.safeParse(r.evidence_url).data,
+      evidenceByAuthor: r.evidence_by_author ?? false,
+      skillCount: r.skill_count ?? undefined,
       };
     });
   const inTable = new Set(fromTable.map((s) => repoKey(s.repoUrl)));
