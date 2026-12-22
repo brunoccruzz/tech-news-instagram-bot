@@ -4,7 +4,7 @@ import type { Article } from "../src/db/types";
 
 const art = (id: string, score: number, country: "BR" | "INT", category: Article["category"] = "ia"): Article => ({
   id, url: `https://x.com/${id}`, title: id, summary: "", source_name: "X", source_country: country,
-  category, published_at: new Date().toISOString(), status: "new", score,
+  category, published_at: new Date().toISOString(), status: "new", score, theme: "claude",
 });
 
 describe("pickArticle", () => {
@@ -54,5 +54,12 @@ describe("pickCandidates", () => {
     const picked = pickCandidates([...many, other], 30, 4);
     expect(picked.filter((a) => a.source_name === "Grande")).toHaveLength(4);
     expect(picked.map((a) => a.id)).toContain("outra");
+  });
+});
+
+describe("temas", () => {
+  it("não posta item sem tema", () => {
+    const list = [{ ...art("outro", 10, "INT"), theme: null }, art("claude", 7, "INT")];
+    expect(pickArticle(list, { hadBrToday: true })?.id).toBe("claude");
   });
 });

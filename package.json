@@ -2,7 +2,7 @@
   "name": "cruztinfo-bot",
   "version": "0.1.0",
   "private": true,
-  "description": "Bot que transforma notícias de tecnologia em carrosséis do Instagram",
+  "description": "Bot que transforma not\u00edcias de tecnologia em carross\u00e9is do Instagram",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -22,7 +22,8 @@
     "blog:build": "tsx src/jobs/build-blog.ts",
     "blog:demo": "tsx src/jobs/build-blog.ts --demo",
     "blog:notify": "tsx src/jobs/notify-blog.ts",
-    "check:llm": "tsx src/jobs/check-llm.ts"
+    "check:llm": "tsx src/jobs/check-llm.ts",
+    "check:curation": "tsx src/jobs/check-curation.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

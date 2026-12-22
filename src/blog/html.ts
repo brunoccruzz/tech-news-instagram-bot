@@ -84,8 +84,11 @@ const CLOSE_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden=
 const SUN_ICON = `<svg class="on-dark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;
 const MOON_ICON = `<svg class="on-light" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 
-/** Roda antes de pintar a página, pra não piscar claro em quem escolheu escuro. */
-const THEME_SCRIPT = `try{const t=localStorage.getItem("tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}`;
+/**
+ * Roda antes de pintar a página, pra não piscar claro em quem escolheu escuro. Também silencia o aviso do navegador
+ * quando a transição entre páginas é cancelada por uma troca rápida.
+ */
+const THEME_SCRIPT = `try{const t=localStorage.getItem("tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}addEventListener("unhandledrejection",e=>{/transition/i.test(e.reason?.message)&&e.preventDefault()})`;
 
 const current = (o: PageOptions, p: string) => (o.path === p ? ' aria-current="page"' : "");
 

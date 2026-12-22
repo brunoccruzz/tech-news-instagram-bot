@@ -1,4 +1,5 @@
 import type { Category, Country } from "../config/sources";
+import type { Theme } from "../config/themes";
 
 export type ArticleStatus = "new" | "selected" | "discarded";
 export type PostStatus = "draft" | "pending_approval" | "approved" | "rejected" | "published" | "failed";
@@ -15,6 +16,10 @@ export interface Article {
   collected_at?: string;
   score?: number | null;
   status: ArticleStatus;
+  /** Tema dado pela curadoria (null = fora dos temas do perfil). */
+  theme?: Theme | null;
+  /** Só skills: por que está em alta, ex: "+1.200 estrelas em 9 dias". */
+  trend_reason?: string | null;
 }
 
 export interface Post {
@@ -30,9 +35,8 @@ export interface Post {
   published_at?: string | null;
   error?: string | null;
   telegram_message_id?: number | null;
-  /** Tema do menu do blog (src/config/themes.ts). */
-  theme?: string | null;
-  /** Só em post de skill: link do repositório e por que está em alta. */
+  theme?: Theme | null;
+  /** Só skills: link https do repositório. */
   repo_url?: string | null;
   trend_reason?: string | null;
 }
@@ -49,20 +53,24 @@ export function wasApproved(post: Pick<Post, "status" | "telegram_message_id">):
   return post.status === "failed" && post.telegram_message_id != null;
 }
 
-/** Skill do catálogo, atualizada a cada rodada do bot. */
+/** Uma skill do catálogo (tabela skills, aba Skills do site). */
 export interface SkillRow {
-  /** "dono/repo" */
   full_name: string;
   name: string;
-  summary: string;
+  summary?: string | null;
   purpose?: string | null;
+  description: string;
   repo_url: string;
   stars: number;
   stars_checked_at: string;
   stars_growth_7d?: number | null;
-  /** Só quando o README do repositório traz. */
+  star_history: { at: string; stars: number }[];
   install_command?: string | null;
-  first_seen_at: string;
+  /** SPDX da licença (ex: "MIT"). Só entra skill com licença declarada. */
+  license?: string | null;
+  repo_created_at: string;
+  first_seen_at?: string;
+  updated_at?: string;
 }
 
 /** Interface única de acesso a dados: Supabase em produção, arquivo local em dev. */
@@ -77,9 +85,12 @@ export interface Repo {
   getPost(id: string): Promise<PostWithArticle | undefined>;
   /** Posts aprovados, do mais novo pro mais antigo (alimenta o blog). */
   approvedPosts(): Promise<PostWithArticle[]>;
-  skills(): Promise<SkillRow[]>;
   getSetting(key: string): Promise<string | undefined>;
   setSetting(key: string, value: string): Promise<void>;
   /** Posts criados desde a data, com o país da notícia (para a regra "1 BR por dia"). */
   postsSince(sinceIso: string): Promise<{ status: PostStatus; source_country: Country; title: string }[]>;
+  getSkills(fullNames: string[]): Promise<SkillRow[]>;
+  /** Catálogo inteiro (aba Skills do site), das mais estreladas pra menos. */
+  skills(): Promise<SkillRow[]>;
+  upsertSkills(skills: SkillRow[]): Promise<void>;
 }

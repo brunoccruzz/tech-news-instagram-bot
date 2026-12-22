@@ -26,7 +26,7 @@ export async function fetchFeed(source: Source): Promise<Article[]> {
     return [
       {
         url: normalizeUrl(item.link),
-        title: stripHtml(item.title),
+        title: `${source.titlePrefix ?? ""}${stripHtml(item.title)}`,
         summary: truncate(summary, 1500),
         source_name: source.name,
         source_country: source.country,

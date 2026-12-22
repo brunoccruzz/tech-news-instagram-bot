@@ -1,12 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
-import { wasApproved, type Article, type Post, type PostWithArticle, type Repo } from "./types";
+import { wasApproved, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
 
 interface Data {
   articles: Article[];
   posts: Post[];
   settings?: Record<string, string>;
+  skills?: SkillRow[];
 }
 
 /** Banco em arquivo JSON, para rodar a Fase 1 sem Supabase. */
@@ -81,10 +82,6 @@ export class LocalRepo implements Repo {
       .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
   }
 
-  async skills() {
-    return []; // o catálogo só existe no Supabase
-  }
-
   async getSetting(key: string) {
     return this.load().settings?.[key];
   }
@@ -104,5 +101,21 @@ export class LocalRepo implements Repo {
         source_country: data.articles.find((a) => a.id === p.article_id)?.source_country ?? "INT",
         title: data.articles.find((a) => a.id === p.article_id)?.title ?? p.headline,
       }));
+  }
+
+  async getSkills(fullNames: string[]) {
+    return (this.load().skills ?? []).filter((s) => fullNames.includes(s.full_name));
+  }
+
+  async skills() {
+    return [...(this.load().skills ?? [])].sort((a, b) => b.stars - a.stars);
+  }
+
+  async upsertSkills(skills: SkillRow[]) {
+    const data = this.load();
+    const map = new Map((data.skills ?? []).map((s) => [s.full_name, s]));
+    for (const s of skills) map.set(s.full_name, { ...map.get(s.full_name), ...s, updated_at: new Date().toISOString() });
+    data.skills = [...map.values()];
+    this.save(data);
   }
 }

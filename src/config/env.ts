@@ -29,6 +29,8 @@ const schema = z.object({
   // Modelo de imagem do OpenRouter para gerar o fundo (vazio = não gera, usa banco de fotos)
   IMAGE_MODEL: optional,
   IG_API_VERSION: z.preprocess(clean, z.string().default("v25.0")),
+  // Token do GitHub Actions: aumenta o limite da busca de skills
+  GITHUB_TOKEN: z.preprocess(clean, z.string().optional()),
   GH_REPO: z.preprocess(clean, z.string().default("brunoccruzz/tech-news-instagram-bot")),
   TELEGRAM_WEBHOOK_SECRET: optional,
   AUTO_PUBLISH: bool(false),

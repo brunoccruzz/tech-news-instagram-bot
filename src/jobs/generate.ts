@@ -11,7 +11,7 @@ import { renderCarousel } from "../render/render";
 import { publicPhoto, uploadImages } from "../storage";
 import { alert, formatPreview, sendAlbum, sendApproval, sendMessage } from "../telegram";
 import { buildCaption } from "../write/caption";
-import { writePost } from "../write";
+import { repoName, writePost } from "../write";
 
 const log = logger("generate");
 
@@ -34,13 +34,32 @@ async function main(): Promise<void> {
     // O blog dá mais destaque pra notícia que saiu em mais sites
     const recent = await repo.recentArticles(new Date(Date.now() - 72 * 3600_000).toISOString());
     const sourceCount = 1 + coverage(article, recent);
+    const skill = article.theme === "skills" ? (await repo.getSkills([repoName(article.url)]))[0] : undefined;
     postId = await repo.insertPost({
       article_id: article.id,
       headline: content.headline,
-      slides: { ...content, caption: undefined, source_count: sourceCount },
+      slides: {
+        ...content,
+        caption: undefined,
+        source_count: sourceCount,
+        // Dados da skill pro site (aba Skills); install só se veio do README
+        skill: skill
+          ? {
+              name: skill.name,
+              purpose: skill.purpose ?? undefined,
+              stars: skill.stars,
+              stars_at: skill.stars_checked_at,
+              stars_week: skill.stars_growth_7d ?? undefined,
+              install: skill.install_command ?? undefined,
+            }
+          : undefined,
+      },
       caption,
       image_urls: [],
       status: "draft",
+      theme: article.theme ?? null,
+      repo_url: article.theme === "skills" ? article.url.replace(/^http:/, "https:") : null,
+      trend_reason: article.trend_reason ?? null,
     });
 
     // Passo 4: render

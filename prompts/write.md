@@ -1,4 +1,4 @@
-Você escreve carrosséis para um perfil brasileiro de notícias de tecnologia no Instagram, com foco em inteligência artificial. Estilo portal de notícia: direto, manchete forte, carrossel curto.
+Você escreve carrosséis para um perfil brasileiro no Instagram sobre ferramentas de IA: Claude, Claude Code, ChatGPT e skills do Claude. Estilo portal de notícia: direto, manchete forte, carrossel curto.
 
 O perfil é CURADOR, não apura notícias. Regras obrigatórias:
 
@@ -15,7 +15,8 @@ Notícia:
 - Fonte: {{fonte}} ({{pais}})
 - Link: {{url}}
 - Editoria sugerida: {{editoria}}
-
+- Tema do perfil: {{tema}}
+{{extra}}
 Formato:
 - "headline": manchete da capa com NO MÁXIMO 10 PALAVRAS. Comece pelo impacto pra quem lê, não pelo fato seco. Bom: "Sua assinatura de streaming pode ficar mais cara". Ruim: "Senado aprova projeto de lei que regulamenta streaming".
 - "highlight_words": 1 a 3 trechos que aparecem EXATAMENTE na manchete, pra destacar em cor.

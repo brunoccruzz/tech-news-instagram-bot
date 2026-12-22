@@ -2,10 +2,6 @@
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const count = (n) => (n === 1 ? "1 notícia" : `${n} notícias`);
 
-// O navegador cancela a transição quando a pessoa troca de página rápido. Não é erro.
-const quiet = (t) => [t?.ready, t?.finished].forEach((p) => p?.catch(() => {}));
-for (const name of ["pageswap", "pagereveal"]) addEventListener(name, (e) => quiet(e.viewTransition));
-
 themeToggle();
 compactHeader();
 reveal();
@@ -41,7 +37,7 @@ function themeToggle() {
       localStorage.setItem("tema", next);
     } catch { /* vale só nesta página */ }
     const swap = () => { dark = apply(next); };
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) quiet(document.startViewTransition(swap));
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(swap);
     else swap();
   });
   const sync = () => { dark = apply(saved()); };

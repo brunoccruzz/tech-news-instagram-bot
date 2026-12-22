@@ -82,13 +82,6 @@ export class SupabaseRepo implements Repo {
     }
   }
 
-  async skills() {
-    return (check(
-      await this.db.from("skills").select("*").order("stars_growth_7d", { ascending: false, nullsFirst: false }).limit(200),
-      "skills",
-    ) ?? []) as SkillRow[];
-  }
-
   async getSetting(key: string) {
     const data = check(await this.db.from("settings").select("value").eq("key", key).maybeSingle(), "getSetting");
     return (data as { value: string } | null)?.value;
@@ -118,5 +111,20 @@ export class SupabaseRepo implements Repo {
       source_country: p.articles?.source_country ?? "INT",
       title: p.articles?.title ?? p.headline,
     }));
+  }
+
+  async getSkills(fullNames: string[]) {
+    if (fullNames.length === 0) return [];
+    return (check(await this.db.from("skills").select("*").in("full_name", fullNames), "getSkills") ?? []) as SkillRow[];
+  }
+
+  async skills() {
+    return (check(await this.db.from("skills").select("*").order("stars", { ascending: false }), "skills") ?? []) as SkillRow[];
+  }
+
+  async upsertSkills(skills: SkillRow[]) {
+    if (skills.length === 0) return;
+    const rows = skills.map((s) => ({ ...s, updated_at: new Date().toISOString() }));
+    check(await this.db.from("skills").upsert(rows, { onConflict: "full_name" }), "upsertSkills");
   }
 }

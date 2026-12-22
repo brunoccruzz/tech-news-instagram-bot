@@ -211,7 +211,7 @@ Se o JSON vier inválido, tentar de novo até 2 vezes. Se falhar, marcar `failed
 
 Validar cada URL na Fase 1 (algumas podem ter mudado).
 
-Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-feeds`. Foco: **só IA** (`POST_CATEGORIES` em `src/curate/index.ts`), priorizando as notícias com mais repercussão (quantas fontes deram o mesmo assunto, `src/curate/coverage.ts`).
+Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-feeds`. **Foco desde 22/12: só ferramentas de IA, em 4 temas** (`src/config/themes.ts`): Skills, Claude, Claude Code e ChatGPT. Cada post sai com `posts.theme`. Fontes oficiais (blog e changelog do Claude via feeds da comunidade, releases do Claude Code, OpenAI) valem como 3 fontes de repercussão. Skills vêm da busca do GitHub (`src/collect/skills.ts`: repositórios de até 30 dias, 300+ estrelas, com licença, ordenados por estrelas/dia) e alimentam a tabela `skills` (aba Skills do site, `src/skills/catalog.ts`). Para ver o que o bot escolheria agora sem gerar post: workflow `check-curation`.
 
 - **Brasil:** Tecnoblog, Canaltech, Olhar Digital (geral e IA), InfoMoney IA, g1 Tecnologia, Not Journal (geral, a curadoria filtra). TecMundo e CISO Advisor desativados (feed vazio / bloqueio 403)
 - **Mundo, tech e IA:** The Verge (geral e IA), TechCrunch (geral e IA), MIT Technology Review IA, Ars Technica, blogs oficiais (OpenAI, Google AI, Gemini, Google DeepMind, Mistral, Microsoft AI, NVIDIA). Anthropic via feed da comunidade (sem RSS oficial). **Lançamentos dos labs de IA têm prioridade máxima** (prompt + `src/curate/labs.ts`)
@@ -230,9 +230,13 @@ Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-fe
 ## 10.1 Blog (cruznews.com.br)
 
 - Site estático gerado por `src/blog/` a partir dos posts **aprovados** no Supabase e hospedado no GitHub Pages (`.github/workflows/blog.yml`). Não depende do Instagram.
-- Aprovou no Telegram: o mesmo evento `publish` dispara o Instagram e o blog. Com `AUTO_PUBLISH=true`, o blog atualiza no fim da rodada.
+- Aprovou no Telegram: o mesmo evento `publish` dispara o Instagram e o blog. O blog também é refeito no fim de cada rodada.
 - O site é refeito inteiro a cada vez. Para tirar uma notícia do ar: mudar o `status` do post para `rejected` no Supabase e rodar o workflow `blog`.
 - A foto limpa (sem manchete) fica em `posts.slides.photo`. Post sem foto sai só com texto. `posts.slides.source_count` diz quantos sites deram o assunto e define o destaque.
+- Duas abas no topo: **Notícias** (temas `claude`, `claude-code` e `chatgpt`, de `src/config/themes.ts`) e **Skills** (`/skills/`), um catálogo que junta a tabela `skills` com os posts de skill aprovados. O catálogo não passa por aprovação; os filtros são os do bot. Ele atualiza no fim de cada rodada do bot e quando um post é aprovado.
+- `posts.theme` vazio (post antigo): o tema é deduzido pelo texto em `src/blog/theme.ts`.
+- Modo escuro: cores em `BLOG_THEME.dark`. Segue o aparelho até a pessoa escolher no botão ao lado de "Sobre".
+- Animação: tudo nasce no estado final e respeita `prefers-reduced-motion`. O `app.js` só segura o que está abaixo da tela.
 - Marca, cores e fonte do blog: `BLOG_THEME` em `src/config/brand.ts` e `assets/brand/blog/`. Busca, filtro e compartilhar: `src/blog/app.js`, sem framework.
 - Valem as regras da seção 7: resumo próprio, fonte com link, sem imagem da matéria. Só entram as editorias de `POST_CATEGORIES`.
 

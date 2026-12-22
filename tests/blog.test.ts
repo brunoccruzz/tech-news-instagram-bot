@@ -104,7 +104,7 @@ describe("destaque e temas", () => {
     expect(readFileSync(join(out, "noticias/index.html"), "utf8")).not.toContain(skill.slug);
     expect(readFileSync(join(out, "skills/index.html"), "utf8")).toContain(skill.slug);
     const row: SkillRow = {
-      full_name: "dono/nova", name: "Nova", summary: "Faz algo.", repo_url: "https://github.com/dono/nova",
+      full_name: "dono/nova", description: "Does it.", star_history: [], repo_created_at: "2026-12-19T00:00:00Z", name: "Nova", summary: "Faz algo.", repo_url: "https://github.com/dono/nova",
       stars: 9000, stars_checked_at: "2026-12-22T00:00:00Z", stars_growth_7d: 99999, first_seen_at: "2026-12-20T00:00:00Z",
     };
     const same = { ...row, name: "Repetida", repo_url: `${skill.skill!.repoUrl}/`, stars_growth_7d: null };

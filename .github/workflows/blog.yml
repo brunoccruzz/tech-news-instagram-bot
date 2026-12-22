@@ -5,7 +5,7 @@ on:
   # Mesmo evento do Instagram: aprovou no Telegram, entra no blog
   repository_dispatch:
     types: [publish]
-  # Modo automático (AUTO_PUBLISH): não passa pelo Telegram, então atualiza no fim da rodada
+  # Fim de cada rodada: atualiza o catálogo de skills e, com AUTO_PUBLISH, as notícias que não passaram pelo Telegram
   workflow_run:
     workflows: [generate]
     types: [completed]
@@ -20,7 +20,6 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || vars.AUTO_PUBLISH == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

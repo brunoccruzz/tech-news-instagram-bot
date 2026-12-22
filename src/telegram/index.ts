@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { THEMES } from "../config/themes";
 import { basename } from "node:path";
 import { env } from "../config/env";
 import { CATEGORY_LABEL } from "../config/sources";
@@ -41,7 +42,8 @@ export function formatPreview(post: PostContent, caption: string, score?: number
     .map((s, i) => `<b>${i + 2}. ${SLIDE_LABEL[s.type]}</b>\n${escapeHtml(s.text)}`)
     .join("\n\n");
   return [
-    `<b>[${CATEGORY_LABEL[post.category]}]</b>${score != null ? ` nota ${score}` : ""}`,
+    `<b>[${post.theme ? THEMES[post.theme] : CATEGORY_LABEL[post.category]}]</b>${score != null ? ` nota ${score}` : ""}` +
+      (post.repo ? `\n${escapeHtml(post.repo.trend_reason)}` : ""),
     `<b>1. Capa:</b> ${escapeHtml(post.headline)}`,
     `Destaque: ${escapeHtml(post.highlight_words.join(", "))}`,
     slides,

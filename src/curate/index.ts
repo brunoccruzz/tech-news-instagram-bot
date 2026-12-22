@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Category } from "../config/sources";
+import { SOURCES, type Category } from "../config/sources";
+import { THEMES, type Theme } from "../config/themes";
 import type { Article, Repo } from "../db/types";
 import { hoursAgo, MAX_AGE_HOURS } from "../collect";
 import { chat, extractJson } from "../llm/openrouter";
@@ -19,12 +20,23 @@ export const MIN_SCORE_TO_POST = 6;
 /** Editorias que podem virar post. Foco do perfil: só IA. */
 export const POST_CATEGORIES: Category[] = ["ia"];
 
+const OFFICIAL = new Set([...SOURCES.filter((s) => s.official).map((s) => s.name), "GitHub"]);
+
+/**
+ * Bônus da nota final. Portal: repercussão (fontes que deram o mesmo assunto).
+ * Novidade oficial e skill em alta quase nunca saem em vários sites, então valem como 3 fontes.
+ */
+export function finalBonus(a: Pick<Article, "source_name">, otherSources: number): number {
+  return coverageBonus(OFFICIAL.has(a.source_name) ? Math.max(otherSources, 3) : otherSources);
+}
+
 const scoresSchema = z.object({
   scores: z.array(
     z.object({
       i: z.number().int(),
       score: z.number().min(0).max(10),
       category: z.enum(["ia", "cyber", "hardware", "geral"]),
+      theme: z.enum(["skills", "claude", "claude-code", "chatgpt", "outro"]).catch("outro"),
     }),
   ),
 });
@@ -38,6 +50,7 @@ export function pickCandidates(articles: Article[], max = MAX_CANDIDATES, perSou
   // Notícias que citam labs de IA (OpenAI, Anthropic...) entram primeiro, depois as outras de IA, depois as mais novas
   const rank = (a: Article) => {
     const t = `${a.title} ${a.summary}`;
+    if (OFFICIAL.has(a.source_name) || /claude|chatgpt|openai|anthropic|codex|\bgpt-?\d/i.test(t)) return 3;
     return mentionsAiLab(t) ? 2 : mentionsAi(t) ? 1 : 0;
   };
   const sorted = [...articles]
@@ -54,7 +67,10 @@ export function pickCandidates(articles: Article[], max = MAX_CANDIDATES, perSou
 
 function formatList(articles: Article[], cover: (a: Article) => number): string {
   return articles
-    .map((a, i) => `${i} | ${a.source_name} (${a.source_country}) | outras fontes: ${cover(a)} | ${a.title} | ${truncate(a.summary, 160)}`)
+    .map(
+      (a, i) =>
+        `${i} | ${a.source_name}${OFFICIAL.has(a.source_name) ? " (OFICIAL)" : ""} (${a.source_country}) | outras fontes: ${cover(a)} | ${a.title} | ${truncate(a.summary, 200)}`,
+    )
     .join("\n");
 }
 
@@ -62,13 +78,13 @@ function formatList(articles: Article[], cover: (a: Article) => number): string 
 async function scoreWithLlm(
   articles: Article[],
   cover: (a: Article) => number,
-): Promise<Map<number, { score: number; category: Category }>> {
+): Promise<Map<number, { score: number; category: Category; theme: Theme | "outro" }>> {
   const prompt = loadPrompt("curate", { lista: formatList(articles, cover) });
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const raw = await chat([{ role: "user", content: prompt }], { temperature: 0.2, maxTokens: 6000 });
       const parsed = scoresSchema.parse(extractJson(raw));
-      return new Map(parsed.scores.map((s) => [s.i, { score: s.score, category: s.category }]));
+      return new Map(parsed.scores.map((s) => [s.i, { score: s.score, category: s.category, theme: s.theme }]));
     } catch (err) {
       log.warn(`notas inválidas (tentativa ${attempt + 1}/3): ${err instanceof Error ? err.message : err}`);
     }
@@ -93,7 +109,7 @@ export function pickArticle(
 ): Article | undefined {
   const final = (a: Article) => (a.score ?? 0) + (opts.bonus?.(a) ?? 0);
   const eligible = scored
-    .filter((a) => (a.score ?? 0) >= MIN_SCORE_TO_POST && POST_CATEGORIES.includes(a.category))
+    .filter((a) => (a.score ?? 0) >= MIN_SCORE_TO_POST && POST_CATEGORIES.includes(a.category) && a.theme != null)
     .sort((a, b) => final(b) - final(a));
   const best = eligible[0];
   if (!best || opts.hadBrToday || best.source_country === "BR") return best;
@@ -103,8 +119,8 @@ export function pickArticle(
   return final(best) - final(bestBr) <= 1 ? bestBr : best;
 }
 
-/** Passo 2: dá nota às novas e devolve a escolhida (já marcada como selected). */
-export async function curate(repo: Repo, now = new Date()): Promise<Article | undefined> {
+/** Dá nota às novas e devolve as candidatas (sem assunto já postado) e a função de bônus. */
+export async function scorePool(repo: Repo, now = new Date()) {
   const pool = await repo.newArticles(hoursAgo(MAX_AGE_HOURS, now));
   const unscored = pickCandidates(pool.filter((a) => a.score == null));
   log.info(`${pool.length} notícias na fila, ${unscored.length} sem nota vão pro LLM`);
@@ -125,11 +141,16 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
       if (!article?.id) continue;
       // Bônus de 1 ponto pra lançamento de lab de IA, além do que o prompt já pede
       const score = isAiLabLaunch(`${article.title} ${article.summary}`) ? Math.min(10, s.score + 1) : s.score;
+      // Skill vem com tema do coletor; o resto, da curadoria. "outro" não vira post.
+      const theme: Theme | null = article.theme ?? (s.theme in THEMES ? (s.theme as Theme) : null);
+      const category: Category = theme ? "ia" : s.category;
       article.score = score;
-      article.category = s.category;
+      article.category = category;
+      article.theme = theme;
       await repo.updateArticle(article.id, {
         score,
-        category: s.category,
+        category,
+        theme,
         status: score < DISCARD_BELOW ? "discarded" : "new",
       });
     }
@@ -140,15 +161,30 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
   const scored = pool.filter(
     (a) => a.score != null && a.score >= DISCARD_BELOW && !posted.some((p) => sameStory(a.title, p.title)),
   );
+  const bonus = (a: Article) => finalBonus(a, cover(a));
+  return { scored, cover, bonus };
+}
+
+/** Lista ordenada pela nota final, só das que podem virar post (pra conferir a seleção). */
+export function rankEligible(scored: Article[], bonus: (a: Article) => number): { article: Article; final: number }[] {
+  return scored
+    .filter((a) => (a.score ?? 0) >= MIN_SCORE_TO_POST && POST_CATEGORIES.includes(a.category) && a.theme != null)
+    .map((article) => ({ article, final: (article.score ?? 0) + bonus(article) }))
+    .sort((a, b) => b.final - a.final);
+}
+
+/** Passo 2: dá nota às novas e devolve a escolhida (já marcada como selected). */
+export async function curate(repo: Repo, now = new Date()): Promise<Article | undefined> {
+  const { scored, cover, bonus } = await scorePool(repo, now);
   const today = await repo.postsSince(startOfDayBrt(now));
   const hadBrToday = today.some((p) => p.source_country === "BR" && p.status !== "rejected" && p.status !== "failed");
-  const chosen = pickArticle(scored, { hadBrToday, bonus: (a) => coverageBonus(cover(a)) });
+  const chosen = pickArticle(scored, { hadBrToday, bonus });
 
   if (!chosen?.id) {
     log.info("nenhuma notícia com nota suficiente nesta rodada");
     return undefined;
   }
   await repo.updateArticle(chosen.id, { status: "selected" });
-  log.info(`escolhida: [${chosen.score}, +${cover(chosen)} fontes] ${chosen.title} (${chosen.source_name})`);
+  log.info(`escolhida: [${chosen.score}, +${cover(chosen)} fontes, tema ${chosen.theme}] ${chosen.title} (${chosen.source_name})`);
   return chosen;
 }

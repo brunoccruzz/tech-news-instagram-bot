@@ -164,7 +164,7 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[]): CatalogSkill[
     .filter((r) => webUrl.safeParse(r.repo_url).success)
     .map((r): CatalogSkill => ({
       name: r.name,
-      summary: r.summary,
+      summary: r.summary || r.description,
       purpose: r.purpose ?? undefined,
       repoUrl: r.repo_url,
       trend: r.stars_growth_7d ? `+${r.stars_growth_7d.toLocaleString("pt-BR")} estrelas em 7 dias` : undefined,
@@ -172,7 +172,7 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[]): CatalogSkill[
       starsAt: new Date(r.stars_checked_at),
       starsWeek: r.stars_growth_7d ?? 0,
       install: r.install_command ?? undefined,
-      date: new Date(r.first_seen_at),
+      date: new Date(r.first_seen_at ?? r.repo_created_at),
       post: fromPosts.find((p) => repoKey(p.repoUrl) === repoKey(r.repo_url))?.post,
     }));
   const inTable = new Set(fromTable.map((s) => repoKey(s.repoUrl)));
