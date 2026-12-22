@@ -1,13 +1,27 @@
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { logoSvg } from "../config/brand";
+import { BLOG_THEME, logoSvg } from "../config/brand";
 import type { BlogPost } from "./content";
 import { aboutPage, archivePage, feedXml, homePage, notFoundPage, postPage, postPath, sitemapXml, type Site } from "./html";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
+
+/** Variáveis de cor e fonte da marca, no começo do styles.css. */
+function themeCss(): string {
+  const { colors, fonts } = BLOG_THEME;
+  const faces = Object.entries(fonts).map(
+    ([role, f]) =>
+      `@font-face { font-family: "${f.family}"; src: url("fonts/${role}.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }`,
+  );
+  const vars = [
+    ...Object.entries(colors).map(([name, value]) => `--${name}: ${value};`),
+    ...Object.entries(fonts).map(([role, f]) => `--font-${role}: "${f.family}", system-ui, sans-serif;`),
+  ];
+  return `${faces.join("\n")}\n:root { ${vars.join(" ")} }\n`;
+}
 
 /** Gera o site inteiro em outDir. Refaz tudo do zero: post removido do banco some do site. */
 export function buildSite(site: Site, posts: BlogPost[], outDir: string): void {
@@ -31,11 +45,11 @@ export function buildSite(site: Site, posts: BlogPost[], outDir: string): void {
   write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
   write("favicon.svg", logoSvg());
 
-  copyFileSync(join(HERE, "styles.css"), join(outDir, "styles.css"));
+  write("styles.css", themeCss() + readFileSync(join(HERE, "styles.css"), "utf8"));
   copyFileSync(join(HERE, "../../assets/brand/og.png"), join(outDir, "og.png"));
   mkdirSync(join(outDir, "fonts"), { recursive: true });
-  for (const font of ["inter", "inter-tight"]) {
-    const file = require.resolve(`@fontsource-variable/${font}/files/${font}-latin-wght-normal.woff2`);
-    copyFileSync(file, join(outDir, "fonts", `${font}.woff2`));
+  for (const [role, { package: pkg }] of Object.entries(BLOG_THEME.fonts)) {
+    const file = require.resolve(`@fontsource-variable/${pkg}/files/${pkg}-latin-wght-normal.woff2`);
+    copyFileSync(file, join(outDir, "fonts", `${role}.woff2`));
   }
 }

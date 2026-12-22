@@ -20,6 +20,28 @@ export function brand() {
 export const BRAND_ORANGE = "#ff5a1f";
 export const BRAND_PAPER = "#f4f2ed";
 
+/**
+ * Identidade do blog (provisória). Para trocar a marca: cores e fontes aqui, símbolo em logoSvg()
+ * e a imagem de compartilhamento em assets/brand/og.png.
+ */
+export const BLOG_THEME = {
+  colors: {
+    paper: BRAND_PAPER,
+    ink: "#141414",
+    muted: "#66625b",
+    line: "#d9d5cb",
+    sand: "#e4dfd3",
+    accent: BRAND_ORANGE,
+    // versão mais escura do destaque: passa no contraste de texto sobre o papel
+    "accent-text": "#c23a06",
+  },
+  /** Pacotes @fontsource-variable/<package>. */
+  fonts: {
+    body: { family: "Inter", package: "inter" },
+    title: { family: "Inter Tight", package: "inter-tight" },
+  },
+};
+
 /** Arco de "sinal" em volta da cruz, centrado em (50,50). */
 function arc(r: number, center: number, span = 56): string {
   const rad = (d: number) => (d * Math.PI) / 180;

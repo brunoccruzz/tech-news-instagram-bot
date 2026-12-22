@@ -1,4 +1,4 @@
-import { BRAND_ORANGE, logoSvg, wordmark } from "../config/brand";
+import { BLOG_THEME, logoSvg, wordmark } from "../config/brand";
 import { escapeHtml, truncate } from "../lib/text";
 import { highlight } from "../render/html";
 import { photoUrl, type BlogPost } from "./content";
@@ -34,7 +34,7 @@ function artwork(post: BlogPost): string {
   const n = parseInt(post.id.replace(/\D/g, "").slice(0, 6) || "0", 10);
   const tone = ["ink", "orange", "sand"][n % 3];
   const spot = ["a", "b", "c", "d"][Math.floor(n / 3) % 4];
-  const color = tone === "orange" ? "#141414" : BRAND_ORANGE;
+  const color = tone === "orange" ? BLOG_THEME.colors.ink : BLOG_THEME.colors.accent;
   return `<div class="art art-${tone} art-${spot}">${logoSvg(color, 400)}</div>`;
 }
 
@@ -76,10 +76,10 @@ ${o.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <meta property="og:url" content="${e(url)}">
 <meta property="og:image" content="${e(image)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f4f2ed">
+<meta name="theme-color" content="${BLOG_THEME.colors.paper}">
 <link rel="icon" href="${path(site, "/favicon.svg")}" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="${e(site.name)}" href="${path(site, "/feed.xml")}">
-<link rel="preload" href="${path(site, "/fonts/inter-tight.woff2")}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${path(site, "/fonts/title.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${path(site, "/styles.css")}">
 ${o.jsonLd ? `<script type="application/ld+json">${JSON.stringify(o.jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
 </head>

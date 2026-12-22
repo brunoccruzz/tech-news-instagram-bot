@@ -1,24 +1,13 @@
-@font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Inter Tight"; src: url("fonts/inter-tight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-
-:root {
-  --paper: #f4f2ed;
-  --ink: #141414;
-  --muted: #66625b;
-  --line: #d9d5cb;
-  --orange: #ff5a1f;
-  /* laranja mais escuro: passa no contraste de texto sobre o papel */
-  --orange-text: #c23a06;
-}
+/* Cores (--*) e fontes vêm de BLOG_THEME, em src/config/brand.ts */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-underline-offset: .18em; }
-a:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 2px; }
-h1, h2, .brand { font-family: "Inter Tight", system-ui, sans-serif; letter-spacing: -.02em; text-wrap: balance; }
-mark { background: none; color: var(--orange-text); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+h1, h2, .brand { font-family: var(--font-title); letter-spacing: -.02em; text-wrap: balance; }
+mark { background: none; color: var(--accent-text); }
 
 .wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -29,7 +18,7 @@ mark { background: none; color: var(--orange-text); }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
 .brand { display: flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.5rem; text-decoration: none; }
 .brand svg { flex: none; margin-left: -.3rem; }
-.tld { color: var(--orange); }
+.tld { color: var(--accent); }
 .site-header nav, .site-footer nav { display: flex; gap: 1.5rem; }
 .site-header nav a, .site-footer nav a { text-decoration: none; font-weight: 500; font-size: 1rem; padding-block: .5rem; }
 .site-header nav a:hover, .site-footer nav a:hover { text-decoration: underline; }
@@ -39,9 +28,9 @@ mark { background: none; color: var(--orange-text); }
 .media img, figure img { width: 100%; height: 100%; object-fit: cover; }
 .art { position: relative; width: 100%; height: 100%; overflow: hidden; container-type: size; }
 .art svg { position: absolute; width: 190cqmax; height: 190cqmax; }
-.art-ink { background: #141414; }
-.art-orange { background: var(--orange); }
-.art-sand { background: #e4dfd3; }
+.art-ink { background: var(--ink); }
+.art-orange { background: var(--accent); }
+.art-sand { background: var(--sand); }
 .art-a svg { left: -70cqmax; top: -60cqmax; }
 .art-b svg { right: -75cqmax; top: -95cqmax; }
 .art-c svg { left: -20cqmax; top: -30cqmax; }
@@ -80,7 +69,7 @@ figcaption { margin-top: .6rem; color: var(--muted); font-size: .875rem; }
 .story .text { margin: 2.5rem auto 0; }
 .text > p + p { margin-top: 1.25rem; }
 .box { margin-block: 2rem; padding: 1.5rem 1.75rem 1.6rem; background: var(--ink); color: var(--paper); }
-.box h2 { color: var(--orange); font-weight: 800; font-size: 1.375rem; line-height: 1.2; margin-bottom: .6rem; }
+.box h2 { color: var(--accent); font-weight: 800; font-size: 1.375rem; line-height: 1.2; margin-bottom: .6rem; }
 .box p + p { margin-top: 1rem; }
 .source a { display: inline-block; margin-top: 1rem; padding: .8rem 1.25rem; border: 2px solid var(--ink); font-weight: 600; font-size: 1.0625rem; line-height: 1.35; text-decoration: none; }
 .source a:hover { background: var(--ink); color: var(--paper); }
