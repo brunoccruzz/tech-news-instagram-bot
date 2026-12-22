@@ -36,3 +36,20 @@ describe("mentionsAi", () => {
     expect(mentionsAi("Samsung anuncia novo celular dobrável")).toBe(false);
   });
 });
+
+import { looksTech, stockQueries } from "../src/images/style";
+
+describe("fotos", () => {
+  it("ignora busca copiada do exemplo do prompt", () => {
+    const q = stockQueries("microchip scale coins", "ia", 0);
+    expect(q).not.toContain("microchip scale coins");
+    expect(q.length).toBe(2);
+  });
+  it("usa a busca do LLM primeiro", () => {
+    expect(stockQueries("Money Laptop!", "ia", 0)[0]).toBe("money laptop");
+  });
+  it("filtra foto fora de contexto", () => {
+    expect(looksTech("a storefront with an optical shop sign")).toBe(false);
+    expect(looksTech("a laptop on a wooden desk")).toBe(true);
+  });
+});

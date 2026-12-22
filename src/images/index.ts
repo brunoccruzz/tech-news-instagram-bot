@@ -3,7 +3,7 @@ import { fetchWithRetry } from "../lib/http";
 import { pathToFileURL } from "node:url";
 import { logger } from "../lib/log";
 import { generateBackground } from "./generate";
-import { stockQueries } from "./style";
+import { looksTech, stockQueries } from "./style";
 
 const log = logger("images");
 
@@ -14,7 +14,13 @@ export interface BackgroundPhoto {
 }
 
 interface UnsplashSearch {
-  results?: { urls: { regular: string }; user: { name: string }; links: { download_location: string } }[];
+  results?: {
+    urls: { regular: string };
+    user: { name: string };
+    links: { download_location: string };
+    alt_description?: string | null;
+    description?: string | null;
+  }[];
 }
 
 interface PexelsSearch {
@@ -25,8 +31,11 @@ async function fromUnsplash(query: string, key: string): Promise<BackgroundPhoto
   const url = `https://api.unsplash.com/search/photos?per_page=10&orientation=portrait&content_filter=high&order_by=relevant&query=${encodeURIComponent(query)}`;
   const res = await fetchWithRetry(url, { headers: { Authorization: `Client-ID ${key}` } }, { label: "Unsplash", retries: 1 });
   if (!res.ok) throw new Error(`Unsplash HTTP ${res.status}`);
-  // Sorteia entre as 5 primeiras pra não repetir a mesma foto em buscas parecidas
-  const results = ((await res.json()) as UnsplashSearch).results ?? [];
+  // A busca do Unsplash é literal ("ai vision" trouxe fachada de ótica): só aceita foto cuja descrição
+  // tem cara de tecnologia, e sorteia entre as 5 primeiras aprovadas pra não repetir sempre a mesma
+  const results = (((await res.json()) as UnsplashSearch).results ?? []).filter((r) =>
+    looksTech(`${r.alt_description ?? ""} ${r.description ?? ""}`),
+  );
   const photo = results[Math.floor(Math.random() * Math.min(5, results.length))];
   if (!photo) return undefined;
   // Regra da API do Unsplash: registrar o "download" quando a foto é usada
