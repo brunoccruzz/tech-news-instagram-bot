@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { POST_CATEGORIES } from "../curate";
 import type { PostWithArticle, SkillRow } from "../db/types";
+import { isDenied } from "../collect/skills";
 import { toArea, type Area } from "../config/areas";
 import type { Theme } from "../config/themes";
 import { resolveTheme } from "./theme";
@@ -238,7 +239,8 @@ export function skillCatalog(rows: SkillRow[], posts: BlogPost[], now = new Date
     evidenceByAuthor: false,
   }));
   const fromTable = rows
-    .filter((r) => !r.removed_at && webUrl.safeParse(r.repo_url).success)
+    // Barrada na varredura não aparece, mesmo que já estivesse na tabela
+    .filter((r) => !r.removed_at && !isDenied(r) && webUrl.safeParse(r.repo_url).success)
     .map((r): CatalogSkill => {
       const starsAt = new Date(r.stars_checked_at);
       const date = new Date(r.first_seen_at ?? r.repo_created_at);
