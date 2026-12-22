@@ -96,7 +96,7 @@ No código: `BLOG_THEME` em `src/config/brand.ts` (site) e `COLORS` em `src/rend
 | "Siga @cruznews.ai" | 72 px | 900 | 80% |
 | Tópicos | 44 px | 600 | 100% |
 | Subtítulo da capa | 38 px | 700 | 100% |
-| Texto de card | 21 px | 400 | 100% |
+| Texto de card | 22 px | 400 | 100% |
 
 Títulos dos posts têm entrelinha 0,95. A fonte **JetBrains Mono** entra só nos posts, em rótulo curto maiúsculo (contador, "Time 1 de 4", repositório). No site, letra de código só no comando de instalar.
 
@@ -190,10 +190,6 @@ Português do Brasil, direto, como quem explica para um amigo. Pode "pra" e "dá
 | Onde | Hoje | Deve ficar |
 |---|---|---|
 | Post diário de notícia (`src/render/templates/`, `src/render/html.ts`) | Marca antiga: Inter, laranja `#ff5a1f`, off-white `#f4f2ed`, capa escura | Visual da seção 11 |
-| `COLORS.paper` em `src/render/brand-assets.ts` | `#f6f4ef` (o carrossel já troca por branco) | `#ffffff` |
-| Cinza dos textos de apoio nos posts | `#6b665d`, puxado pro bege | `#5a5a5a` |
-| Letra miúda dos posts (repositório e notas) | 14 a 17 px, difícil de ler no celular | Pelo menos 20 px |
-| Capa do carrossel de estreia | O traço rosa encosta no amarelo da linha de cima | Traços separados |
 | `assets/brand/logo-completo.png` e `simbolo.png` | Marca antiga | Remover junto com o visual antigo |
 
 Quando um item for corrigido, tire a linha daqui.
