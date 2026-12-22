@@ -17,6 +17,12 @@ export const MAX_CANDIDATES = 30;
 /** Nota abaixo disso é descartada de vez. */
 export const DISCARD_BELOW = 5;
 export const MIN_SCORE_TO_POST = 6;
+/** Título + palavras do link ("claude-opus-sonnet-5-6" vira "claude opus sonnet 5.6"), que ajudam a achar o mesmo assunto em outra língua. */
+export function withSlug(a: Pick<Article, "title" | "url">): string {
+  const slug = (a.url.split("/").filter(Boolean).pop() ?? "").replace(/(\d)-(\d)/g, "$1.$2").replace(/[-_]+/g, " ");
+  return `${a.title} ${slug}`;
+}
+
 /** Editorias que podem virar post. Foco do perfil: só IA. */
 export const POST_CATEGORIES: Category[] = ["ia"];
 
@@ -168,7 +174,9 @@ export async function scorePool(repo: Repo, now = new Date()) {
 
   // Não repete assunto que já virou post nas últimas 48h (mesma notícia vinda de outro site)
   const scored = pool.filter(
-    (a) => a.score != null && a.score >= DISCARD_BELOW && !posted.some((p) => sameStory(a.title, p.title)),
+    (a) =>
+      a.score != null && a.score >= DISCARD_BELOW &&
+      !posted.some((p) => sameStory(a.title, p.title) || sameStory(withSlug(a), p.title)),
   );
   const bonus = (a: Article) => finalBonus(a, cover(a));
   return { scored, cover, bonus };
