@@ -98,18 +98,20 @@ export class SupabaseRepo implements Repo {
     const data = check(
       await this.db
         .from("posts")
-        .select("status, headline, articles(source_country, title)")
+        .select("status, headline, theme, articles(source_country, title)")
         .gte("created_at", sinceIso),
       "postsSince",
     ) as unknown as {
       status: Post["status"];
       headline: string;
+      theme: Post["theme"];
       articles: { source_country: Article["source_country"]; title: string } | null;
     }[];
     return data.map((p) => ({
       status: p.status,
       source_country: p.articles?.source_country ?? "INT",
       title: p.articles?.title ?? p.headline,
+      theme: p.theme ?? null,
     }));
   }
 

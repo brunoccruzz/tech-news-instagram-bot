@@ -40,6 +40,14 @@ export function licenseId(repo: RepoInfo): string | null {
   return id && id !== "NOASSERTION" ? id : null;
 }
 
+/** Repositório de skill de verdade: cita "skill" e não é lista "awesome" nem coleção de prompts. */
+export function isSkillRepo(r: RepoInfo): boolean {
+  const name = r.full_name.split("/")[1] ?? "";
+  if (/^awesome/i.test(name)) return false;
+  const text = `${name} ${r.description ?? ""} ${(r.topics ?? []).join(" ")}`.toLowerCase();
+  return /skill/.test(text);
+}
+
 /** Descrição em alfabeto latino (português/inglês): o público é brasileiro. */
 export function isLatin(text: string): boolean {
   const letters = text.replace(/[^\p{L}]/gu, "");
@@ -73,7 +81,7 @@ export function rankSkills(repos: RepoInfo[], now = new Date()): RepoInfo[] {
       return (
         !r.archived && !r.fork && r.stargazers_count >= MIN_STARS && licenseId(r) !== null &&
         ageDays(r.created_at, now) <= MAX_AGE_DAYS && isLatin(r.description ?? "") &&
-        r.html_url.startsWith("https://")
+        r.html_url.startsWith("https://") && isSkillRepo(r)
       );
     })
     .sort((a, b) => velocity(b, now) - velocity(a, now))

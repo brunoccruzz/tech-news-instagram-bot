@@ -63,3 +63,13 @@ describe("temas", () => {
     expect(pickArticle(list, { hadBrToday: true })?.id).toBe("claude");
   });
 });
+
+import { sameStory } from "../src/curate/coverage";
+import { withSlug } from "../src/curate";
+
+describe("withSlug", () => {
+  it("acha o mesmo lançamento pelo link mesmo com título em outra língua", () => {
+    const a = { title: "Anthropic debuts new models with controversial restrictions", url: "https://theverge.com/ai/1060317/claude-opus-sonnet-5-6-ai-restrictions" };
+    expect(sameStory(withSlug(a), "Anthropic lança Claude Opus 5.6 e Sonnet 5.6 com IA 3D")).toBe(true);
+  });
+});

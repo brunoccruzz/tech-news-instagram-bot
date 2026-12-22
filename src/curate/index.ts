@@ -17,18 +17,29 @@ export const MAX_CANDIDATES = 30;
 /** Nota abaixo disso é descartada de vez. */
 export const DISCARD_BELOW = 5;
 export const MIN_SCORE_TO_POST = 6;
+/** Título + palavras do link ("claude-opus-sonnet-5-6" vira "claude opus sonnet 5.6"), que ajudam a achar o mesmo assunto em outra língua. */
+export function withSlug(a: Pick<Article, "title" | "url">): string {
+  const slug = (a.url.split("/").filter(Boolean).pop() ?? "").replace(/(\d)-(\d)/g, "$1.$2").replace(/[-_]+/g, " ");
+  return `${a.title} ${slug}`;
+}
+
 /** Editorias que podem virar post. Foco do perfil: só IA. */
 export const POST_CATEGORIES: Category[] = ["ia"];
 
-const OFFICIAL = new Set([...SOURCES.filter((s) => s.official).map((s) => s.name), "GitHub"]);
+const OFFICIAL = new Set(SOURCES.filter((s) => s.official).map((s) => s.name));
 
 /**
  * Bônus da nota final. Portal: repercussão (fontes que deram o mesmo assunto).
  * Novidade oficial e skill em alta quase nunca saem em vários sites, então valem como 3 fontes.
  */
-export function finalBonus(a: Pick<Article, "source_name">, otherSources: number): number {
+export function finalBonus(a: Pick<Article, "source_name" | "theme">, otherSources: number): number {
+  // Skill: meio ponto fixo, pra não passar na frente de lançamento grande do Claude ou do ChatGPT
+  if (a.theme === "skills") return 0.5;
   return coverageBonus(OFFICIAL.has(a.source_name) ? Math.max(otherSources, 3) : otherSources);
 }
+
+/** No máximo 1 post de skill por dia: o resto do dia fica pras novidades. */
+export const MAX_SKILL_POSTS_PER_DAY = 1;
 
 const scoresSchema = z.object({
   scores: z.array(
@@ -78,8 +89,12 @@ function formatList(articles: Article[], cover: (a: Article) => number): string 
 async function scoreWithLlm(
   articles: Article[],
   cover: (a: Article) => number,
+  postedTitles: string[] = [],
 ): Promise<Map<number, { score: number; category: Category; theme: Theme | "outro" }>> {
-  const prompt = loadPrompt("curate", { lista: formatList(articles, cover) });
+  const prompt = loadPrompt("curate", {
+    lista: formatList(articles, cover),
+    postados: postedTitles.length > 0 ? postedTitles.map((t) => `- ${t}`).join("\n") : "(nenhum)",
+  });
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const raw = await chat([{ role: "user", content: prompt }], { temperature: 0.2, maxTokens: 6000 });
@@ -134,8 +149,9 @@ export async function scorePool(repo: Repo, now = new Date()) {
     return coverCache.get(key)!;
   };
 
+  const posted = (await repo.postsSince(hoursAgo(48, now))).filter((p) => p.status !== "failed");
   if (unscored.length > 0) {
-    const scores = await scoreWithLlm(unscored, cover);
+    const scores = await scoreWithLlm(unscored, cover, posted.map((p) => p.title));
     for (const [i, s] of scores) {
       const article = unscored[i];
       if (!article?.id) continue;
@@ -157,9 +173,10 @@ export async function scorePool(repo: Repo, now = new Date()) {
   }
 
   // Não repete assunto que já virou post nas últimas 48h (mesma notícia vinda de outro site)
-  const posted = (await repo.postsSince(hoursAgo(48, now))).filter((p) => p.status !== "failed");
   const scored = pool.filter(
-    (a) => a.score != null && a.score >= DISCARD_BELOW && !posted.some((p) => sameStory(a.title, p.title)),
+    (a) =>
+      a.score != null && a.score >= DISCARD_BELOW &&
+      !posted.some((p) => sameStory(a.title, p.title) || sameStory(withSlug(a), p.title)),
   );
   const bonus = (a: Article) => finalBonus(a, cover(a));
   return { scored, cover, bonus };
@@ -176,9 +193,11 @@ export function rankEligible(scored: Article[], bonus: (a: Article) => number): 
 /** Passo 2: dá nota às novas e devolve a escolhida (já marcada como selected). */
 export async function curate(repo: Repo, now = new Date()): Promise<Article | undefined> {
   const { scored, cover, bonus } = await scorePool(repo, now);
-  const today = await repo.postsSince(startOfDayBrt(now));
-  const hadBrToday = today.some((p) => p.source_country === "BR" && p.status !== "rejected" && p.status !== "failed");
-  const chosen = pickArticle(scored, { hadBrToday, bonus });
+  const today = (await repo.postsSince(startOfDayBrt(now))).filter((p) => p.status !== "rejected" && p.status !== "failed");
+  const hadBrToday = today.some((p) => p.source_country === "BR");
+  const skillsToday = today.filter((p) => p.theme === "skills").length;
+  const pool = skillsToday >= MAX_SKILL_POSTS_PER_DAY ? scored.filter((a) => a.theme !== "skills") : scored;
+  const chosen = pickArticle(pool, { hadBrToday, bonus });
 
   if (!chosen?.id) {
     log.info("nenhuma notícia com nota suficiente nesta rodada");
