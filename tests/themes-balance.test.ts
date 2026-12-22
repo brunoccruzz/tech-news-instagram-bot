@@ -16,3 +16,14 @@ describe("balanceThemes", () => {
     expect(left.map((x) => x.score)).toEqual([9]);
   });
 });
+
+import { sameStoryStrict } from "../src/curate/coverage";
+describe("sameStoryStrict", () => {
+  it("não junta notícias diferentes que só dividem uma palavra", () => {
+    expect(sameStoryStrict("Projects can now message each other", "Meta Muse agent network gets shared spaces")).toBe(false);
+    expect(sameStoryStrict("OpenAI permite acesso restrito a modelos avançados", "Agentes de IA fazem casamento virtual")).toBe(false);
+  });
+  it("junta a mesma notícia em sites diferentes", () => {
+    expect(sameStoryStrict("Anthropic launches Claude Opus 5.6 and Sonnet 5.6", "Anthropic releases Claude Opus 5.6 with new 3D features")).toBe(true);
+  });
+});

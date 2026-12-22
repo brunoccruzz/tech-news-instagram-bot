@@ -45,7 +45,7 @@ for (const [i, article] of picked.entries()) {
         headline: d.post.headline,
         caption: buildCaption(d.post),
         theme: article.theme ?? null,
-        slides: { ...d.post, photo: d.photo?.url ? { url: d.photo.url, credit: d.photo.credit, kind: d.photo.kind } : undefined },
+        slides: { ...d.post, source_count: d.sourceCount, photo: d.photo?.url ? { url: d.photo.url, credit: d.photo.credit, kind: d.photo.kind } : undefined },
         check_report: d.report,
         error: d.blocked ?? null,
         article: { category: article.category, source_name: article.source_name, url: article.url, title: article.title },

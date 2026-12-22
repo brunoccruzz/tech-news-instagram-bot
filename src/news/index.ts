@@ -2,7 +2,7 @@ import { publisherName } from "../config/publisher";
 // Monta uma notícia pro blog: lê a fonte, escreve, checa contra a fonte e escolhe a foto.
 // Usado pela rodada normal (generate) e pelo teste de qualidade (quality-test).
 import { hoursAgo } from "../collect";
-import { sameStory } from "../curate/coverage";
+import { strictCoverage } from "../curate/coverage";
 import type { Article, Repo } from "../db/types";
 import { newsPhoto, type NewsPhoto } from "../images/news";
 import { fetchSource } from "../source";
@@ -29,19 +29,8 @@ export interface NewsDraft {
     history?: string[];
   };
   sourceText?: string;
-}
-
-/** Outras fontes que deram a mesma notícia nas últimas 72h (a principal fica em primeiro). */
-async function otherSources(repo: Repo, article: Article): Promise<{ name: string; url: string }[]> {
-  const recent = await repo.recentArticles(hoursAgo(72));
-  const seen = new Set([article.source_name]);
-  const out: { name: string; url: string }[] = [];
-  for (const r of recent) {
-    if (seen.has(r.source_name) || !/^https:\/\//.test(r.url) || !sameStory(article.title, r.title)) continue;
-    seen.add(r.source_name);
-    out.push({ name: publisherName(r.source_name), url: r.url });
-  }
-  return out.slice(0, 4);
+  /** Quantos sites deram a mesma notícia, contando a principal (critério rígido). */
+  sourceCount?: number;
 }
 
 export async function draftNews(repo: Repo, article: Article): Promise<NewsDraft> {
@@ -54,9 +43,11 @@ export async function draftNews(repo: Repo, article: Article): Promise<NewsDraft
   Object.assign(report, { verdict: checked.verdict, rounds: checked.rounds, issues: checked.issues, history: checked.history });
 
   const post = checked.post;
-  if (post.article) post.article.sources = [{ name: publisherName(article.source_name), url: article.url }, ...(await otherSources(repo, article))];
+  // Só a fonte que o redator leu aparece como fonte; as outras viram só a contagem ("Saiu em N sites")
+  if (post.article) post.article.sources = [{ name: publisherName(article.source_name), url: article.url }];
+  const sourceCount = 1 + strictCoverage(article, await repo.recentArticles(hoursAgo(72)));
   const photo = await newsPhoto(article, source.image, post.image_query, post.category);
 
-  if (checked.verdict !== "pass") return { ok: false, blocked: `checagem reprovou: ${checked.issues.join(" | ")}`, post, photo, report, sourceText: source.text };
-  return { ok: true, post, photo, report, sourceText: source.text };
+  if (checked.verdict !== "pass") return { ok: false, blocked: `checagem reprovou: ${checked.issues.join(" | ")}`, post, photo, report, sourceText: source.text, sourceCount };
+  return { ok: true, post, photo, report, sourceText: source.text, sourceCount };
 }

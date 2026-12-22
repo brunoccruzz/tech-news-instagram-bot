@@ -31,6 +31,28 @@ export function sameStory(a: string, b: string): boolean {
   return shared >= 2 || titleSimilarity(a, b) >= 0.35;
 }
 
+/**
+ * Versão rígida, pro que aparece no site ("Saiu em N sites"): 3+ palavras-chave em comum (nome com versão vale 2)
+ * ou títulos muito parecidos. A frouxa serve pra não repetir assunto; esta não pode juntar notícias diferentes.
+ */
+export function sameStoryStrict(a: string, b: string): boolean {
+  const ta = keyTokens(a);
+  const tb = keyTokens(b);
+  let shared = 0;
+  for (const w of ta) if (tb.has(w)) shared += w.startsWith("v:") ? 2 : 1;
+  return shared >= 3 || titleSimilarity(a, b) >= 0.5;
+}
+
+/** Fontes diferentes da principal que deram a mesma notícia, pelo critério rígido. */
+export function strictCoverage(article: Item, recent: Item[]): number {
+  const sources = new Set<string>();
+  for (const other of recent) {
+    if (other.source_name === article.source_name || (other.id && other.id === article.id)) continue;
+    if (sameStoryStrict(article.title, other.title)) sources.add(other.source_name);
+  }
+  return sources.size;
+}
+
 /** Número de OUTRAS fontes com título parecido (2+ palavras-chave em comum ou similaridade >= 0.35). */
 export function coverage(article: Item, recent: Item[]): number {
   const sources = new Set<string>();

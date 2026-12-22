@@ -2,7 +2,6 @@ import { join } from "node:path";
 import { collect } from "../collect";
 import { env } from "../config/env";
 import { curate } from "../curate";
-import { coverage } from "../curate/coverage";
 import { getRepo } from "../db";
 import { logger } from "../lib/log";
 import { publishPost } from "../publish";
@@ -41,8 +40,7 @@ async function main(): Promise<void> {
     const content = draft.post;
     const caption = buildCaption(content);
     // O blog dá mais destaque pra notícia que saiu em mais sites
-    const recent = await repo.recentArticles(new Date(Date.now() - 72 * 3600_000).toISOString());
-    const sourceCount = 1 + coverage(article, recent);
+    const sourceCount = draft.sourceCount ?? 1;
     const skill = article.theme === "skills" ? (await repo.getSkills([repoName(article.url)]))[0] : undefined;
     const slides = {
       ...content,
