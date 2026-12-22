@@ -78,6 +78,10 @@
             "name": "Outro Portal Exemplo",
             "url": "https://example.com/outro"
           }
+        ],
+        "unknowns": [
+          "O preço no Brasil.",
+          "Quando chega às contas gratuitas."
         ]
       }
     },

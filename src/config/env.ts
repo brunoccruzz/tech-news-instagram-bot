@@ -34,6 +34,10 @@ const schema = z.object({
   GH_REPO: z.preprocess(clean, z.string().default("brunoccruzz/tech-news-instagram-bot")),
   TELEGRAM_WEBHOOK_SECRET: optional,
   AUTO_PUBLISH: bool(false),
+  /** Manda prévia e botões de aprovação no Telegram (desligado: as notícias vão pro blog). */
+  TELEGRAM_POSTS: bool(false),
+  /** Publica no site sozinho quando a notícia passa nas checagens. Começa desligado até o teste de qualidade. */
+  SITE_AUTOPUBLISH: bool(false),
   DRY_RUN: bool(true),
 });
 

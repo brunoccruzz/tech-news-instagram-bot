@@ -39,6 +39,10 @@ export interface Post {
   /** Só skills: link https do repositório. */
   repo_url?: string | null;
   trend_reason?: string | null;
+  /** Quando foi ao site sozinho (passou nas checagens). Não é aprovação pro Instagram. */
+  site_published_at?: string | null;
+  /** Resultado da leitura da fonte e da checagem de fatos. */
+  check_report?: unknown;
 }
 
 /** Post com os dados da notícia de origem. */
@@ -51,6 +55,11 @@ export type PostWithArticle = Post & { article: Pick<Article, "category" | "sour
 export function wasApproved(post: Pick<Post, "status" | "telegram_message_id">): boolean {
   if (post.status === "approved" || post.status === "published") return true;
   return post.status === "failed" && post.telegram_message_id != null;
+}
+
+/** true se a notícia aparece no site: aprovada por uma pessoa ou publicada sozinha depois da checagem. */
+export function onSite(post: Pick<Post, "status" | "telegram_message_id" | "site_published_at">): boolean {
+  return post.status !== "rejected" && (Boolean(post.site_published_at) || wasApproved(post));
 }
 
 /** Uma skill do catálogo (tabela skills, aba Skills do site). */
@@ -104,6 +113,10 @@ export interface Repo {
   newArticles(sinceIso: string): Promise<Article[]>;
   updateArticle(id: string, patch: Partial<Article>): Promise<void>;
   insertPost(post: Post): Promise<string>;
+  /** Quantas notícias foram ao site desde a data (limite por dia). */
+  sitePublishedSince(sinceIso: string): Promise<number>;
+  /** Notícias com tema do perfil coletadas desde a data, melhores notas primeiro (teste de qualidade). */
+  themedArticles(sinceIso: string, limit: number): Promise<Article[]>;
   updatePost(id: string, patch: Partial<Post>): Promise<void>;
   getPost(id: string): Promise<PostWithArticle | undefined>;
   /** Posts aprovados, do mais novo pro mais antigo (alimenta o blog). */

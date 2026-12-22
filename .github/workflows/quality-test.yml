@@ -1,0 +1,37 @@
+name: quality-test
+
+# Teste de qualidade do blog automático: não publica nada, só imprime o placar e o JSON.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        default: "18"
+      since_hours:
+        default: "96"
+      skip:
+        description: "URLs já testadas, separadas por vírgula"
+        default: ""
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run quality:test
+        env:
+          TEST_LIMIT: ${{ inputs.limit }}
+          TEST_SINCE_HOURS: ${{ inputs.since_hours }}
+          TEST_SKIP: ${{ inputs.skip }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

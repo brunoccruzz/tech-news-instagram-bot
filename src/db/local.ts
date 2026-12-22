@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
-import { wasApproved, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
+import { onSite, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
 
 interface Data {
   articles: Article[];
@@ -76,7 +76,7 @@ export class LocalRepo implements Repo {
 
   async approvedPosts() {
     const { posts } = this.load();
-    const full = await Promise.all(posts.filter((p) => p.id && wasApproved(p)).map((p) => this.getPost(p.id!)));
+    const full = await Promise.all(posts.filter((p) => p.id && onSite(p)).map((p) => this.getPost(p.id!)));
     return full
       .filter((p): p is PostWithArticle => p !== undefined)
       .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
@@ -90,6 +90,17 @@ export class LocalRepo implements Repo {
     const data = this.load();
     data.settings = { ...data.settings, [key]: value };
     this.save(data);
+  }
+
+  async themedArticles(sinceIso: string, limit: number) {
+    return this.load()
+      .articles.filter((a) => (a.collected_at ?? "") >= sinceIso && a.theme && a.status !== "discarded")
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .slice(0, limit);
+  }
+
+  async sitePublishedSince(sinceIso: string) {
+    return this.load().posts.filter((p) => (p.site_published_at ?? "") >= sinceIso).length;
   }
 
   async postsSince(sinceIso: string) {

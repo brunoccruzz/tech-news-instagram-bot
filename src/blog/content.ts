@@ -21,6 +21,7 @@ const storedSchema = z.object({
       quick: z.array(z.string().trim().min(1)).default([]).catch([]),
       sections: z.array(z.object({ title: z.string().trim().min(1), paragraphs: z.array(z.string().trim().min(1)).min(1) })).default([]).catch([]),
       practical: z.array(z.string().trim().min(1)).default([]).catch([]),
+      unknowns: z.array(z.string().trim().min(1)).default([]).catch([]),
       sources: z.array(z.object({ name: z.string().min(1), url: webUrl })).default([]).catch([]),
     })
     .optional()
@@ -68,6 +69,8 @@ export interface BlogPost {
   quick: string[];
   sections: { title: string; paragraphs: string[] }[];
   practical: string[];
+  /** O que faltou na fonte e faria diferença, ex: preço. */
+  unknowns: string[];
   /** Todas as fontes lidas, a principal primeiro. */
   sources: { name: string; url: string }[];
   /** Quantos sites deram o assunto, contando a própria fonte. Posts antigos não têm. */
@@ -122,6 +125,7 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
     quick: article?.quick ?? [],
     sections: article?.sections ?? [],
     practical: article?.practical ?? [],
+    unknowns: article?.unknowns ?? [],
     sources: [source, ...(article?.sources ?? []).filter((s) => s.url !== source.url)],
     sourceCount: source_count,
     theme,

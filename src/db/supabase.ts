@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { wasApproved, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
+import { onSite, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
 
 export type { SupabaseClient };
 
@@ -71,13 +71,13 @@ export class SupabaseRepo implements Repo {
         await this.db
           .from("posts")
           .select("*, article:articles(category, source_name, url, title)")
-          .in("status", ["approved", "published", "failed"])
+          .or("status.in.(approved,published,failed),site_published_at.not.is.null")
           .order("created_at", { ascending: false })
           .order("id")
           .range(from, from + page - 1),
         "approvedPosts",
       ) ?? []) as PostWithArticle[];
-      all.push(...rows.filter(wasApproved));
+      all.push(...rows.filter(onSite));
       if (rows.length < page) return all;
     }
   }
@@ -92,6 +92,26 @@ export class SupabaseRepo implements Repo {
       await this.db.from("settings").upsert({ key, value, updated_at: new Date().toISOString() }),
       "setSetting",
     );
+  }
+
+  async themedArticles(sinceIso: string, limit: number) {
+    return (check(
+      await this.db
+        .from("articles")
+        .select("*")
+        .gte("collected_at", sinceIso)
+        .in("theme", ["skills", "claude", "claude-code", "chatgpt"])
+        .neq("status", "discarded")
+        .order("score", { ascending: false, nullsFirst: false })
+        .limit(limit),
+      "themedArticles",
+    ) ?? []) as Article[];
+  }
+
+  async sitePublishedSince(sinceIso: string) {
+    const { count, error } = await this.db.from("posts").select("id", { count: "exact", head: true }).gte("site_published_at", sinceIso);
+    if (error) throw new Error(`sitePublishedSince: ${error.message}`);
+    return count ?? 0;
   }
 
   async postsSince(sinceIso: string) {

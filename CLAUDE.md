@@ -239,7 +239,7 @@ Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-fe
 - A foto limpa (sem manchete) fica em `posts.slides.photo`. Post sem foto sai só com texto. `posts.slides.source_count` diz quantos sites deram o assunto e define o destaque.
 - Duas abas no topo: **Notícias** (temas `claude`, `claude-code` e `chatgpt`, de `src/config/themes.ts`) e **Skills** (`/skills/`), um catálogo que junta a tabela `skills` com os posts de skill aprovados. Filtro por área (`src/config/areas.ts`), selo "Nova" por 3 dias. O catálogo não passa por aprovação; os filtros são os do bot. Ele atualiza no fim de cada rodada do bot e quando um post é aprovado.
 - Cada linha da tabela `skills` ganha uma página (`src/blog/skill-pages.ts`). Campo vazio não aparece. No mesmo arquivo fica o guia `/skills/como-instalar/`, conferido na documentação oficial: mudou um passo, trocar `GUIDE_CHECKED`.
-- Notícias do site serão publicadas sem aprovação (decisão de 22/12/2026), **só depois do ok do Bruno no teste de qualidade**. A página Sobre já avisa que é automático. Isso não libera nada no Instagram.
+- Notícias do site saem sem aprovação quando `SITE_AUTOPUBLISH=true` (começa desligado; só ligar **depois do ok do Bruno no teste de qualidade**). Só vai ao ar o que passou na checagem contra a fonte (`src/verify`), no máximo 6 por dia. `posts.site_published_at` põe no site e não vale como aprovação pro Instagram.
 - Matéria detalhada: `posts.slides.article` (resumo rápido, seções, prática e fontes). Sem ele, a página usa os textos dos slides.
 - `posts.theme` vazio (post antigo): o tema é deduzido pelo texto em `src/blog/theme.ts`.
 - Modo escuro: cores em `BLOG_THEME.dark`. Segue o aparelho até a pessoa escolher no botão ao lado de "Sobre".

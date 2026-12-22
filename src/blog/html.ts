@@ -234,7 +234,7 @@ export function postPage(site: Site, post: BlogPost, others: BlogPost[], top: Bl
   <h1>${markedHeadline(post)}</h1>
   <p class="summary">${escapeHtml(post.summary)}</p>
   ${meta([time(post.date), `Fonte: <a href="${escapeHtml(post.source.url)}" rel="noopener">${source}</a>`, reason(post)])}
-  ${post.photo ? `<figure>${media(site, post, 1440, 810, "(max-width: 760px) 100vw, 720px", true)}<figcaption>${escapeHtml(post.photo.credit)}.${/ilustrativa/i.test(post.photo.credit) ? "" : " Imagem ilustrativa."}</figcaption></figure>` : ""}
+  ${post.photo ? `<figure>${media(site, post, 1440, 810, "(max-width: 760px) 100vw, 720px", true)}<figcaption>${escapeHtml(post.photo.credit)}.${/ilustrativa|divulgação/i.test(post.photo.credit) ? "" : " Imagem ilustrativa."}</figcaption></figure>` : ""}
   ${post.quick.length > 0 ? `<section class="box quick"><h2>Resumo rápido</h2>${points(post.quick)}</section>` : ""}
   <div class="text" data-reveal>
 ${
@@ -243,6 +243,7 @@ ${
     : `${paragraphs(post.context)}\n${box("Por que isso importa", post.impact)}`
 }
 ${post.practical.length > 0 ? `<h2>O que muda na prática</h2>${points(post.practical)}` : ""}
+${post.unknowns.length > 0 ? `<h2>O que a fonte não informa</h2>${points(post.unknowns)}` : ""}
 ${box("Como se proteger", post.protect, " protect")}
   </div>
   ${post.skill ? `${skillFacts(post.skill)}<p class="how"><a href="${path(site, GUIDE_PATH)}">Como instalar uma skill</a></p>${SKILL_WARNING}` : ""}
@@ -437,8 +438,8 @@ export function aboutPage(site: Site): string {
 <section class="block"><h2>Como nasce uma notícia</h2>${steps([
       ["portals", "O robô acompanha os sites", "Portais do Brasil e de fora e os canais oficiais, três vezes por dia."],
       ["crossing", "Cruza os assuntos", "Ele junta quem falou da mesma coisa e escolhe o que mais importa."],
-      ["summary", "A IA escreve o resumo", "Texto próprio e em português, a partir do que a fonte publicou."],
-      ["publishing", "A notícia sai sozinha", "Ninguém revisa antes. Por isso, a fonte está sempre na página."],
+      ["summary", "A IA escreve e confere", "Texto próprio e em português. Outra checagem compara números e afirmações com a fonte."],
+      ["publishing", "A notícia sai sozinha", "Se algo não bate com a fonte, não sai. Nenhuma pessoa revisa antes, e o link da fonte está sempre na página."],
     ])}</section>
 <section class="block"><h2>Como uma skill entra no catálogo</h2>${steps([
       ["search", "Procuramos no GitHub", "Projetos de skill que estão ganhando muitas estrelas."],
@@ -449,7 +450,7 @@ export function aboutPage(site: Site): string {
 <section class="block"><h2>O que você precisa saber</h2><div class="notes">
 <div data-reveal><h3>As fontes</h3><p>Nós não apuramos notícias. Resumimos o que outros publicaram, com o nome e o link. Pra saber tudo, leia a matéria original.</p></div>
 <div data-reveal><h3>O uso de IA</h3><p>A IA ajuda a escolher, resumir e explicar, e pode errar. Se algo estiver diferente, vale o que está na fonte.</p></div>
-<div data-reveal><h3>As imagens</h3><p>São ilustrativas. Vêm de bancos de fotos ou são geradas por IA, com o crédito na página da notícia. Não usamos as fotos das matérias.</p></div>
+<div data-reveal><h3>As imagens</h3><p>São ilustrativas. Vêm de bancos de fotos ou do anúncio oficial da empresa, com o crédito na página da notícia. Se alguma for gerada por IA, o crédito avisa.</p></div>
 <div data-reveal><h3>Achou um erro?</h3><p>Mande uma mensagem no <a href="${instagram}">Instagram ${escapeHtml(site.handle)}</a> com o link da página.</p></div></div></section>
 <section class="block follow" data-reveal><div><h2>No Instagram é diferente</h2><p>Lá, uma pessoa escolhe o que vira post.</p></div><a class="button" href="${instagram}">Abrir o Instagram</a></section>`,
   });

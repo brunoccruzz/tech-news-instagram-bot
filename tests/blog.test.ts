@@ -6,7 +6,7 @@ import { buildSite } from "../src/blog/build";
 import { mostCovered, photoUrl, pickLead, relatedPosts, skillCatalog, slugify, summaryFromCaption, toBlogPost } from "../src/blog/content";
 import { aboutPage, archivePage, feedXml, homePage, markedHeadline, postPage, postPath, skillsPage, type Site } from "../src/blog/html";
 import { resolveTheme } from "../src/blog/theme";
-import { wasApproved, type PostWithArticle, type SkillRow } from "../src/db";
+import { onSite, wasApproved, type PostWithArticle, type SkillRow } from "../src/db";
 import { buildCaption } from "../src/write/caption";
 
 const rows = JSON.parse(readFileSync("tests/fixtures/blog-posts.json", "utf8")) as PostWithArticle[];
@@ -22,6 +22,11 @@ describe("quem entra no blog", () => {
     expect(wasApproved({ status: "failed", telegram_message_id: null })).toBe(false);
     expect(wasApproved({ status: "pending_approval", telegram_message_id: 10 })).toBe(false);
     expect(wasApproved({ status: "rejected", telegram_message_id: 10 })).toBe(false);
+    // Publicada sozinha entra no site sem valer como aprovação; rejeitada sai
+    const auto = { site_published_at: "2026-12-22T12:00:00Z" };
+    expect(onSite({ status: "draft", ...auto })).toBe(true);
+    expect(wasApproved({ status: "draft" })).toBe(false);
+    expect(onSite({ status: "rejected", ...auto })).toBe(false);
   });
 
   it("deixa de fora outra editoria, dado quebrado e link de fonte inseguro", () => {
@@ -162,7 +167,7 @@ describe("destaque e temas", () => {
 
   it("a página Sobre avisa que a publicação é automática", () => {
     const html = aboutPage(site);
-    expect(html).toContain("Ninguém revisa antes");
+    expect(html).toContain("Nenhuma pessoa revisa antes");
     expect(html).not.toContain("Uma pessoa confere");
   });
 

@@ -20,6 +20,20 @@ export const slideSchema = z.object({
     .refine((t) => wordCount(t) <= MAX_WORDS_PER_SLIDE, `slide com mais de ${MAX_WORDS_PER_SLIDE} palavras`),
 });
 
+const para = z.string().min(20).max(900);
+
+/** Matéria completa do site (lida pelo blog em posts.slides.article). */
+export const articleSchema = z.object({
+  summary: z.string().min(20).max(320),
+  quick: z.array(z.string().min(10).max(220)).min(3).max(4),
+  sections: z.array(z.object({ title: z.string().min(5).max(90), paragraphs: z.array(para).min(1).max(4) })).min(2).max(4),
+  practical: z.array(z.string().min(10).max(260)).min(1).max(4),
+  unknowns: z.array(z.string().min(10).max(260)).max(3).default([]),
+  // Preenchido pelo código: a principal primeiro, depois as outras que deram a mesma notícia
+  sources: z.array(z.object({ name: z.string().min(1), url: z.url() })).default([]),
+});
+export type ArticleBody = z.infer<typeof articleSchema>;
+
 /** Saída do LLM no passo write (seção 8 do CLAUDE.md). */
 export const postContentSchema = z
   .object({
@@ -38,6 +52,7 @@ export const postContentSchema = z
     // Cena conceitual para gerar a foto de fundo por IA (opcional para não quebrar posts antigos)
     image_prompt: z.string().min(10).max(400).optional(),
     source: z.object({ name: z.string().min(1), url: z.url() }),
+    article: articleSchema.optional(),
     // Definidos pelo código (nunca pelo LLM): tema do perfil e, em skills, o repositório
     theme: z.enum(["skills", "claude", "claude-code", "chatgpt"]).nullish(),
     repo: z.object({ full_name: z.string(), trend_reason: z.string() }).nullish(),

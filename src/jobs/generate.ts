@@ -4,21 +4,24 @@ import { env } from "../config/env";
 import { curate } from "../curate";
 import { coverage } from "../curate/coverage";
 import { getRepo } from "../db";
-import { findBackground } from "../images";
 import { logger } from "../lib/log";
 import { publishPost } from "../publish";
 import { renderCarousel } from "../render/render";
 import { publicPhoto, uploadImages } from "../storage";
 import { alert, formatPreview, sendAlbum, sendApproval, sendMessage } from "../telegram";
+import { draftNews, SITE_MAX_PER_DAY } from "../news";
 import { buildCaption } from "../write/caption";
-import { repoName, writePost } from "../write";
+import { repoName } from "../write";
 
 const log = logger("generate");
 
-/** Orquestra a rodada: collect → curate → write → render → upload → aprovação (ou publicação automática). */
+/**
+ * Orquestra a rodada: collect → curate → lê a fonte → escreve → checa contra a fonte → foto → render → upload.
+ * Passou nas checagens e SITE_AUTOPUBLISH ligado: vai ao site. Telegram só se TELEGRAM_POSTS estiver ligado.
+ */
 async function main(): Promise<void> {
-  const { DRY_RUN, AUTO_PUBLISH, LLM_MODEL, SUPABASE_URL } = env();
-  log.info(`início da rodada (DRY_RUN=${DRY_RUN}, AUTO_PUBLISH=${AUTO_PUBLISH}, modelo ${LLM_MODEL})`);
+  const { DRY_RUN, AUTO_PUBLISH, LLM_MODEL, SUPABASE_URL, TELEGRAM_POSTS, SITE_AUTOPUBLISH } = env();
+  log.info(`início da rodada (SITE_AUTOPUBLISH=${SITE_AUTOPUBLISH}, TELEGRAM_POSTS=${TELEGRAM_POSTS}, DRY_RUN=${DRY_RUN}, modelo ${LLM_MODEL})`);
   const repo = getRepo();
 
   const { failed } = await collect(repo);
@@ -29,42 +32,51 @@ async function main(): Promise<void> {
 
   let postId: string | undefined;
   try {
-    const content = await writePost(article);
+    const draft = await draftNews(repo, article);
+    if (!draft.post) {
+      // Fonte não lida: nada é escrito, a notícia fica de fora
+      log.warn(`notícia barrada: ${draft.blocked}`);
+      return;
+    }
+    const content = draft.post;
     const caption = buildCaption(content);
     // O blog dá mais destaque pra notícia que saiu em mais sites
     const recent = await repo.recentArticles(new Date(Date.now() - 72 * 3600_000).toISOString());
     const sourceCount = 1 + coverage(article, recent);
     const skill = article.theme === "skills" ? (await repo.getSkills([repoName(article.url)]))[0] : undefined;
+    const slides = {
+      ...content,
+      caption: undefined,
+      source_count: sourceCount,
+      // Dados da skill pro site (aba Skills); install só se veio do README
+      skill: skill
+        ? {
+            name: skill.name,
+            purpose: skill.purpose ?? undefined,
+            stars: skill.stars,
+            stars_at: skill.stars_checked_at,
+            stars_week: skill.stars_growth_7d ?? undefined,
+            install: skill.install_command ?? undefined,
+          }
+        : undefined,
+    };
     postId = await repo.insertPost({
       article_id: article.id,
       headline: content.headline,
-      slides: {
-        ...content,
-        caption: undefined,
-        source_count: sourceCount,
-        // Dados da skill pro site (aba Skills); install só se veio do README
-        skill: skill
-          ? {
-              name: skill.name,
-              purpose: skill.purpose ?? undefined,
-              stars: skill.stars,
-              stars_at: skill.stars_checked_at,
-              stars_week: skill.stars_growth_7d ?? undefined,
-              install: skill.install_command ?? undefined,
-            }
-          : undefined,
-      },
+      slides,
       caption,
       image_urls: [],
       status: "draft",
       theme: article.theme ?? null,
       repo_url: article.theme === "skills" ? article.url.replace(/^http:/, "https:") : null,
       trend_reason: article.trend_reason ?? null,
+      check_report: draft.report,
+      error: draft.blocked ?? null,
     });
 
     // Passo 4: render
     const outDir = join("out", postId);
-    const photo = await findBackground(content.image_query, { scene: content.image_prompt, outDir: join(outDir, "fonte"), category: content.category });
+    const photo = draft.photo?.url ? { url: draft.photo.url, credit: draft.photo.credit } : undefined;
     const files = await renderCarousel(content, outDir, photo);
 
     // Passo 5: upload (sem Supabase, as imagens ficam só no artefato do workflow)
@@ -73,8 +85,21 @@ async function main(): Promise<void> {
     const blogPhoto = photo && (await publicPhoto(postId, photo));
     await repo.updatePost(postId, {
       image_urls: imageUrls,
-      slides: { ...content, caption: undefined, source_count: sourceCount, photo: blogPhoto },
+      slides: { ...slides, photo: blogPhoto },
     });
+
+    // Blog: só vai ao ar se passou na checagem, com o automático ligado e dentro do limite do dia
+    const today = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) + "T00:00:00-03:00").toISOString();
+    if (!draft.ok) {
+      await repo.updatePost(postId, { status: "failed" });
+      log.warn(`post ${postId} barrado: ${draft.blocked}`);
+    } else if (SITE_AUTOPUBLISH && (await repo.sitePublishedSince(today)) < SITE_MAX_PER_DAY) {
+      await repo.updatePost(postId, { site_published_at: new Date().toISOString() });
+      log.info(`post ${postId} publicado no site`);
+    } else {
+      log.info(`post ${postId} passou, mas não foi ao site (${SITE_AUTOPUBLISH ? "limite do dia" : "SITE_AUTOPUBLISH desligado"})`);
+    }
+    if (!TELEGRAM_POSTS) return;
 
     const preview = formatPreview(content, caption, article.score);
     const canApprove = Boolean(SUPABASE_URL) && imageUrls.length > 0;
