@@ -27,11 +27,11 @@ function skillInstructions(article: Article): string {
   ].join("\n");
 }
 
-/** Passo 3: gera o JSON do post. Tenta de novo até 2 vezes mandando o erro de validação. */
-export async function writePost(article: Article): Promise<PostContent> {
+/** Passo 3: gera o JSON do post a partir do TEXTO DA FONTE. Tenta de novo até 2 vezes mandando o erro de validação. */
+export async function writePost(article: Article, sourceText?: string): Promise<PostContent> {
   const prompt = loadPrompt("write", {
     titulo: article.title,
-    resumo: article.summary || "(sem resumo no feed)",
+    texto: sourceText || article.summary || "(sem texto)",
     fonte: article.source_name,
     url: article.url,
     pais: article.source_country === "BR" ? "Brasil" : "internacional",
@@ -40,6 +40,26 @@ export async function writePost(article: Article): Promise<PostContent> {
     extra: article.theme === "skills" ? skillInstructions(article) : "",
   });
   const messages: ChatMessage[] = [{ role: "user", content: prompt }];
+  return runWriter(messages, article, Boolean(sourceText));
+}
+
+/** Pede ao redator pra corrigir os pontos que a checagem barrou, sem acrescentar nada novo. */
+export async function fixPost(article: Article, sourceText: string, post: PostContent, issues: string[]): Promise<PostContent> {
+  const messages: ChatMessage[] = [
+    {
+      role: "user",
+      content:
+        "Você revisa um post contra o TEXTO DA FONTE. Os trechos abaixo não estão sustentados pela fonte. " +
+        "Corrija cada um usando só o que a fonte diz ou apague o trecho. Não acrescente informação nova. " +
+        "Devolva o JSON completo, no mesmo formato.\n\nProblemas:\n" +
+        issues.map((i) => `- ${i}`).join("\n") +
+        `\n\nTEXTO DA FONTE:\n<<<\n${sourceText}\n>>>\n\nJSON atual:\n${JSON.stringify(post)}`,
+    },
+  ];
+  return runWriter(messages, article, true);
+}
+
+async function runWriter(messages: ChatMessage[], article: Article, needArticle: boolean): Promise<PostContent> {
 
   let lastError = "";
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -59,8 +79,8 @@ export async function writePost(article: Article): Promise<PostContent> {
         d.repo = article.theme === "skills" ? { full_name: repoName(article.url), trend_reason: article.trend_reason ?? "" } : null;
       }
       const result = validatePostContent(data);
-      if (result.ok) return result.post;
-      lastError = result.error;
+      if (result.ok && (!needArticle || result.post.article)) return result.post;
+      lastError = result.ok ? 'falta o campo "article" (a matéria do site)' : result.error;
     }
     log.warn(`JSON inválido (tentativa ${attempt + 1}/${MAX_RETRIES + 1}): ${lastError}`);
     messages.push(

@@ -84,6 +84,17 @@ export class LocalRepo implements Repo {
     this.save(data);
   }
 
+  async themedArticles(sinceIso: string, limit: number) {
+    return this.load()
+      .articles.filter((a) => (a.collected_at ?? "") >= sinceIso && a.theme && a.status !== "discarded")
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .slice(0, limit);
+  }
+
+  async sitePublishedSince(sinceIso: string) {
+    return this.load().posts.filter((p) => (p.site_published_at ?? "") >= sinceIso).length;
+  }
+
   async postsSince(sinceIso: string) {
     const data = this.load();
     return data.posts

@@ -74,6 +74,26 @@ export class SupabaseRepo implements Repo {
     );
   }
 
+  async themedArticles(sinceIso: string, limit: number) {
+    return (check(
+      await this.db
+        .from("articles")
+        .select("*")
+        .gte("collected_at", sinceIso)
+        .in("theme", ["skills", "claude", "claude-code", "chatgpt"])
+        .neq("status", "discarded")
+        .order("score", { ascending: false, nullsFirst: false })
+        .limit(limit),
+      "themedArticles",
+    ) ?? []) as Article[];
+  }
+
+  async sitePublishedSince(sinceIso: string) {
+    const { count, error } = await this.db.from("posts").select("id", { count: "exact", head: true }).gte("site_published_at", sinceIso);
+    if (error) throw new Error(`sitePublishedSince: ${error.message}`);
+    return count ?? 0;
+  }
+
   async postsSince(sinceIso: string) {
     const data = check(
       await this.db

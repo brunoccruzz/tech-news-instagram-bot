@@ -11,7 +11,7 @@ describe("buildCaption", () => {
   it("monta texto + fonte + hashtags", () => {
     expect(buildCaption(base)).toBe(
       "A NVIDIA mostrou sua nova GPU.\n\nSegundo a empresa, ela é 2x mais rápida.\n\n" +
-        "Fonte: Tecnoblog (link na bio)\n\n#nvidia #hardware #tecnologia #gpu #games",
+        "Fonte: Tecnoblog. Matéria completa em cruznews.com.br (link na bio)\n\n#nvidia #hardware #tecnologia #gpu #games",
     );
   });
 

@@ -39,6 +39,10 @@ export interface Post {
   /** Só skills: link https do repositório. */
   repo_url?: string | null;
   trend_reason?: string | null;
+  /** Quando foi ao site sozinho (passou nas checagens). Não é aprovação pro Instagram. */
+  site_published_at?: string | null;
+  /** Resultado da leitura da fonte e da checagem de fatos. */
+  check_report?: unknown;
 }
 
 /** Uma skill do catálogo (tabela skills, aba Skills do site). */
@@ -92,6 +96,10 @@ export interface Repo {
   newArticles(sinceIso: string): Promise<Article[]>;
   updateArticle(id: string, patch: Partial<Article>): Promise<void>;
   insertPost(post: Post): Promise<string>;
+  /** Quantas notícias foram ao site desde a data (limite por dia). */
+  sitePublishedSince(sinceIso: string): Promise<number>;
+  /** Notícias com tema do perfil coletadas desde a data, melhores notas primeiro (teste de qualidade). */
+  themedArticles(sinceIso: string, limit: number): Promise<Article[]>;
   updatePost(id: string, patch: Partial<Post>): Promise<void>;
   getPost(id: string): Promise<(Post & { article: Pick<Article, "category" | "source_name" | "url" | "title"> }) | undefined>;
   getSetting(key: string): Promise<string | undefined>;

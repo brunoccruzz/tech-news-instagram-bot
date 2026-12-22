@@ -76,10 +76,10 @@ async function fromOpenverse(query: string): Promise<BackgroundPhoto | undefined
  */
 export async function findBackground(
   query: string,
-  opts: { scene?: string; outDir?: string; category?: string } = {},
+  opts: { scene?: string; outDir?: string; category?: string; noAi?: boolean } = {},
 ): Promise<BackgroundPhoto | undefined> {
   const { UNSPLASH_ACCESS_KEY, PEXELS_API_KEY, IMAGE_MODEL } = env();
-  if (IMAGE_MODEL && opts.outDir) {
+  if (IMAGE_MODEL && opts.outDir && !opts.noAi) {
     try {
       const file = await generateBackground(opts.scene ?? query, IMAGE_MODEL, opts.outDir);
       return { url: pathToFileURL(file).href, credit: "Imagem ilustrativa gerada por IA" };

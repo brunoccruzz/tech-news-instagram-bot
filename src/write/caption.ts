@@ -15,7 +15,7 @@ export function buildCaption(post: Pick<PostContent, "caption" | "hashtags" | "s
     .trim();
 
   const hashtags = [...new Set(post.hashtags.map((h) => h.trim().toLowerCase()))].join(" ");
-  const caption = `${body}\n\nFonte: ${post.source.name} (link na bio)\n\n${hashtags}`;
+  const caption = `${body}\n\nFonte: ${post.source.name}. Matéria completa em cruznews.com.br (link na bio)\n\n${hashtags}`;
   if (caption.length > IG_CAPTION_LIMIT) {
     throw new Error(`legenda com ${caption.length} caracteres (limite ${IG_CAPTION_LIMIT})`);
   }
