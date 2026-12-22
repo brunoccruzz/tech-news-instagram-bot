@@ -32,6 +32,18 @@ export interface Post {
   telegram_message_id?: number | null;
 }
 
+/** Post com os dados da notícia de origem. */
+export type PostWithArticle = Post & { article: Pick<Article, "category" | "source_name" | "url" | "title"> };
+
+/**
+ * true se o post passou pela aprovação. Um post aprovado que falhou no Instagram vira "failed", mas continua
+ * valendo pro blog: só quem chegou a ir pra aprovação tem telegram_message_id.
+ */
+export function wasApproved(post: Pick<Post, "status" | "telegram_message_id">): boolean {
+  if (post.status === "approved" || post.status === "published") return true;
+  return post.status === "failed" && post.telegram_message_id != null;
+}
+
 /** Interface única de acesso a dados: Supabase em produção, arquivo local em dev. */
 export interface Repo {
   /** Títulos e URLs recentes para deduplicação. */
@@ -41,7 +53,9 @@ export interface Repo {
   updateArticle(id: string, patch: Partial<Article>): Promise<void>;
   insertPost(post: Post): Promise<string>;
   updatePost(id: string, patch: Partial<Post>): Promise<void>;
-  getPost(id: string): Promise<(Post & { article: Pick<Article, "category" | "source_name" | "url" | "title"> }) | undefined>;
+  getPost(id: string): Promise<PostWithArticle | undefined>;
+  /** Posts aprovados, do mais novo pro mais antigo (alimenta o blog). */
+  approvedPosts(): Promise<PostWithArticle[]>;
   getSetting(key: string): Promise<string | undefined>;
   setSetting(key: string, value: string): Promise<void>;
   /** Posts criados desde a data, com o país da notícia (para a regra "1 BR por dia"). */

@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Article, Post, Repo } from "./types";
+import { wasApproved, type Article, type Post, type PostWithArticle, type Repo } from "./types";
 
 export type { SupabaseClient };
 
@@ -60,6 +60,26 @@ export class SupabaseRepo implements Repo {
       "getPost",
     );
     return (data ?? undefined) as Awaited<ReturnType<Repo["getPost"]>>;
+  }
+
+  async approvedPosts() {
+    // A Data API devolve no máximo 1000 linhas por vez
+    const page = 1000;
+    const all: PostWithArticle[] = [];
+    for (let from = 0; ; from += page) {
+      const rows = (check(
+        await this.db
+          .from("posts")
+          .select("*, article:articles(category, source_name, url, title)")
+          .in("status", ["approved", "published", "failed"])
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(from, from + page - 1),
+        "approvedPosts",
+      ) ?? []) as PostWithArticle[];
+      all.push(...rows.filter(wasApproved));
+      if (rows.length < page) return all;
+    }
   }
 
   async getSetting(key: string) {

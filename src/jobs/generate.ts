@@ -7,7 +7,7 @@ import { findBackground } from "../images";
 import { logger } from "../lib/log";
 import { publishPost } from "../publish";
 import { renderCarousel } from "../render/render";
-import { uploadImages } from "../storage";
+import { publicPhoto, uploadImages } from "../storage";
 import { alert, formatPreview, sendAlbum, sendApproval, sendMessage } from "../telegram";
 import { buildCaption } from "../write/caption";
 import { writePost } from "../write";
@@ -46,7 +46,12 @@ async function main(): Promise<void> {
 
     // Passo 5: upload (sem Supabase, as imagens ficam só no artefato do workflow)
     const imageUrls = await uploadImages(postId, files);
-    await repo.updatePost(postId, { image_urls: imageUrls });
+    // O blog usa a foto limpa, sem a manchete por cima
+    const blogPhoto = photo && (await publicPhoto(postId, photo));
+    await repo.updatePost(postId, {
+      image_urls: imageUrls,
+      slides: { ...content, caption: undefined, photo: blogPhoto },
+    });
 
     const preview = formatPreview(content, caption, article.score);
     const canApprove = Boolean(SUPABASE_URL) && imageUrls.length > 0;

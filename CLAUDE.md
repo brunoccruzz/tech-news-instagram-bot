@@ -11,6 +11,7 @@ Ver [SETUP.md](SETUP.md).
 ```bash
 npm run dev:collect    # valida os feeds, sem LLM
 npm run dev:generate   # rodada completa local (lê .env)
+npm run blog:demo      # gera o blog com posts de exemplo em out/blog
 npm test               # vitest
 npm run typecheck
 ```
@@ -225,6 +226,14 @@ Lista viva em `src/config/sources.ts`. Testar feed novo com o workflow `check-fe
 - As imagens precisam estar em **URL pública** (Supabase Storage).
 - Token de longa duração expira: workflow `refresh-token.yml` renova toda semana e salva em `settings`.
 - Respeitar o limite de publicações da API (bem acima do nosso uso, mas checar o endpoint de limite antes de publicar).
+
+## 10.1 Blog (cruznews.com.br)
+
+- Site estático gerado por `src/blog/` a partir dos posts **aprovados** no Supabase e hospedado no GitHub Pages (`.github/workflows/blog.yml`). Não depende do Instagram.
+- Aprovou no Telegram: o mesmo evento `publish` dispara o Instagram e o blog. Com `AUTO_PUBLISH=true`, o blog atualiza no fim da rodada.
+- O site é refeito inteiro a cada vez. Para tirar uma notícia do ar: mudar o `status` do post para `rejected` no Supabase e rodar o workflow `blog`.
+- A foto limpa (sem manchete) fica em `posts.slides.photo`. Post sem foto usa a arte da marca.
+- Valem as regras da seção 7: resumo próprio, fonte com link, sem imagem da matéria. Só entram as editorias de `POST_CATEGORIES`.
 
 ## 11. Agendamento
 

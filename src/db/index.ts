@@ -12,3 +12,4 @@ export function getRepo(): Repo {
 }
 
 export type * from "./types";
+export { wasApproved } from "./types";
