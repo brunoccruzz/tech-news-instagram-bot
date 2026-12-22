@@ -15,10 +15,12 @@ const carousel = skillsCarouselSchema.parse(JSON.parse(readFileSync(file, "utf8"
 const repo = getRepo();
 
 const area = new Map<string, string>();
+const what = new Map<string, string>();
 const infos: RepoInfo[] = [];
 for (const team of carousel.teams) {
   for (const s of team.skills) {
     area.set(s.repo, toArea(team.area));
+    what.set(s.repo, s.what);
     const res = await fetchWithRetry(`https://api.github.com/repos/${s.repo}`, { headers: githubHeaders() }, { label: "GitHub repo", retries: 1 });
     if (!res.ok) {
       log.warn(`${s.repo}: GitHub respondeu ${res.status}, fica de fora`);
@@ -32,6 +34,6 @@ const postedAt = new Date(`${carousel.stars_at}T12:00:00-03:00`).toISOString();
 for (const r of rows) {
   const a = area.get(r.full_name);
   const spotlight = carousel.spotlight?.includes(r.full_name);
-  await repo.updateSkill(r.full_name, { area: a ?? r.area ?? null, ...(spotlight ? {} : { last_posted_at: postedAt }) });
+  await repo.updateSkill(r.full_name, { area: a ?? r.area ?? null, summary: r.summary ?? what.get(r.full_name) ?? null, ...(spotlight ? {} : { last_posted_at: postedAt }) });
 }
 log.info(`${rows.length} skills do carrossel no catálogo (${file})`);
