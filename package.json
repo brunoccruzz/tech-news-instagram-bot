@@ -21,7 +21,8 @@
     "preview": "tsx --env-file=.env src/jobs/preview.ts",
     "check:llm": "tsx src/jobs/check-llm.ts",
     "check:curation": "tsx src/jobs/check-curation.ts",
-    "seed:skills": "tsx src/jobs/seed-skills.ts"
+    "seed:skills": "tsx src/jobs/seed-skills.ts",
+    "seed:sweep": "tsx src/jobs/seed-sweep.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

@@ -60,6 +60,23 @@ export interface SkillRow {
   removed_at?: string | null;
   /** Último post (diário ou carrossel) em que a skill apareceu. */
   last_posted_at?: string | null;
+  /** Página da skill no site (textos próprios, em português). */
+  when_to_use?: string[] | null;
+  example?: string | null;
+  cautions?: string[] | null;
+  author?: string | null;
+  works_with?: string[] | null;
+  /** Instalações só de fonte pública que mede isso, com nome, link e data. */
+  installs?: number | null;
+  installs_source?: string | null;
+  installs_url?: string | null;
+  installs_at?: string | null;
+  repo_updated_at?: string | null;
+  /** Efetividade só com medida e fonte; evidence_by_author = quem mediu foi o autor. */
+  evidence?: string | null;
+  evidence_url?: string | null;
+  evidence_by_author?: boolean | null;
+  skill_count?: number | null;
   /** SPDX da licença (ex: "MIT"). Só entra skill com licença declarada. */
   license?: string | null;
   repo_created_at: string;
