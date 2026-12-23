@@ -174,6 +174,12 @@ describe("destaque e temas", () => {
     expect(html).not.toContain("Uma pessoa confere");
   });
 
+  it("só mostra Como se proteger em cyber; fora dela o texto vira contexto", () => {
+    const slides = [{ type: "context", text: "Um." }, { type: "protect", text: "Dois." }];
+    expect(toBlogPost(row({}, { category: "cyber", slides }))).toMatchObject({ context: ["Um."], protect: ["Dois."] });
+    expect(toBlogPost(row({}, { category: "ia", slides }))).toMatchObject({ context: ["Um.", "Dois."], protect: [] });
+  });
+
   it("monta a matéria com resumo rápido, seções, prática e todas as fontes", () => {
     const article = {
       quick: ["Ponto um."], sections: [{ title: "O que <mudou>", paragraphs: ["Texto."] }], practical: ["Faça isso."],

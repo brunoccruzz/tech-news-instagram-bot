@@ -10,6 +10,7 @@ const webUrl = z.url({ protocol: /^https?$/ });
 
 /** Só o que o blog usa do JSON do post. Mais tolerante que o schema do LLM, pra aceitar posts antigos. */
 const storedSchema = z.object({
+  category: z.string().optional().catch(undefined),
   headline: z.string().min(1),
   highlight_words: z.array(z.string()).default([]),
   slides: z.array(z.object({ type: z.enum(["context", "impact", "protect"]), text: z.string().min(1) })).min(1),
@@ -110,6 +111,8 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
   if (!POST_CATEGORIES.includes(post.article.category)) return undefined;
   const { headline, highlight_words, slides, source, photo, source_count, skill, article } = parsed.data;
   const texts = (type: string) => slides.filter((s) => s.type === type).map((s) => s.text);
+  // "Como se proteger" é só de cyber: fora dela a IA às vezes usa esse tipo num texto qualquer, que vira contexto
+  const isCyber = (parsed.data.category ?? post.article.category) === "cyber";
   const summary = article?.summary || summaryFromCaption(post.caption) || slides[0]!.text;
   const theme = resolveTheme(post.theme, `${headline} ${summary}`);
   return {
@@ -119,9 +122,9 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
     headline,
     highlightWords: highlight_words,
     summary,
-    context: texts("context"),
+    context: isCyber ? texts("context") : [...texts("context"), ...texts("protect")],
     impact: texts("impact"),
-    protect: texts("protect"),
+    protect: isCyber ? texts("protect") : [],
     source,
     quick: article?.quick ?? [],
     sections: article?.sections ?? [],
