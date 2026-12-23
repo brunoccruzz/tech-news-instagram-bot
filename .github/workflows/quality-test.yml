@@ -11,6 +11,9 @@ on:
       skip:
         description: "URLs já testadas, separadas por vírgula"
         default: ""
+      themes:
+        description: "Temas que vêm primeiro, separados por vírgula (ex: gemini,codigo,outras)"
+        default: ""
 
 jobs:
   test:
@@ -28,6 +31,7 @@ jobs:
           TEST_LIMIT: ${{ inputs.limit }}
           TEST_SINCE_HOURS: ${{ inputs.since_hours }}
           TEST_SKIP: ${{ inputs.skip }}
+          TEST_THEMES: ${{ inputs.themes }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

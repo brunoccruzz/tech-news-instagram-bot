@@ -16,10 +16,13 @@ import { buildCaption } from "../write/caption";
 const log = logger("quality-test");
 const LIMIT = Number(process.env.TEST_LIMIT ?? 18);
 const SKIP = new Set((process.env.TEST_SKIP ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+const THEMES_FIRST = (process.env.TEST_THEMES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const repo = getRepo();
 
 // Uma por assunto: a de nota mais alta de cada história
-const pool = await repo.themedArticles(hoursAgo(Number(process.env.TEST_SINCE_HOURS ?? 96)), 200);
+const all = await repo.themedArticles(hoursAgo(Number(process.env.TEST_SINCE_HOURS ?? 96)), 200);
+// TEST_THEMES="gemini,codigo": esses temas vêm primeiro, o resto completa
+const pool = [...all.filter((a) => a.theme && THEMES_FIRST.includes(a.theme)), ...all.filter((a) => !a.theme || !THEMES_FIRST.includes(a.theme))];
 const picked: Article[] = [];
 for (const a of pool) {
   const repoName = a.theme === "skills" ? a.url.replace(/^https:\/\/github\.com\//, "") : "";
