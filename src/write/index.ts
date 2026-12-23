@@ -53,6 +53,7 @@ export async function fixPost(article: Article, sourceText: string, post: PostCo
       content:
         "Você revisa um post contra o TEXTO DA FONTE. Os trechos abaixo não estão sustentados pela fonte. " +
         "Corrija cada um usando só o que a fonte diz ou apague o trecho. Não acrescente informação nova. " +
+        "Se apagar uma frase, reescreva o parágrafo pra ele fazer sentido sozinho (nada de começar com \"Ele também\" sem dizer quem). " +
         "Devolva o JSON completo, no mesmo formato.\n\nProblemas:\n" +
         issues.map((i) => `- ${i}`).join("\n") +
         `\n\nTEXTO DA FONTE:\n<<<\n${sourceText}\n>>>\n\nJSON atual:\n${JSON.stringify(post)}`,

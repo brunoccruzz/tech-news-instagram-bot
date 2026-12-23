@@ -11,7 +11,6 @@ import { writePost } from "../write";
 import type { PostContent } from "../write/schema";
 
 /** No máximo isso por dia no site, mesmo que mais notícias passem. */
-export const SITE_MAX_PER_DAY = 6;
 
 export interface NewsDraft {
   ok: boolean;
@@ -33,6 +32,13 @@ export interface NewsDraft {
   sourceCount?: number;
 }
 
+/** "Na prática" é só ação concreta: item que fala da fonte ou de falta de informação sai (o site esconde a seção vazia). */
+export function cleanArticle(post: PostContent): PostContent {
+  if (!post.article) return post;
+  const noInfo = /\b(a fonte|o texto|n[ãa]o h[áa] informa|n[ãa]o informa|n[ãa]o oferece)/i;
+  return { ...post, article: { ...post.article, practical: post.article.practical.filter((p) => !noInfo.test(p)) } };
+}
+
 export async function draftNews(repo: Repo, article: Article): Promise<NewsDraft> {
   const source = await fetchSource(article.url);
   const report: NewsDraft["report"] = { source_read: source.ok, source_chars: source.text.length, source_reason: source.reason };
@@ -42,7 +48,7 @@ export async function draftNews(repo: Repo, article: Article): Promise<NewsDraft
   const checked = await verifyPost(article, source.text, written);
   Object.assign(report, { verdict: checked.verdict, rounds: checked.rounds, issues: checked.issues, history: checked.history });
 
-  const post = checked.post;
+  const post = cleanArticle(checked.post);
   // Só a fonte que o redator leu aparece como fonte; as outras viram só a contagem ("Saiu em N sites")
   if (post.article) post.article.sources = [{ name: publisherName(article.source_name), url: article.url }];
   const sourceCount = 1 + strictCoverage(article, await repo.recentArticles(hoursAgo(72)));

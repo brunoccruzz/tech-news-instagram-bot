@@ -84,7 +84,10 @@ async function llmCheck(post: PostContent, sourceText: string, sourceName = "a f
     "Frases de transição sem fato podem ficar de fora. Seja rigoroso: conhecimento seu não conta.\n" +
     `- Atribuição à fonte ("segundo ${sourceName}", "a empresa afirma") é ok: o texto abaixo é dessa fonte.\n` +
     '- Frase que diz que a fonte NÃO informa algo ("não há informação sobre preço") é "ok" se a fonte de fato não fala disso.\n' +
-    '- Conclusão ou conselho que a fonte não dá ("isso sugere que...", "não insira senhas") é "unsupported".\n\n' +
+    '- Conclusão ou conselho que a fonte não dá ("isso sugere que...", "não insira senhas") é "unsupported".\n' +
+    '- Fato certo ligado ao assunto errado é "wrong": ex.: a fonte fala de acesso pago a OUTRA coisa e a frase diz que este produto é pago.\n' +
+    '- Resultado que a fonte atribui a alguém ("a OpenAI diz que...", teste da própria empresa) afirmado como fato, sem dizer quem afirma, é "unsupported".\n' +
+    '- Frase que diz algo que a fonte não diz sobre o Brasil ("não há previsão para o Brasil") é "unsupported"; o certo é "a fonte não fala do Brasil".\n\n' +
     `TEXTO DA FONTE:\n<<<\n${sourceText}\n>>>\n\nFRASES:\n${sentences}\n\n` +
     'Responda só com JSON: {"claims":[{"text":"trecho exato da frase","status":"ok|unsupported|wrong","note":"o que a fonte diz, se for o caso"}]}';
   const raw = await chat([{ role: "user", content: prompt }], { temperature: 0, maxTokens: 5000 });
