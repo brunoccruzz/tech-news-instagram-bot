@@ -9,6 +9,7 @@ import { loadPrompt } from "../lib/prompts";
 import { truncate } from "../lib/text";
 import { coverage, coverageBonus, sameStory } from "./coverage";
 import { isAiLabLaunch, mentionsAi, mentionsAiLab } from "./labs";
+import { isDenied } from "../collect/skills";
 
 const log = logger("curate");
 
@@ -190,6 +191,7 @@ export async function scorePool(repo: Repo, now = new Date()) {
   const scored = pool.filter(
     (a) =>
       a.score != null && a.score >= DISCARD_BELOW &&
+      !(a.theme === "skills" && isDenied({ full_name: a.url.replace(/^https:\/\/github\.com\//, ""), description: a.summary ?? null })) &&
       !posted.some((p) => sameStory(a.title, p.title) || sameStory(withSlug(a), p.title)),
   );
   const bonus = (a: Article) => finalBonus(a, cover(a));
