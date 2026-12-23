@@ -102,6 +102,18 @@ export interface VerifyResult {
   history: string[];
 }
 
+/** Palavras que em português correto sempre têm acento; sem acento indicam texto "achatado" pelo modelo. */
+const NO_ACCENT = /\b(nao|tambem|voce|sintese|audio|disponivel|informacao|seguranca|ja|ate|so|apos|alem|codigo|usuario|usuarios|pratica|possivel)\b/gi;
+
+/** Texto em português sem acentos (o modelo às vezes devolve tudo sem acento). */
+export function missingAccents(post: PostContent): string[] {
+  const text = postSentences(post).map((s) => s.text).join(" ");
+  const hits = [...new Set((text.match(NO_ACCENT) ?? []).map((w) => w.toLowerCase()))];
+  const accented = (text.match(/[áéíóúâêôãõç]/gi) ?? []).length;
+  // Um "so" ou "ja" solto pode ser nome; 3 palavras diferentes ou texto longo sem nenhum acento é problema
+  return hits.length >= 3 || (text.length > 300 && accented === 0) ? [`TEXTO SEM ACENTO: reescreva com acentos (ex.: ${hits.slice(0, 5).join(", ") || "todo o texto"})`] : [];
+}
+
 /** Checa; se achar problema, pede uma correção e checa de novo. Na dúvida, reprova. */
 export async function verifyPost(article: Article, sourceText: string, post: PostContent, maxFixes = 1): Promise<VerifyResult> {
   const history: string[] = [];
@@ -110,7 +122,7 @@ export async function verifyPost(article: Article, sourceText: string, post: Pos
     let issues: string[];
     try {
       const nums = unsupportedNumbers(current, sourceText, article.title).map((n) => `NÚMERO FORA DA FONTE: ${n}`);
-      issues = [...nums, ...(await llmCheck(current, sourceText, accordingTo(article.source_name).replace(/^segundo /, "")))];
+      issues = [...nums, ...missingAccents(current), ...(await llmCheck(current, sourceText, accordingTo(article.source_name).replace(/^segundo /, "")))];
     } catch (err) {
       const msg = `checagem não rodou: ${err instanceof Error ? err.message : err}`;
       log.warn(msg);

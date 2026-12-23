@@ -28,3 +28,14 @@ describe("leitura da fonte", () => {
     expect(r.image).toBe("https://site.com/i.jpg");
   });
 });
+
+import { missingAccents } from "../src/verify";
+describe("missingAccents", () => {
+  const post = (text: string) => ({ headline: "Gemini agora clona vozes", slides: [{ type: "context", text }] }) as never;
+  it("pega texto sem acento", () => {
+    expect(missingAccents(post("O modelo e de sintese de voz e tambem cria audio, mas nao esta disponivel no Brasil."))).toHaveLength(1);
+  });
+  it("deixa passar texto acentuado", () => {
+    expect(missingAccents(post("O modelo é de síntese de voz e também cria áudio, mas não está disponível no Brasil."))).toHaveLength(0);
+  });
+});

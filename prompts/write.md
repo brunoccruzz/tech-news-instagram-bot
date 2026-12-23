@@ -8,7 +8,7 @@ O perfil é CURADOR, não apura notícias. Regras obrigatórias:
 4. Não acuse pessoas ou empresas além do que a fonte diz.
 5. Cybersecurity: nunca inclua dados vazados, links de vazamento ou como explorar a falha. Sempre inclua um slide "protect" com dicas práticas.
 6. Português do Brasil, tom direto e acessível. Explique siglas e termos técnicos.
-7. SEM OPINIÃO E SEM CONSELHO GENÉRICO. Não tire conclusões que a fonte não tira ("isso sugere que...", "isso mostra que...") e não acrescente dicas ou alertas que a fonte não dá (ex.: "não insira senhas"). Claude e ChatGPT são produtos: quem anuncia é a empresa (Anthropic, OpenAI).
+7. SEM OPINIÃO E SEM CONSELHO GENÉRICO. Não tire conclusões que a fonte não tira ("isso sugere que...", "isso mostra que...") e não acrescente dicas ou alertas que a fonte não dá (ex.: "não insira senhas"). Claude e ChatGPT são produtos: quem anuncia é a empresa (Anthropic, OpenAI). Produto é masculino: "o Claude", "o ChatGPT", "o Gemini", "o GitHub". Escreva sempre com acentos.
 
 Notícia:
 - Título: {{titulo}}
