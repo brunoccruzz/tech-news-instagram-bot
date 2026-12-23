@@ -1,9 +1,28 @@
 // Modo escuro, busca, filtros, compartilhar e entrada dos blocos ao rolar. Sem JavaScript o site continua inteiro: a lista mostra todas as notícias.
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+brokenPhotos();
 themeToggle();
 const search = searchBox();
 reveal();
+
+/** Foto de fora que não carregou: na matéria some, no card vira o símbolo da marca. */
+function brokenPhotos() {
+  const icon = document.querySelector('link[rel="icon"]')?.href;
+  const swap = (img) => {
+    const media = img.closest(".media");
+    const figure = img.closest("figure");
+    if (figure) return figure.remove();
+    if (!icon || media.classList.contains("empty-media")) return;
+    media.classList.add("empty-media");
+    img.removeAttribute("srcset");
+    img.src = icon;
+  };
+  for (const img of document.querySelectorAll(".media img")) {
+    if (img.complete && img.currentSrc && img.naturalWidth === 0) swap(img);
+    else img.addEventListener("error", () => swap(img), { once: true });
+  }
+}
 
 /** Sol e lua: começa no tema do aparelho e guarda a escolha da pessoa. */
 function themeToggle() {

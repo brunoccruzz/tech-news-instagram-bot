@@ -160,7 +160,7 @@ Nada em repetição infinita, nada que atrase a leitura. Quem desativa movimento
 - Só de Unsplash ou Pexels, imagem do anúncio oficial (Anthropic e OpenAI), sempre com crédito. **Nunca a foto da matéria de um portal.** Sem foto boa, a notícia sai só com texto.
 - Preferir objeto, lugar ou tela real ligado ao assunto. Evitar robô genérico, cérebro azul brilhante e cena que pareça mostrar um fato que não aconteceu.
 - Proporções no site: 16:10 na manchete e nos cards, 4:3 na lista, 16:9 na notícia, quadrada no celular.
-- Sem foto boa, usar o símbolo da marca em fundo suave. Não forçar uma foto qualquer.
+- Sem foto boa, usar o símbolo da marca em fundo suave. Não forçar uma foto qualquer. Foto que não carregar: some na matéria e vira o símbolo nos cards.
 
 ## 11. Posts do Instagram
 
