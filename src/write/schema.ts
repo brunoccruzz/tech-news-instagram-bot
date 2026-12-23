@@ -28,7 +28,7 @@ export const articleSchema = z.object({
   summary: z.string().min(20).max(320),
   quick: z.array(z.string().min(10).max(220)).min(3).max(4),
   sections: z.array(z.object({ title: z.string().min(5).max(90), paragraphs: z.array(para).min(1).max(4) })).min(2).max(4),
-  practical: z.array(z.string().min(10).max(260)).min(1).max(4),
+  practical: z.array(z.string().min(10).max(260)).max(4),
   unknowns: z.array(z.string().min(10).max(260)).max(3).default([]),
   // Preenchido pelo código: a principal primeiro, depois as outras que deram a mesma notícia
   sources: z.array(z.object({ name: z.string().min(1), url: z.url() })).default([]),

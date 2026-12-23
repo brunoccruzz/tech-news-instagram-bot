@@ -8,7 +8,7 @@ import { publishPost } from "../publish";
 import { renderCarousel } from "../render/render";
 import { publicPhoto, uploadImages } from "../storage";
 import { alert, formatPreview, sendAlbum, sendApproval, sendMessage } from "../telegram";
-import { draftNews, SITE_MAX_PER_DAY } from "../news";
+import { draftNews } from "../news";
 import { buildCaption } from "../write/caption";
 import { repoName } from "../write";
 
@@ -91,7 +91,7 @@ async function main(): Promise<void> {
     if (!draft.ok) {
       await repo.updatePost(postId, { status: "failed" });
       log.warn(`post ${postId} barrado: ${draft.blocked}`);
-    } else if (SITE_AUTOPUBLISH && (await repo.sitePublishedSince(today)) < SITE_MAX_PER_DAY) {
+    } else if (SITE_AUTOPUBLISH && (await repo.sitePublishedSince(today)) < env().SITE_MAX_PER_DAY) {
       await repo.updatePost(postId, { site_published_at: new Date().toISOString() });
       log.info(`post ${postId} publicado no site`);
     } else {

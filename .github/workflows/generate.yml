@@ -31,6 +31,7 @@ jobs:
       IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
       TELEGRAM_POSTS: ${{ vars.TELEGRAM_POSTS }}
       SITE_AUTOPUBLISH: ${{ vars.SITE_AUTOPUBLISH }}
+      SITE_MAX_PER_DAY: ${{ vars.SITE_MAX_PER_DAY }}
       PROFILE_NAME: ${{ vars.PROFILE_NAME }}
       PROFILE_HANDLE: ${{ vars.PROFILE_HANDLE }}
       AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH || 'false' }}
