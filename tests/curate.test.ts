@@ -73,3 +73,19 @@ describe("withSlug", () => {
     expect(sameStory(withSlug(a), "Anthropic lança Claude Opus 5.6 e Sonnet 5.6 com IA 3D")).toBe(true);
   });
 });
+
+describe("pickArticle: frescor", () => {
+  const now = new Date("2026-12-23T12:00:00Z");
+  const at = (id: string, score: number, hoursOld: number): Article => ({
+    ...art(id, score, "INT"),
+    published_at: new Date(now.getTime() - hoursOld * 3600_000).toISOString(),
+  });
+
+  it("prefere a das últimas 24h mesmo com nota menor", () => {
+    expect(pickArticle([at("velha", 10, 36), at("nova", 7, 5)], { hadBrToday: true, now })?.id).toBe("nova");
+  });
+
+  it("vai até 48h quando não há nada bom nas últimas 24h", () => {
+    expect(pickArticle([at("velha", 9, 36), at("nova-fraca", 4, 5)], { hadBrToday: true, now })?.id).toBe("velha");
+  });
+});

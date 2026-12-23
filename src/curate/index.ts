@@ -133,14 +133,20 @@ export function startOfDayBrt(now = new Date()): string {
  * Escolhe a notícia do post: só editorias de POST_CATEGORIES, ordenadas pela nota + bônus de repercussão.
  * Regra do "1 brasileira por dia": se ainda não saiu post BR hoje, prefere uma BR quando ela está perto da melhor.
  */
+/** Notícia fresca: publicada nas últimas 24h. Só vai até 48h (MAX_AGE_HOURS) quando não há nada bom mais novo. */
+export const FRESH_HOURS = 24;
+
 export function pickArticle(
   scored: Article[],
-  opts: { hadBrToday: boolean; bonus?: (a: Article) => number },
+  opts: { hadBrToday: boolean; bonus?: (a: Article) => number; now?: Date },
 ): Article | undefined {
   const final = (a: Article) => (a.score ?? 0) + (opts.bonus?.(a) ?? 0);
-  const eligible = scored
+  const all = scored
     .filter((a) => (a.score ?? 0) >= MIN_SCORE_TO_POST && POST_CATEGORIES.includes(a.category) && a.theme != null)
     .sort((a, b) => final(b) - final(a));
+  const freshSince = hoursAgo(FRESH_HOURS, opts.now ?? new Date());
+  const fresh = all.filter((a) => a.published_at >= freshSince);
+  const eligible = fresh.length > 0 ? fresh : all;
   const best = eligible[0];
   if (!best || opts.hadBrToday || best.source_country === "BR") return best;
 
@@ -212,7 +218,7 @@ export async function curate(repo: Repo, now = new Date()): Promise<Article | un
   const today = (await repo.postsSince(startOfDayBrt(now))).filter((p) => p.status !== "rejected" && p.status !== "failed");
   const hadBrToday = today.some((p) => p.source_country === "BR");
   const pool = balanceThemes(scored, today.map((p) => p.theme));
-  const chosen = pickArticle(pool, { hadBrToday, bonus });
+  const chosen = pickArticle(pool, { hadBrToday, bonus, now });
 
   if (!chosen?.id) {
     log.info("nenhuma notícia com nota suficiente nesta rodada");
