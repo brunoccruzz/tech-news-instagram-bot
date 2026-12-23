@@ -183,7 +183,7 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .skills { display: grid; gap: 1.5rem; margin-top: 1rem; }
 /* O navegador só desenha os cards perto da tela */
 [data-results] > .skill { content-visibility: auto; contain-intrinsic-size: auto 180px; }
-.skill { display: flex; flex-direction: column; gap: .75rem; min-width: 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: 4px; font-size: 1rem; }
+.skill { position: relative; display: flex; flex-direction: column; gap: .75rem; min-width: 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: 4px; font-size: 1rem; }
 .skill-head { display: flex; gap: 1rem; align-items: center; }
 .tile { flex: none; display: grid; place-items: center; width: 64px; height: 64px; background: var(--yellow); color: #111; font-size: 2rem; font-weight: 750; font-stretch: 86%; clip-path: polygon(0 14%, 88% 0, 100% 84%, 12% 100%); }
 .pink { background: var(--pink); }
@@ -192,7 +192,8 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .skill-head > div:last-child { min-width: 0; }
 .skill h2, .skill h3 { font-size: 1.375rem; }
 .skill h2 a, .skill h3 a { text-decoration: none; }
-.skill h2 a:hover, .skill h3 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--yellow); }
+.skill h2 a::after, .skill h3 a::after { content: ""; position: absolute; inset: 0; }
+.skill:hover :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--yellow); }
 .repo { color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere; }
 .install { display: flex; align-items: center; gap: .5rem; padding: .4rem .4rem .4rem 1rem; background: var(--soft); border-radius: 4px; }
 .install.prose { align-items: flex-start; }
