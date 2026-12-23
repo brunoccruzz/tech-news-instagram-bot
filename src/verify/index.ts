@@ -85,7 +85,9 @@ async function llmCheck(post: PostContent, sourceText: string, sourceName = "a f
     `- Atribuição à fonte ("segundo ${sourceName}", "a empresa afirma") é ok: o texto abaixo é dessa fonte.\n` +
     '- Frase que diz que a fonte NÃO informa algo ("não há informação sobre preço") é "ok" se a fonte de fato não fala disso.\n' +
     '- Conclusão ou conselho que a fonte não dá ("isso sugere que...", "não insira senhas") é "unsupported".\n' +
-    '- Fato certo ligado ao assunto errado é "wrong": ex.: a fonte fala de acesso pago a OUTRA coisa e a frase diz que este produto é pago.\n' +
+    '- Fato certo ligado ao assunto errado é "wrong": ex.: a fonte fala de acesso pago a OUTRA coisa e a frase diz que este produto é pago. Vale também pra quem fez a ação (quem criou, quem abriu o acesso).\n' +
+    '- Item de roadmap, "em breve", "in progress", beta fechado ou lista de espera descrito como recurso já disponível é "wrong".\n' +
+    '- Duas frases do texto que se contradizem: marque a que a fonte não sustenta.\n' +
     '- Resultado que a fonte atribui a alguém ("a OpenAI diz que...", teste da própria empresa) afirmado como fato, sem dizer quem afirma, é "unsupported".\n' +
     '- Frase que diz algo que a fonte não diz sobre o Brasil ("não há previsão para o Brasil") é "unsupported"; o certo é "a fonte não fala do Brasil".\n\n' +
     `TEXTO DA FONTE:\n<<<\n${sourceText}\n>>>\n\nFRASES:\n${sentences}\n\n` +

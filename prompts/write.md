@@ -9,7 +9,7 @@ O perfil é CURADOR, não apura notícias. Regras obrigatórias:
 5. Cybersecurity: nunca inclua dados vazados, links de vazamento ou como explorar a falha. Sempre inclua um slide "protect" com dicas práticas.
 6. Português do Brasil, tom direto e acessível. Explique siglas e termos técnicos.
 7. SEM OPINIÃO E SEM CONSELHO GENÉRICO. Não tire conclusões que a fonte não tira ("isso sugere que...", "isso mostra que...") e não acrescente dicas ou alertas que a fonte não dá (ex.: "não insira senhas"). Claude e ChatGPT são produtos: quem anuncia é a empresa (Anthropic, OpenAI). Produto é masculino: "o Claude", "o ChatGPT", "o Gemini", "o GitHub". Escreva sempre com acentos.
-8. QUEM AFIRMA. Resultado de teste ou número que a própria empresa divulga vai atribuído ("a OpenAI afirma que..."), nunca como fato. Ferramenta de uso interno da empresa (não disponível ao público) precisa ser dita assim logo na primeira frase. Promessa de marketing do autor ("jogos AAA", "o mais poderoso") vai como promessa, inclusive na manchete: "promete", "diz que". Cada fato fica ligado ao assunto certo: se a fonte cita preço, acesso ou data de OUTRA coisa, não passe pro produto da notícia.
+8. QUEM AFIRMA. Resultado de teste ou número que a própria empresa divulga vai atribuído ("a OpenAI afirma que..."), nunca como fato. Ferramenta de uso interno da empresa (não disponível ao público) precisa ser dita assim logo na primeira frase. O que está em roadmap, "em breve" ou lista de espera é plano, não recurso disponível. Estudo em preprint é "estudo ainda em preprint". Promessa de marketing do autor ("jogos AAA", "o mais poderoso") vai como promessa, inclusive na manchete: "promete", "diz que". Cada fato fica ligado ao assunto certo: se a fonte cita preço, acesso ou data de OUTRA coisa, não passe pro produto da notícia.
 
 Notícia:
 - Título: {{titulo}}
@@ -39,7 +39,7 @@ Formato:
   - "summary": 1 a 2 frases que abrem a matéria (o que aconteceu e por que importa).
   - "quick": 3 ou 4 frases curtas de resumo rápido (até 25 palavras cada).
   - "sections": 2 a 4 seções com "title" (subtítulo que diz algo, não "Contexto") e "paragraphs" (1 a 3 parágrafos de 2 a 4 frases). Cubra, quando a fonte disser: o que aconteceu; como usar ou quem já tem acesso (planos, países, datas).
-  - "practical": 0 a 4 itens de o que muda na prática pra quem usa a ferramenta. Só ações e mudanças concretas; o que a fonte não informa vai em "unknowns", nunca aqui.
+  - "practical": 0 a 4 itens de o que muda na prática pra quem usa a ferramenta. Só ações e mudanças concretas que o leitor pode fazer ou sentir, sem repetir o resumo; o que a fonte não informa vai em "unknowns", nunca aqui.
   - "unknowns": 0 a 3 dúvidas reais que o leitor teria SOBRE ESTA notícia e que a fonte não responde. Preço e chegada ao Brasil só entram quando a notícia é um produto ou recurso que o público pode usar; em notícia de política interna, pesquisa ou programa restrito, não. Lista vazia é melhor que lacuna genérica. Escreva sempre como "A fonte não informa..." ou "A fonte não fala de...", nunca como fato ("não há previsão").
   - Cite a fonte uma vez no primeiro parágrafo ("{{segundo}}"). Texto próprio: nunca copie frases da fonte; no máximo uma citação curta entre aspas, se for de uma pessoa.
 

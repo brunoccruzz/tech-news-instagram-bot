@@ -8,7 +8,7 @@ import { logger } from "../lib/log";
 const log = logger("source");
 /** Menos que isso não dá pra conferir fato nenhum. */
 export const MIN_SOURCE_CHARS = 600;
-const MAX_SOURCE_CHARS = 14_000;
+export const MAX_SOURCE_CHARS = 14_000;
 
 export interface SourceText {
   url: string;

@@ -5,7 +5,7 @@ import { hoursAgo } from "../collect";
 import { strictCoverage } from "../curate/coverage";
 import type { Article, Repo } from "../db/types";
 import { newsPhoto, type NewsPhoto } from "../images/news";
-import { fetchSource } from "../source";
+import { fetchSource, MAX_SOURCE_CHARS } from "../source";
 import { verifyPost } from "../verify";
 import { writePost } from "../write";
 import type { PostContent } from "../write/schema";
@@ -33,10 +33,18 @@ export interface NewsDraft {
 }
 
 /** "Na prática" é só ação concreta: item que fala da fonte ou de falta de informação sai (o site esconde a seção vazia). */
-export function cleanArticle(post: PostContent): PostContent {
+// Com fonte cortada (passou do limite de caracteres), "a fonte não informa X" pode ser falso: o resto não foi lido.
+export function cleanArticle(post: PostContent, sourceTruncated = false): PostContent {
   if (!post.article) return post;
   const noInfo = /\b(a fonte|o texto|n[ãa]o h[áa] informa|n[ãa]o informa|n[ãa]o oferece)/i;
-  return { ...post, article: { ...post.article, practical: post.article.practical.filter((p) => !noInfo.test(p)) } };
+  return {
+    ...post,
+    article: {
+      ...post.article,
+      practical: post.article.practical.filter((p) => !noInfo.test(p)),
+      unknowns: sourceTruncated ? [] : post.article.unknowns,
+    },
+  };
 }
 
 export async function draftNews(repo: Repo, article: Article): Promise<NewsDraft> {
@@ -48,7 +56,7 @@ export async function draftNews(repo: Repo, article: Article): Promise<NewsDraft
   const checked = await verifyPost(article, source.text, written);
   Object.assign(report, { verdict: checked.verdict, rounds: checked.rounds, issues: checked.issues, history: checked.history });
 
-  const post = cleanArticle(checked.post);
+  const post = cleanArticle(checked.post, source.text.length >= MAX_SOURCE_CHARS);
   // Só a fonte que o redator leu aparece como fonte; as outras viram só a contagem ("Saiu em N sites")
   if (post.article) post.article.sources = [{ name: publisherName(article.source_name), url: article.url }];
   const sourceCount = 1 + strictCoverage(article, await repo.recentArticles(hoursAgo(72)));
