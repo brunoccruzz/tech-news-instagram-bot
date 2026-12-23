@@ -65,6 +65,9 @@ export const postContentSchema = z
         ctx.addIssue({ code: "custom", path: ["highlight_words"], message: `"${w}" não está na manchete` });
       }
     }
+    if (post.category !== "cyber" && post.slides.some((s) => s.type === "protect")) {
+      ctx.addIssue({ code: "custom", path: ["slides"], message: 'slide "protect" só em notícia de cyber; aqui use "context" ou "impact"' });
+    }
     if (post.category === "cyber" && !post.slides.some((s) => s.type === "protect")) {
       ctx.addIssue({ code: "custom", path: ["slides"], message: 'post de cyber precisa de slide "protect"' });
     }
