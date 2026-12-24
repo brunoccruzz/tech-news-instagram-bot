@@ -35,7 +35,7 @@ export const articleSchema = z.object({
 });
 export type ArticleBody = z.infer<typeof articleSchema>;
 
-/** Saída do LLM no passo write (seção 8 do CLAUDE.md). */
+/** Saída do LLM no passo write (formato em prompts/write.md). */
 export const postContentSchema = z
   .object({
     category: z.enum(["ia", "cyber", "hardware", "geral"]),
