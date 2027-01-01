@@ -1,10 +1,11 @@
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildSite } from "../src/blog/build";
 import { mostCovered, photoUrl, pickLead, relatedPosts, skillCatalog, slugify, summaryFromCaption, toBlogPost } from "../src/blog/content";
 import { aboutPage, archivePage, feedXml, homePage, markedHeadline, postPage, postPath, skillsPage, type Site } from "../src/blog/html";
+import { GUIDES, guidePath } from "../src/blog/guides";
 import { resolveTheme } from "../src/blog/theme";
 import { onSite, wasApproved, type PostWithArticle, type SkillRow } from "../src/db";
 import { buildCaption } from "../src/write/caption";
@@ -215,6 +216,20 @@ describe("destaque e temas", () => {
     expect(html).toContain("/skills/como-instalar/");
     expect(readFileSync(join(out, "skills/como-instalar/index.html"), "utf8")).toContain("22 de dezembro de 2026");
     expect(readFileSync(join(out, "sitemap.xml"), "utf8")).toContain("/skills/dono-minha-skill/");
+  });
+
+  it("cria os guias fixos com fonte, data e links internos que existem", () => {
+    const out = mkdtempSync(join(tmpdir(), "blog-"));
+    buildSite({ ...site, url: "https://user.github.io/repo" }, [], out);
+    const list = readFileSync(join(out, "guias/index.html"), "utf8");
+    for (const g of GUIDES) {
+      const html = readFileSync(join(out, guidePath(g), "index.html"), "utf8");
+      expect(list).toContain(`/repo${guidePath(g)}`);
+      expect(html).toContain(`<mark>${g.mark}</mark>`);
+      expect(html).toContain("Passos conferidos em");
+      for (const [, url] of html.matchAll(/href="\/repo(\/guias\/[^"]*)"/g)) expect(existsSync(join(out, url!, "index.html"))).toBe(true);
+      expect(html).not.toContain('href="/guias');
+    }
   });
 
   it("lista todas as notícias com os dados da busca", () => {
