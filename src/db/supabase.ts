@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { onSite, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
+import { isHeld, onSite, type Article, type Post, type PostWithArticle, type Repo, type SkillRow } from "./types";
 import { THEME_SLUGS } from "../config/themes";
 
 export type { SupabaseClient };
@@ -110,9 +110,27 @@ export class SupabaseRepo implements Repo {
   }
 
   async sitePublishedSince(sinceIso: string) {
-    const { count, error } = await this.db.from("posts").select("id", { count: "exact", head: true }).gte("site_published_at", sinceIso);
+    const { count, error } = await this.db
+      .from("posts")
+      .select("id", { count: "exact", head: true })
+      .gte("site_published_at", sinceIso)
+      .or("theme.is.null,theme.neq.skills");
     if (error) throw new Error(`sitePublishedSince: ${error.message}`);
     return count ?? 0;
+  }
+
+  async heldPosts(sinceIso: string) {
+    const rows = (check(
+      await this.db
+        .from("posts")
+        .select("*, article:articles(category, source_name, url, title)")
+        .eq("status", "draft")
+        .is("site_published_at", null)
+        .gte("created_at", sinceIso)
+        .order("created_at"),
+      "heldPosts",
+    ) ?? []) as PostWithArticle[];
+    return rows.filter(isHeld);
   }
 
   async postsSince(sinceIso: string) {

@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { collect } from "../collect";
 import { env } from "../config/env";
-import { curate } from "../curate";
+import { curate, startOfDayBrt } from "../curate";
+import { publishHeld } from "../publish/held";
 import { getRepo } from "../db";
 import { logger } from "../lib/log";
 import { publishPost } from "../publish";
@@ -22,6 +23,9 @@ async function main(): Promise<void> {
   const { DRY_RUN, AUTO_PUBLISH, LLM_MODEL, SUPABASE_URL, TELEGRAM_POSTS, SITE_AUTOPUBLISH } = env();
   log.info(`início da rodada (SITE_AUTOPUBLISH=${SITE_AUTOPUBLISH}, TELEGRAM_POSTS=${TELEGRAM_POSTS}, DRY_RUN=${DRY_RUN}, modelo ${LLM_MODEL})`);
   const repo = getRepo();
+
+  // Antes de tudo, pra sair mesmo quando a rodada não acha novidade. Erro aqui não derruba a rodada.
+  if (SITE_AUTOPUBLISH) await publishHeld(repo, env().SITE_MAX_PER_DAY).catch((err) => log.error("não deu pra publicar a guardada", err));
 
   const { failed } = await collect(repo);
   if (failed.length > 0) log.warn(`feeds com erro: ${failed.join(", ")}`);
@@ -87,15 +91,15 @@ async function main(): Promise<void> {
     });
 
     // Blog: só vai ao ar se passou na checagem, com o automático ligado e dentro do limite do dia
-    const today = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) + "T00:00:00-03:00").toISOString();
+    // Skill não conta no limite: a curadoria já segura em 1 por dia
     if (!draft.ok) {
       await repo.updatePost(postId, { status: "failed" });
       log.warn(`post ${postId} barrado: ${draft.blocked}`);
-    } else if (SITE_AUTOPUBLISH && (await repo.sitePublishedSince(today)) < env().SITE_MAX_PER_DAY) {
+    } else if (SITE_AUTOPUBLISH && (article.theme === "skills" || (await repo.sitePublishedSince(startOfDayBrt())) < env().SITE_MAX_PER_DAY)) {
       await repo.updatePost(postId, { site_published_at: new Date().toISOString() });
       log.info(`post ${postId} publicado no site`);
     } else {
-      log.info(`post ${postId} passou, mas não foi ao site (${SITE_AUTOPUBLISH ? "limite do dia" : "SITE_AUTOPUBLISH desligado"})`);
+      log.info(`post ${postId} passou, mas não foi ao site (${SITE_AUTOPUBLISH ? "limite do dia, fica guardado pra amanhã" : "SITE_AUTOPUBLISH desligado"})`);
     }
     if (!TELEGRAM_POSTS) return;
 

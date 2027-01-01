@@ -39,7 +39,7 @@ const schema = z.object({
   /** Publica no site sozinho quando a notícia passa nas checagens. Começa desligado até o teste de qualidade. */
   SITE_AUTOPUBLISH: bool(false),
   /** Quantas notícias o site recebe sozinho por dia (começa baixo e sobe quando a qualidade se firmar). */
-  SITE_MAX_PER_DAY: z.preprocess(clean, z.coerce.number().int().min(0).max(20).default(6)),
+  SITE_MAX_PER_DAY: z.preprocess(clean, z.coerce.number().int().min(0).max(20).default(4)),
   DRY_RUN: bool(true),
 });
 

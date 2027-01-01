@@ -122,7 +122,7 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 ## 8. Componentes do site
 
 - **Cantos:** 4 px em tudo. Exceções: o painel de filtros tem 12 px em cima no celular.
-- **Cabeçalho:** uma faixa só, de 64 px, fixa ao rolar. Logotipo à esquerda; Notícias, Skills, Sobre, sol/lua e lupa à direita, em texto simples. No celular, Sobre vai pro rodapé.
+- **Cabeçalho:** uma faixa só, de 64 px, fixa ao rolar. Logotipo à esquerda; Notícias, Skills, Guias, Sobre, sol/lua e lupa à direita, em texto simples. No celular, Sobre vai pro rodapé.
 - **Busca:** recolhida na lupa. Abre no mesmo lugar e fecha com X ou Esc.
 - **Linha de temas** (temas na aba Notícias, áreas na aba Skills): texto solto junto do título da lista, com "Filtros" na ponta e uma linha fina embaixo. Nas páginas de lista, fica presa sob o cabeçalho ao rolar. Nunca vai no cabeçalho nem dentro de caixa.
 - **Ordem da lista:** mesmo estilo, em 15 px, à direita da contagem.
@@ -135,6 +135,7 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 - **Lista de pontos:** marcador em traço inclinado, amarelo; rosa nos pontos de atenção.
 - **Página de skill:** letra e nome, o que faz, pra que serve, quando usar, como instalar, exemplo, medição e pontos de atenção. Ao lado, a ficha com os dados. Campo sem informação não aparece. Medição feita pelo autor leva "Segundo o próprio autor".
 - **Guia de instalação** (`/skills/como-instalar/`): cinco passos numerados em traço amarelo e rosa, alternados. A pessoa escolhe o app e vê só o caminho dela. Usa desenho da etapa, nunca uma captura de tela inventada. Tem data de conferência e links oficiais no fim: mudou um passo, conferir de novo e trocar a data.
+- **Aba Guias** (`/guias/`): lista em linhas, sem foto nem card: título, o que resolve e em quais apps. O guia usa os passos numerados do guia de instalação, pedidos prontos pra copiar, data de conferência e links oficiais no fim. Sem desenho quando ele não explica nada.
 - **Página Sobre:** só desenhos no traço da marca, sem foto. Descreve o fluxo real do bot: mudou o fluxo, a página muda junto. Os destaques do Instagram dizem a mesma coisa.
 - **Página de notícia:** título, abertura, foto com crédito, resumo rápido, seções com subtítulo, o que muda na prática e fontes no fim.
 - Área de toque de pelo menos 44 px nos controles principais e foco de teclado visível, com contorno de 3 px.

@@ -62,6 +62,11 @@ export function onSite(post: Pick<Post, "status" | "telegram_message_id" | "site
   return post.status !== "rejected" && (Boolean(post.site_published_at) || wasApproved(post));
 }
 
+/** true se a notícia passou na checagem e só não foi ao site pelo limite do dia. Barrada tem `error`; incompleta não tem imagem. */
+export function isHeld(post: Pick<Post, "status" | "site_published_at" | "error" | "image_urls" | "check_report" | "theme">): boolean {
+  return post.status === "draft" && !post.site_published_at && !post.error && Boolean(post.check_report) && post.image_urls.length > 0 && post.theme !== "skills";
+}
+
 /** Uma skill do catálogo (tabela skills, aba Skills do site). */
 export interface SkillRow {
   full_name: string;
@@ -113,8 +118,10 @@ export interface Repo {
   newArticles(sinceIso: string): Promise<Article[]>;
   updateArticle(id: string, patch: Partial<Article>): Promise<void>;
   insertPost(post: Post): Promise<string>;
-  /** Quantas notícias foram ao site desde a data (limite por dia). */
+  /** Quantas notícias foram ao site desde a data (limite por dia). Skill não conta: tem limite próprio na curadoria. */
   sitePublishedSince(sinceIso: string): Promise<number>;
+  /** Notícias que passaram na checagem mas ficaram de fora pelo limite do dia, da mais antiga pra mais nova. */
+  heldPosts(sinceIso: string): Promise<PostWithArticle[]>;
   /** Notícias com tema do perfil coletadas desde a data, melhores notas primeiro (teste de qualidade). */
   themedArticles(sinceIso: string, limit: number): Promise<Article[]>;
   updatePost(id: string, patch: Partial<Post>): Promise<void>;

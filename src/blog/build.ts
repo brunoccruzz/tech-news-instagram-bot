@@ -8,6 +8,7 @@ import { THEME_SLUGS } from "../config/themes";
 import type { SkillRow } from "../db/types";
 import { mostCovered, relatedPosts, skillCatalog, type BlogPost } from "./content";
 import { aboutPage, archivePage, feedXml, GUIDE_PATH, homePage, notFoundPage, postPage, postPath, sitemapXml, skillPath, skillsPage, type Site } from "./html";
+import { GUIDES, guidePage, guidePath, guidesPage, GUIDES_PATH } from "./guides";
 import { installGuidePage, skillPage } from "./skill-pages";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -62,6 +63,8 @@ export function buildSite(base: Site, posts: BlogPost[], outDir: string, skillRo
     write(join(skillPath(skill), "index.html"), skillPage(site, skill, others));
   }
   write(join(GUIDE_PATH, "index.html"), installGuidePage(site));
+  write(join(GUIDES_PATH, "index.html"), guidesPage(site));
+  for (const g of GUIDES) write(join(guidePath(g), "index.html"), guidePage(site, g));
   write("feed.xml", feedXml(site, posts));
   write("sitemap.xml", sitemapXml(site, posts, catalog));
   write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
