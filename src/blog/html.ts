@@ -15,6 +15,8 @@ export interface Site {
   demo?: boolean;
   /** Áreas que têm skill, na ordem do menu. */
   areas?: Area[];
+  /** Temas que têm notícia, na ordem do menu. */
+  themes?: Theme[];
   /** Data de referência dos selos. Sem ela, vale agora. */
   now?: Date;
 }
@@ -55,8 +57,8 @@ export function markedHeadline(post: BlogPost): string {
   return highlight(post.headline, post.highlightWords.slice(0, 1));
 }
 
-/** Temas da aba Notícias. Skills tem aba própria. */
-const themeList = (Object.entries(THEMES) as [Theme, string][]).filter(([slug]) => slug !== "skills");
+/** Temas da aba Notícias que têm notícia. Skills tem aba própria. */
+const themeOptions = (site: Site) => (site.themes ?? []).map((slug): [string, string] => [slug, THEMES[slug]]);
 const listUrl = (site: Site, theme?: Theme) => `${path(site, "/noticias/")}${theme ? `?tema=${theme}` : ""}`;
 
 /** Junta os dados com separador no próprio texto, pra não grudar em cópia nem em leitor de tela. */
@@ -102,7 +104,7 @@ const current = (o: PageOptions, p: string) => (o.path === p ? ' aria-current="p
 function listBar(site: Site, tab: "news" | "skills", o: { here?: boolean } = {}): string {
   const url = path(site, tab === "news" ? "/noticias/" : "/skills/");
   const param = tab === "news" ? "tema" : "area";
-  const options: [string, string][] = tab === "news" ? themeList : (site.areas ?? []).map((a) => [a, AREAS[a]]);
+  const options: [string, string][] = tab === "news" ? themeOptions(site) : (site.areas ?? []).map((a) => [a, AREAS[a]]);
   return `<div class="list-bar${o.here ? " here" : ""}">
   <nav class="topic-nav" aria-label="${tab === "news" ? "Temas" : "Áreas"}"><a href="${url}" data-topic=""${o.here ? ' aria-current="page"' : ""}>Todas</a>${options.map(([slug, label]) => `<a href="${url}?${param}=${slug}" data-topic="${slug}">${label}</a>`).join("")}</nav>
   <a class="filter-link" href="${url}#filtros" data-open>${FILTER_ICON}<span>Filtros</span><span class="badge" data-badge hidden></span></a>
@@ -329,9 +331,9 @@ export function skillCard(site: Site, s: CatalogSkill, tag: "h2" | "h3", attrs =
 }
 
 const PERIODS: [string, string][] = [
-  ["1", "Últimas 24 horas"],
-  ["7", "Últimos 7 dias"],
-  ["30", "Últimos 30 dias"],
+  ["1", "24 horas"],
+  ["7", "7 dias"],
+  ["30", "30 dias"],
 ];
 
 interface FilterGroup {
@@ -350,7 +352,7 @@ function finderUi(main: string, noun: [one: string, many: string], groups: Filte
   <form method="dialog">
     <header><h2 id="filtros-titulo">Filtros</h2><button class="icon" type="button" data-close aria-label="Fechar filtros">${CLOSE_ICON}</button></header>
     <div class="drawer-body">
-      ${groups.map((g) => `<fieldset><legend>${g.legend}</legend>${g.options.map((o) => option(g.name, o)).join("")}</fieldset>`).join("\n      ")}
+      ${groups.map((g) => `<fieldset><legend>${g.legend}</legend><div class="options">${g.options.map((o) => option(g.name, o)).join("")}</div></fieldset>`).join("\n      ")}
     </div>
     <footer><button class="button quiet" type="button" data-clear>Limpar</button><button class="button" type="submit" data-apply>Ver ${noun[1]}</button></footer>
   </form>
@@ -366,9 +368,9 @@ export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
     { name: "area", legend: "Área", options: [["", "Todas"], ...(site.areas ?? []).map((a): [string, string] => [a, AREAS[a]])] },
     { name: "funciona", legend: "Funciona com", options: [["", "Todas"], ...toolList] },
     { name: "periodo", legend: "Entrou no site", options: [["", "Qualquer data"], ...PERIODS] },
-    { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Qualquer quantidade"], ["0-999", "Menos de 1.000"], ["1000-4999", "De 1.000 a 4.999"], ["5000-", "5.000 ou mais"]] },
+    { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Todas"], ["0-999", "Até 999"], ["1000-4999", "1.000 a 4.999"], ["5000-", "5.000 ou mais"]] },
     { name: "medicao", legend: "Efetividade", options: [["", "Todas"], ["sim", "Com medição publicada"]] },
-    { name: "ordem", legend: "Ordem", options: [["", "Em alta primeiro"], ["novas", "Mais novas primeiro"], ["estrelas", "Mais estrelas primeiro"], ["instaladas", "Mais instaladas primeiro"]] },
+    { name: "ordem", legend: "Ordem", options: [["", "Em alta"], ["novas", "Mais novas"], ["estrelas", "Mais estrelas"], ["instaladas", "Mais instaladas"]] },
   ], [["", "Em alta"], ["novas", "Novas"], ["estrelas", "Estrelas"], ["instaladas", "Instalações"]]);
   const item = (s: CatalogSkill) =>
     skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}" data-installs="${s.installs ?? 0}" data-tools="${toolSlugs(s.worksWith).join(" ")}"${s.evidence ? " data-measured" : ""}`);
@@ -392,9 +394,9 @@ export function archivePage(site: Site, posts: BlogPost[]): string {
       attrs: ` data-item data-group="${p.theme ?? ""}" data-date="${p.date.getTime()}" data-sources="${p.sourceCount ?? 1}"`,
     });
   const finder = finderUi("tema", ["notícia", "notícias"], [
-    { name: "tema", legend: "Tema", options: [["", "Todas"], ...themeList] },
+    { name: "tema", legend: "Tema", options: [["", "Todas"], ...themeOptions(site)] },
     { name: "periodo", legend: "Período", options: [["", "Qualquer data"], ...PERIODS] },
-    { name: "ordem", legend: "Ordem", options: [["", "Mais recentes primeiro"], ["sites", "Em mais sites primeiro"]] },
+    { name: "ordem", legend: "Ordem", options: [["", "Mais recentes"], ["sites", "Em mais sites"]] },
   ], [["", "Mais recentes"], ["sites", "Em mais sites"]]);
   return page(site, {
     tab: "news",

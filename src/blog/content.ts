@@ -4,6 +4,7 @@ import type { PostWithArticle, SkillRow } from "../db/types";
 import { isDenied } from "../collect/skills";
 import { toArea, type Area } from "../config/areas";
 import type { Theme } from "../config/themes";
+import { photoOwner } from "../images/news";
 import { resolveTheme } from "./theme";
 
 const webUrl = z.url({ protocol: /^https?$/ });
@@ -104,6 +105,12 @@ export function summaryFromCaption(caption: string): string {
   return (paragraphs.length > 1 ? paragraphs.slice(1) : paragraphs).join(" ");
 }
 
+/** Até 1/1/2027 o bot creditava à Anthropic as imagens de divulgação do Google, do GitHub e do Cursor. */
+function fixCredit(credit: string, sourceUrl: string): string {
+  const owner = credit === "Imagem: divulgação/Anthropic" ? photoOwner(new URL(sourceUrl).hostname) : undefined;
+  return owner ? `Imagem: divulgação/${owner}` : credit;
+}
+
 /** Converte um post aprovado em página do blog. Devolve undefined se não servir (outra editoria ou dado inválido). */
 export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
   const parsed = storedSchema.safeParse(post.slides);
@@ -146,7 +153,7 @@ export function toBlogPost(post: PostWithArticle): BlogPost | undefined {
             install: skill.install?.trim(),
           }
         : undefined,
-    photo,
+    photo: photo && { ...photo, credit: fixCredit(photo.credit, source.url) },
     date: new Date(post.created_at),
   };
 }

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AREAS, type Area } from "../config/areas";
 import { BLOG_THEME } from "../config/brand";
+import { THEME_SLUGS } from "../config/themes";
 import type { SkillRow } from "../db/types";
 import { mostCovered, relatedPosts, skillCatalog, type BlogPost } from "./content";
 import { aboutPage, archivePage, feedXml, GUIDE_PATH, homePage, notFoundPage, postPage, postPath, sitemapXml, skillPath, skillsPage, type Site } from "./html";
@@ -34,9 +35,10 @@ export function buildSite(base: Site, posts: BlogPost[], outDir: string, skillRo
   const news = posts.filter((p) => !p.skill);
   const recent = news.slice(0, 30);
   const catalog = skillCatalog(skillRows, posts, base.now);
-  // Área sem skill não aparece no menu
+  // Área sem skill e tema sem notícia não aparecem no menu nem nos filtros
   const areas = (Object.keys(AREAS) as Area[]).filter((area) => catalog.some((s) => s.area === area));
-  const site: Site = { ...base, areas };
+  const themes = THEME_SLUGS.filter((theme) => theme !== "skills" && news.some((p) => p.theme === theme));
+  const site: Site = { ...base, areas, themes };
   const skillPosts = catalog.flatMap((s) => s.post ?? []);
   rmSync(outDir, { recursive: true, force: true });
   const write = (file: string, content: string) => {

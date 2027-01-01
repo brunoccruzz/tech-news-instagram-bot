@@ -279,14 +279,16 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .drawer header h2 { font-size: 1.375rem; }
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.5rem; }
 .drawer fieldset { border: 0; }
-.drawer fieldset + fieldset { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.drawer legend { float: left; width: 100%; font-weight: 700; margin-bottom: .35rem; }
-.option { clear: both; display: flex; align-items: center; gap: .75rem; min-height: 44px; margin-inline: -.6rem; padding-inline: .6rem; border-radius: 4px; cursor: pointer; }
-.option:hover { background: var(--soft); }
-.option:has(:checked) { background: var(--yellow-soft); font-weight: 600; }
-.option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -1px; }
-.option input { width: 20px; height: 20px; accent-color: var(--ink); outline: none; }
-.n { margin-left: auto; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.drawer fieldset + fieldset { margin-top: 1.75rem; }
+.drawer legend { padding: 0; margin-bottom: .7rem; color: var(--muted); font-size: .9375rem; font-weight: 600; }
+.options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.option { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding-inline: 1rem; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.option:hover { border-color: var(--edge); }
+.option:has(:checked) { background: var(--yellow); border-color: var(--yellow); color: #111; font-weight: 600; }
+.option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.n { color: var(--muted); font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.option:has(:checked) .n { color: inherit; }
 .drawer footer { display: flex; gap: .75rem; padding: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .drawer footer [data-apply] { flex: 1; }
 

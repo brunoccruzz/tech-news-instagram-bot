@@ -130,7 +130,7 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 - **Card de notícia:** foto, tema, título, resumo e dados. Sem borda. Ao passar o mouse, a foto aproxima e um traço amarelo passa sob o título.
 - **Card de skill:** clicável inteiro (o link do nome cobre o card), borda fina, letra inicial em traço amarelo ou rosa, nome, repositório, o que faz, estrelas e instalações. Números curtos ("355,4 mil"); a página da skill traz a fonte e a data. Repositório chamado só "skills" vira "Skills de fulano". Sem comando de instalar. Selo "Nova" por 3 dias, menos quando mais da metade do catálogo é nova.
 - **Botão principal:** fundo preto e texto branco (invertido no escuro), 48 px de altura. **Secundário:** só borda.
-- **Filtros:** gaveta pela direita no computador e de baixo para cima no celular. Mostra a contagem em cada opção, o número de filtros ativos no botão e "Limpar".
+- **Filtros:** gaveta pela direita no computador e de baixo para cima no celular. As opções são blocos lado a lado, de texto curto; a escolhida fica em amarelo da marca com texto preto. Sem bolinha de seleção e sem faixa escura. O tema mostra a contagem, e tema sem notícia (ou área sem skill) não aparece. O botão mostra quantos filtros estão ativos.
 - **Aviso:** fundo amarelo suave, sem ícone. Na aba Skills não entra aviso, só o link discreto pro guia.
 - **Lista de pontos:** marcador em traço inclinado, amarelo; rosa nos pontos de atenção.
 - **Página de skill:** letra e nome, o que faz, pra que serve, quando usar, como instalar, exemplo, medição e pontos de atenção. Ao lado, a ficha com os dados. Campo sem informação não aparece. Medição feita pelo autor leva "Segundo o próprio autor".
