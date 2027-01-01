@@ -341,20 +341,22 @@ interface FilterGroup {
   legend: string;
   /** A primeira opção, de valor vazio, é "sem filtro". */
   options: [value: string, label: string][];
+  /** Já dá pra escolher na própria página (linha de temas ou ordem): fica no formulário, mas não aparece na gaveta. */
+  onPage?: boolean;
 }
 
 /** Contagem, gaveta de filtros e aviso de lista vazia. `main` é o filtro que também fica na linha de temas. */
 function finderUi(main: string, noun: [one: string, many: string], groups: FilterGroup[], orders: [value: string, label: string][]): string {
   const option = (name: string, [value, label]: [string, string]) =>
-    `<label class="option"><input type="radio" name="${name}" value="${value}"${value === "" ? " checked" : ""}><span>${escapeHtml(label)}</span>${name === main ? '<span class="n" data-n></span>' : ""}</label>`;
+    `<label class="option"><input type="radio" name="${name}" value="${value}"${value === "" ? " checked" : ""}><span>${escapeHtml(label)}</span></label>`;
   return `<div class="result-bar" data-finder data-main="${main}" data-one="${noun[0]}" data-many="${noun[1]}" data-page="${LIST_PAGE}" hidden><p data-status role="status"></p><div class="active" data-active></div><div class="order" role="group" aria-label="Ordem da lista">${orders.map(([value, label]) => `<button type="button" data-order="${value}" aria-pressed="${value === ""}">${label}</button>`).join("")}</div></div>
 <dialog class="drawer" id="filtros" aria-labelledby="filtros-titulo">
   <form method="dialog">
     <header><h2 id="filtros-titulo">Filtros</h2><button class="icon" type="button" data-close aria-label="Fechar filtros">${CLOSE_ICON}</button></header>
     <div class="drawer-body">
-      ${groups.map((g) => `<fieldset><legend>${g.legend}</legend><div class="options">${g.options.map((o) => option(g.name, o)).join("")}</div></fieldset>`).join("\n      ")}
+      ${groups.map((g) => `<fieldset${g.onPage ? " hidden" : ""}><legend>${g.legend}</legend><div class="options">${g.options.map((o) => option(g.name, o)).join("")}</div></fieldset>`).join("\n      ")}
     </div>
-    <footer><button class="button quiet" type="button" data-clear>Limpar</button><button class="button" type="submit" data-apply>Ver ${noun[1]}</button></footer>
+    <footer><button class="link" type="button" data-clear-drawer>Limpar</button><button class="button" type="submit" data-apply>Ver ${noun[1]}</button></footer>
   </form>
 </dialog>
 <div class="none" data-none hidden><h2>Nenhuma ${noun[0]} encontrada</h2><p>Tenta outra palavra ou tira algum filtro.</p><button class="button" type="button" data-clear>Limpar busca e filtros</button></div>`;
@@ -365,12 +367,12 @@ const SHOW_MORE = '<p class="more" data-more hidden><button class="button quiet"
 /** Catálogo de skills. Já sai ordenado pelas que estão em alta. */
 export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
   const finder = finderUi("area", ["skill", "skills"], [
-    { name: "area", legend: "Área", options: [["", "Todas"], ...(site.areas ?? []).map((a): [string, string] => [a, AREAS[a]])] },
+    { name: "area", onPage: true, legend: "Área", options: [["", "Todas"], ...(site.areas ?? []).map((a): [string, string] => [a, AREAS[a]])] },
     { name: "funciona", legend: "Funciona com", options: [["", "Todas"], ...toolList] },
-    { name: "periodo", legend: "Entrou no site", options: [["", "Qualquer data"], ...PERIODS] },
-    { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Todas"], ["0-999", "Até 999"], ["1000-4999", "1.000 a 4.999"], ["5000-", "5.000 ou mais"]] },
+    { name: "periodo", legend: "Entrou no site", options: [["", "Sempre"], ...PERIODS] },
+    { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Todas"], ["0-999", "Até 1 mil"], ["1000-4999", "1 a 5 mil"], ["5000-", "5 mil ou mais"]] },
     { name: "medicao", legend: "Efetividade", options: [["", "Todas"], ["sim", "Com medição publicada"]] },
-    { name: "ordem", legend: "Ordem", options: [["", "Em alta"], ["novas", "Mais novas"], ["estrelas", "Mais estrelas"], ["instaladas", "Mais instaladas"]] },
+    { name: "ordem", onPage: true, legend: "Ordem", options: [["", "Em alta"], ["novas", "Mais novas"], ["estrelas", "Mais estrelas"], ["instaladas", "Mais instaladas"]] },
   ], [["", "Em alta"], ["novas", "Novas"], ["estrelas", "Estrelas"], ["instaladas", "Instalações"]]);
   const item = (s: CatalogSkill) =>
     skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}" data-installs="${s.installs ?? 0}" data-tools="${toolSlugs(s.worksWith).join(" ")}"${s.evidence ? " data-measured" : ""}`);
@@ -394,9 +396,9 @@ export function archivePage(site: Site, posts: BlogPost[]): string {
       attrs: ` data-item data-group="${p.theme ?? ""}" data-date="${p.date.getTime()}" data-sources="${p.sourceCount ?? 1}"`,
     });
   const finder = finderUi("tema", ["notícia", "notícias"], [
-    { name: "tema", legend: "Tema", options: [["", "Todas"], ...themeOptions(site)] },
-    { name: "periodo", legend: "Período", options: [["", "Qualquer data"], ...PERIODS] },
-    { name: "ordem", legend: "Ordem", options: [["", "Mais recentes"], ["sites", "Em mais sites"]] },
+    { name: "tema", onPage: true, legend: "Tema", options: [["", "Todas"], ...themeOptions(site)] },
+    { name: "periodo", legend: "Período", options: [["", "Sempre"], ...PERIODS] },
+    { name: "ordem", onPage: true, legend: "Ordem", options: [["", "Mais recentes"], ["sites", "Em mais sites"]] },
   ], [["", "Mais recentes"], ["sites", "Em mais sites"]]);
   return page(site, {
     tab: "news",

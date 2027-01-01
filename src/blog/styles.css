@@ -166,13 +166,13 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 
 /* ---------- todas as notícias ---------- */
 .page-title { font-size: clamp(2rem, 3.4vw, 2.875rem); }
-.badge { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding-inline: .4rem; border-radius: 99px; background: var(--yellow); color: #111; font-size: .9375rem; font-weight: 700; }
+.badge { color: var(--ink); font-weight: 600; }
 .result-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-block: .6rem 1.25rem; min-height: 44px; }
 .result-bar > p { font-weight: 600; }
-.active { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .25rem .9rem; border: 0; border-radius: 99px; background: var(--yellow); color: #111; font-weight: 600; cursor: pointer; }
-.chip::after { content: "\00d7" / ""; font-size: 1.25rem; line-height: 1; }
-.chip:hover { background: #f2da00; }
+.active { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.chip::after { content: "\00d7" / ""; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+.chip:hover { text-decoration: underline; text-underline-offset: .18em; }
 .link { min-height: 40px; padding-inline: .5rem; background: none; border: 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .none { padding-block: 2rem 3rem; max-width: 36rem; }
 .none p { margin-block: .5rem 1.25rem; }
@@ -275,22 +275,21 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .drawer { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 88dvh; margin: 0; border: 0; background: var(--paper); color: var(--ink); border-radius: 12px 12px 0 0; }
 .drawer::backdrop { background: rgb(0 0 0 / .5); }
 .drawer form { display: flex; flex-direction: column; max-height: inherit; }
-.drawer header { display: flex; align-items: center; justify-content: space-between; padding: .9rem .9rem .9rem 1.5rem; border-bottom: 1px solid var(--line); }
-.drawer header h2 { font-size: 1.375rem; }
-.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.5rem; }
+.drawer header { display: flex; align-items: center; justify-content: space-between; padding: .75rem .75rem 0 1.5rem; }
+.drawer header h2 { font-size: 1.125rem; }
+.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1.5rem 1rem; }
 .drawer fieldset { border: 0; }
-.drawer fieldset + fieldset { margin-top: 1.75rem; }
-.drawer legend { padding: 0; margin-bottom: .7rem; color: var(--muted); font-size: .9375rem; font-weight: 600; }
-.options { display: flex; flex-wrap: wrap; gap: .5rem; }
-.option { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding-inline: 1rem; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; transition: border-color .15s, background-color .15s; }
-.option:hover { border-color: var(--edge); }
-.option:has(:checked) { background: var(--yellow); border-color: var(--yellow); color: #111; font-weight: 600; }
+.drawer fieldset:not([hidden]) ~ fieldset { margin-top: 1rem; }
+.drawer legend { padding: 0; color: var(--muted); font-size: .875rem; }
+.options { display: flex; flex-wrap: wrap; column-gap: 1.4rem; }
+.option { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-weight: 500; cursor: pointer; }
+.option:hover { color: var(--ink); }
+.option:has(:checked) { color: var(--ink); font-weight: 600; }
+.option:has(:checked)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 3px; background: var(--yellow); }
 .option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
 .option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.n { color: var(--muted); font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
-.option:has(:checked) .n { color: inherit; }
-.drawer footer { display: flex; gap: .75rem; padding: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
-.drawer footer [data-apply] { flex: 1; }
+.drawer footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1.5rem calc(1rem + env(safe-area-inset-bottom)); }
+.drawer footer .link { padding-inline: 0; min-height: 44px; }
 
 /* ---------- sobre ---------- */
 .about-hero { display: grid; gap: 2rem; align-items: center; }
@@ -369,8 +368,8 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
   .card.side .media { flex: none; width: 150px; aspect-ratio: 4 / 3; }
   .card.side h3 { font-size: 1.1875rem; margin-top: .1rem; }
   .card.side .excerpt { -webkit-line-clamp: 2; }
-  .drawer { inset: 0 0 0 auto; width: 400px; height: 100dvh; max-height: none; border-radius: 0; }
-  .drawer form { height: 100%; }
+  .drawer { inset: min(var(--top, 0px), 100dvh - 420px) auto auto calc(var(--end, 360px) - 360px); width: 360px; max-height: calc(100dvh - min(var(--top, 0px), 100dvh - 420px) - 1rem); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 12px 32px rgb(0 0 0 / .18); }
+  .drawer::backdrop { background: none; }
 }
 @media (min-width: 901px) {
   .g-step { grid-template-columns: 88px minmax(0, 720px) minmax(0, 1fr); gap: 1.5rem; padding-block: 3.5rem; }
@@ -422,8 +421,9 @@ figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
     .drawer[open]::backdrop { opacity: 0; }
   }
   @media (min-width: 701px) {
-    .drawer { transform: translateX(100%); }
-    @starting-style { .drawer[open] { transform: translateX(100%); } }
+    .drawer { transform: translateY(-6px); opacity: 0; transition-property: transform, opacity, display, overlay; transition-duration: .16s; }
+    .drawer[open] { opacity: 1; }
+    @starting-style { .drawer[open] { transform: translateY(-6px); opacity: 0; } }
   }
 
   /* Sobre: os dois traços se cruzam e o laranja aparece no encontro */
