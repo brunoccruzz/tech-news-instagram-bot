@@ -174,7 +174,8 @@ function startFinder() {
     tools: (el.dataset.tools ?? "").split(" "),
   }));
   const names = [...new Set(radios.map((r) => r.name))];
-  const filters = names.filter((name) => name !== "ordem");
+  // Só os da gaveta: o tema e a ordem já aparecem marcados na página
+  const filters = names.filter((name) => name !== "ordem" && name !== main);
   const orders = {
     "": () => 0,
     sites: (a, b) => b.sources - a.sources,
@@ -228,9 +229,6 @@ function startFinder() {
 
     if (document.activeElement !== input) input.value = state.q;
     for (const r of radios) r.checked = r.value === state[r.name];
-    for (const r of radios.filter((x) => x.name === main)) {
-      r.parentElement.querySelector("[data-n]").textContent = matches({ ...state, [main]: r.value }).length;
-    }
     const oldLink = navLinks.find((a) => a.hasAttribute("aria-current"));
     const oldOrder = orderButtons.find((b) => b.getAttribute("aria-pressed") === "true");
     for (const b of orderButtons) b.setAttribute("aria-pressed", b.dataset.order === state.ordem);
@@ -306,10 +304,13 @@ function startFinder() {
   };
   const clear = () => {
     input.value = "";
-    update(empty, { replace: drawer.open && drawerPushed });
-    if (drawer.open) drawerPushed = true;
-    else openButton.focus();
+    update(empty);
+    openButton.focus();
   };
+  $("[data-clear-drawer]").addEventListener("click", () => {
+    update(Object.fromEntries(filters.map((name) => [name, ""])), { replace: drawerPushed });
+    drawerPushed = true;
+  });
   for (const b of orderButtons) b.addEventListener("click", () => update({ ordem: b.dataset.order }));
   const load = () => {
     const q = new URLSearchParams(location.search);
@@ -351,8 +352,12 @@ function startFinder() {
   const open = () => {
     if (drawer.open) return;
     drawerPushed = false;
+    // No computador o painel abre logo abaixo do botão
+    const box = openButton.getBoundingClientRect();
+    drawer.style.setProperty("--top", `${box.bottom + 8}px`);
+    drawer.style.setProperty("--end", `${box.right}px`);
     drawer.showModal();
-    drawer.querySelector("input:checked").focus();
+    drawer.querySelector("fieldset:not([hidden]) input:checked").focus();
   };
   openButton.addEventListener("click", (e) => {
     e.preventDefault();

@@ -115,7 +115,7 @@ describe("destaque e temas", () => {
       stars: 9000, stars_checked_at: "2026-12-22T00:00:00Z", stars_growth_7d: 99999, first_seen_at: "2026-12-20T00:00:00Z",
     };
     const same = { ...row, name: "Repetida", repo_url: `${skill.skill!.repoUrl}/`, stars_growth_7d: null };
-    const catalog = skillCatalog([same, row, { ...row, repo_url: "javascript:alert(1)" }], posts);
+    const catalog = skillCatalog([same, row, { ...row, repo_url: "javascript:alert(1)" }], posts, new Date("2026-12-22T12:00:00Z"));
     expect(catalog[0]!.name).toBe("Nova");
     expect(catalog).toHaveLength(posts.filter((p) => p.skill).length + 1);
     expect(catalog.find((s) => s.name === "Repetida")!.post).toBe(skill);
@@ -180,6 +180,13 @@ describe("destaque e temas", () => {
     expect(toBlogPost(row({}, { category: "ia", slides }))).toMatchObject({ context: ["Um.", "Dois."], protect: [] });
   });
 
+  it("credita a imagem de divulgação à empresa do anúncio", () => {
+    const photo = { url: "https://storage.googleapis.com/gweb-uniblog-publish-prod/a.png", credit: "Imagem: divulgação/Anthropic" };
+    const credit = (url: string) => toBlogPost(row({}, { photo, source: { name: "X", url } }))!.photo!.credit;
+    expect(credit("https://blog.google/a")).toBe("Imagem: divulgação/Google");
+    expect(credit("https://www.anthropic.com/news/a")).toBe("Imagem: divulgação/Anthropic");
+  });
+
   it("monta a matéria com resumo rápido, seções, prática e todas as fontes", () => {
     const article = {
       quick: ["Ponto um."], sections: [{ title: "O que <mudou>", paragraphs: ["Texto."] }], practical: ["Faça isso."],
@@ -211,10 +218,12 @@ describe("destaque e temas", () => {
   });
 
   it("lista todas as notícias com os dados da busca", () => {
-    const html = archivePage(site, posts);
+    const html = archivePage({ ...site, themes: ["claude", "codigo"] }, posts);
     expect(html).toContain('data-sources="5"');
     expect(html.match(/ data-item /g)).toHaveLength(posts.length);
     expect(html).toContain('data-topic="codigo"');
+    // Tema sem notícia não vira opção
+    expect(html).not.toContain('value="outras"');
   });
 });
 

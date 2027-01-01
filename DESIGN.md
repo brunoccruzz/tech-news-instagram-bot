@@ -121,7 +121,7 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 
 ## 8. Componentes do site
 
-- **Cantos:** 4 px em tudo. Exceções: a gaveta tem 12 px em cima no celular e a etiqueta de filtro ativo é redonda.
+- **Cantos:** 4 px em tudo. Exceções: o painel de filtros tem 12 px em cima no celular.
 - **Cabeçalho:** uma faixa só, de 64 px, fixa ao rolar. Logotipo à esquerda; Notícias, Skills, Sobre, sol/lua e lupa à direita, em texto simples. No celular, Sobre vai pro rodapé.
 - **Busca:** recolhida na lupa. Abre no mesmo lugar e fecha com X ou Esc.
 - **Linha de temas** (temas na aba Notícias, áreas na aba Skills): texto solto junto do título da lista, com "Filtros" na ponta e uma linha fina embaixo. Nas páginas de lista, fica presa sob o cabeçalho ao rolar. Nunca vai no cabeçalho nem dentro de caixa.
@@ -130,7 +130,7 @@ Peso alto é só para título. Nada de texto inteiro em negrito ou frase inteira
 - **Card de notícia:** foto, tema, título, resumo e dados. Sem borda. Ao passar o mouse, a foto aproxima e um traço amarelo passa sob o título.
 - **Card de skill:** clicável inteiro (o link do nome cobre o card), borda fina, letra inicial em traço amarelo ou rosa, nome, repositório, o que faz, estrelas e instalações. Números curtos ("355,4 mil"); a página da skill traz a fonte e a data. Repositório chamado só "skills" vira "Skills de fulano". Sem comando de instalar. Selo "Nova" por 3 dias, menos quando mais da metade do catálogo é nova.
 - **Botão principal:** fundo preto e texto branco (invertido no escuro), 48 px de altura. **Secundário:** só borda.
-- **Filtros:** gaveta pela direita no computador e de baixo para cima no celular. Mostra a contagem em cada opção, o número de filtros ativos no botão e "Limpar".
+- **Filtros:** painel pequeno que abre embaixo do botão no computador e de baixo para cima no celular. Só traz o que não dá pra escolher na página: tema e ordem ficam na própria lista. Opções em texto solto, como o menu; a escolhida ganha o risco amarelo. Sem caixa, sem bolinha e sem fundo colorido. Filtro ligado aparece como texto com um × ao lado da contagem, e o número fica ao lado de "Filtros". Tema sem notícia (ou área sem skill) não aparece.
 - **Aviso:** fundo amarelo suave, sem ícone. Na aba Skills não entra aviso, só o link discreto pro guia.
 - **Lista de pontos:** marcador em traço inclinado, amarelo; rosa nos pontos de atenção.
 - **Página de skill:** letra e nome, o que faz, pra que serve, quando usar, como instalar, exemplo, medição e pontos de atenção. Ao lado, a ficha com os dados. Campo sem informação não aparece. Medição feita pelo autor leva "Segundo o próprio autor".
@@ -148,7 +148,7 @@ Rápida e com função: mostrar que algo chegou, mudou ou responde.
 | Traço riscando a manchete | 0,5 s |
 | Bloco subindo ao entrar na tela | 0,55 s |
 | Foto aproximando no mouse | 0,5 s |
-| Gaveta | 0,28 s |
+| Painel de filtros | 0,16 s no computador, 0,28 s no celular |
 | Risco deslizando de um item pro outro | 0,24 s |
 | Troca de página e de modo | cerca de 0,2 s |
 | Traços se cruzando na Sobre | 1,6 s, uma vez |
