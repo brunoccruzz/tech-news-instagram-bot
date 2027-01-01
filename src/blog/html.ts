@@ -374,8 +374,8 @@ export function skillsPage(site: Site, catalog: CatalogSkill[]): string {
     { name: "periodo", legend: "Entrou no site", options: [["", "Sempre"], ...PERIODS] },
     { name: "estrelas", legend: "Estrelas no GitHub", options: [["", "Todas"], ["0-999", "Até 1 mil"], ["1000-4999", "1 a 5 mil"], ["5000-", "5 mil ou mais"]] },
     { name: "medicao", legend: "Efetividade", options: [["", "Todas"], ["sim", "Com medição publicada"]] },
-    { name: "ordem", onPage: true, legend: "Ordem", options: [["", "Em alta"], ["novas", "Mais novas"], ["estrelas", "Mais estrelas"], ["instaladas", "Mais instaladas"]] },
-  ], [["", "Em alta"], ["novas", "Novas"], ["estrelas", "Estrelas"], ["instaladas", "Instalações"]]);
+    { name: "ordem", onPage: true, legend: "Ordem", options: [["", "Em alta"], ["novas", "Mais recentes"], ["estrelas", "Mais estrelas"], ["instaladas", "Mais instaladas"]] },
+  ], [["", "Em alta"], ["novas", "Mais recentes"], ["estrelas", "Estrelas"], ["instaladas", "Instalações"]]);
   const item = (s: CatalogSkill) =>
     skillCard(site, s, "h2", ` data-item data-group="${s.area ?? ""}" data-date="${s.date.getTime()}" data-stars="${s.stars ?? 0}" data-installs="${s.installs ?? 0}" data-tools="${toolSlugs(s.worksWith).join(" ")}"${s.evidence ? " data-measured" : ""}`);
   return page(site, {

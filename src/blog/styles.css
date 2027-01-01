@@ -64,7 +64,7 @@ main { padding-block: 2rem 5rem; }
 .list-bar.here { position: sticky; top: 65px; z-index: 2; margin-top: 1.25rem; background: var(--paper); }
 .topic-nav { position: relative; flex: 1; min-width: 0; display: flex; gap: 1.6rem; overflow-x: auto; scrollbar-width: none; }
 .filter-link { gap: .5rem; }
-.order { position: relative; display: flex; gap: 1.4rem; max-width: 100%; margin-left: auto; font-size: .9375rem; }
+.order { position: relative; display: flex; flex-wrap: wrap; gap: 0 1.4rem; max-width: 100%; margin-left: auto; font-size: .9375rem; }
 .order button { padding: 0; background: none; border: 0; cursor: pointer; }
 .list-bar :focus-visible, .order :focus-visible { outline-offset: -3px; }
 @media (max-width: 700px) {
